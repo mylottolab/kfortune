@@ -430,7 +430,7 @@
       '<div class="small" style="text-align:center">' + esc(U('payOne')) + '</div><section class="two">' +
       '<button class="tile" data-buy="saju" style="border-color:var(--line2)"><span class="h">四柱</span><b>' + esc(U('paySaju')) + '</b><small>' + esc(U('paySajuS')) + '</small><b data-price="saju">—</b></button>' +
       '<button class="tile" data-buy="toj" style="border-color:var(--line2)"><span class="h">土亭</span><b>' + esc(U('payToj', { y: y })) + '</b><small>' + esc(U('payTojS')) + '</small><b data-price="toj">—</b></button></section>' +
-      '<section class="item" style="font-size:12.5px;line-height:1.7">' + esc(U('payNote')) + '</section>' +
+      '<section class="item" style="font-size:12.5px;line-height:1.7">' + esc(IN_APP ? '' : U('payNote')) + '</section>' +
       '<div style="display:flex;justify-content:center;gap:18px;font-size:12.5px"><a href="#restore">' + esc(U('restore')) + '</a><a href="terms.html">' + esc(U('terms')) + '</a><a href="privacy.html">' + esc(U('privacyL')) + '</a></div>' +
       '<p class="note">' + esc(U('autoRenew')) + '</p></div>';
   }

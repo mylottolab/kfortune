@@ -108,7 +108,11 @@
   // ── 앱(구글 플레이) 안에서: 결제는 구글 플레이로만 ──
   var GP = { sub: 'kf_year', saju: 'kf_saju', toj: 'kf_toj' }, NPRICE = {}, SEEN = {};
   var NATIVE = window.KFNative || null;
-  var IOS = !!(NATIVE && NATIVE.platform === 'ios');
+  // 앱 안인지: 결제 창구(KFNative)가 늦게 붙어도 Capacitor 로 알 수 있습니다 (맥에서 돌리는 아이폰 앱 포함)
+  var CAPP = (function () { var C = window.Capacitor; try { return C && C.isNativePlatform && C.isNativePlatform() ? C.getPlatform() : ''; } catch (e) { return ''; } })();
+  var IOS = !!(NATIVE && NATIVE.platform === 'ios') || CAPP === 'ios';
+  var APP = !!NATIVE || !!CAPP;   // 앱 안에서는 홈페이지 결제(카드 · PayPal) 화면을 절대 열지 않습니다 — 애플 3.1.1 · 2.5.19
+  var APP_WAIT = { ko: '앱 결제를 준비하고 있습니다. 잠시 후 다시 눌러 주세요.', en: 'Getting in-app purchase ready — please tap again in a moment.', ja: 'アプリ内課金を準備しています。少し待ってからもう一度押してください。' };
   // 아이폰 앱: 결제는 App Store 로만 — 다른 결제 방법은 말하지 않습니다(애플 3.1.1)
   var IOS_T = {
     ko: ['앱에서는 App Store로 결제합니다.', '아이폰 앱에서 사셨다면 이메일 없이, 애플이 보낸 영수증 메일의 주문 번호(M으로 시작)만 넣으세요.'],
@@ -156,7 +160,9 @@
   var sheet = null;
   function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } }
   function buy(kind, p, year, game) {
+    if (!NATIVE && window.KFNative) { NATIVE = window.KFNative; try { NATIVE.ready(); } catch (e) {} }   // 창구가 뒤늦게 붙은 경우
     if (NATIVE) { if (!GP[kind]) return; return nativeBuy(kind, p, year); }   // 이사 · 행운의 번호 묶음은 웹 결제만
+    if (APP) { toast(APP_WAIT[A.lang()] || APP_WAIT.en); return; }          // 앱인데 창구가 아직 없음 → 웹 결제로 넘기지 않음
     if (!p && kind !== 'sub') { location.hash = '#start'; return; }
     closeSheet();
     var KR = A.lang() === 'ko';
@@ -274,7 +280,7 @@
   }
 
   function after(h) {
-    if (h === 'pay' && NATIVE) { var nt = document.querySelector('.wrap .item'); if (nt) nt.textContent = IOS ? (IOS_T[A.lang()] || IOS_T.en)[0] : t('appNote'); }
+    if (h === 'pay' && APP) { var nt = document.querySelector('.wrap .item'); if (nt) nt.textContent = IOS ? (IOS_T[A.lang()] || IOS_T.en)[0] : t('appNote'); }
     if (h === 'restore' && IOS) { var gg = document.querySelector('#rf p.small'); if (gg) gg.textContent = (IOS_T[A.lang()] || IOS_T.en)[1]; }
     if (h === 'pay' || h === 'move' || h === 'lotto') { fillPrices(); if (!PRICES) loadPrices(); }
     if (h === 'restore') {
@@ -288,7 +294,7 @@
     }
   }
 
-  window.KF_PAY = { buy: buy, vPaid: vPaid, vRestore: vRestore, after: after, sync: sync, uid: uid, onNative: onNative, onPrices: onPrices, app: !!NATIVE };
+  window.KF_PAY = { buy: buy, vPaid: vPaid, vRestore: vRestore, after: after, sync: sync, uid: uid, onNative: onNative, onPrices: onPrices, app: APP };
   if (NATIVE) { try { NATIVE.ready(); } catch (e) {} }   // 앱: 가격 알려 주기 · 끝나지 않은 결제 다시 보내기
   window.addEventListener('hashchange', closeSheet);
   loadPrices(); sync();

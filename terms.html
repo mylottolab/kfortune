@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script>/* 앱(아이폰 · 안드로이드) 안에서는 홈페이지 결제(카드 · PayPal) 안내를 보이지 않습니다 — 애플 3.1.1 · 2.5.19 */try{if(window.KFNative||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))document.documentElement.className+=" kf-app"}catch(e){}</script>
+<style>.kf-app .web-only{display:none!important}html:not(.kf-app) .app-only{display:none!important}</style>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이용약관 · Terms — 한국전통운세 KoreanFortune</title>
@@ -42,7 +45,8 @@ table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}
 
 <h2>제4조 (결제)</h2>
 <ol>
-<li>홈페이지에서는 KG이니시스(신용·체크카드)와 PayPal로, 앱에서는 Google Play 또는 Apple App Store 결제로 구매할 수 있습니다.</li>
+<li class="web-only">홈페이지에서는 KG이니시스(신용·체크카드)와 PayPal로, 앱에서는 Google Play 또는 Apple App Store 결제로 구매할 수 있습니다.</li>
+<li class="app-only">앱에서는 Google Play 또는 Apple App Store 결제로 구매할 수 있습니다.</li>
 <li>회사는 카드번호 등 결제 정보를 보관하지 않으며, 결제는 각 결제대행사가 처리합니다.</li>
 <li>구매 내역은 결제 시 입력한 이메일과 주문번호로 다른 기기에서 「구매 복원」할 수 있습니다.</li>
 </ol>
@@ -86,7 +90,7 @@ table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}
 <h2>2. Free and paid content</h2>
 <p>Daily and weekly summaries and last year's Tojeong are free. Paid options: a <b>1-year pass</b> (a single payment for one year, on the website and in the apps; it never renews automatically), a <b>lifetime Saju reading</b> for one person (by birth data), and the <b>Tojeong for one year</b> for one person, viewable until the end of that lunar year.</p>
 <h2>3. Payment</h2>
-<p>On the website we accept cards via KG Inicis and PayPal; in the apps, Apple or Google in-app purchase. We do not store card details. You can restore purchases on another device with your payment email and order number.</p>
+<p><span class="web-only">On the website we accept cards via KG Inicis and PayPal; in the apps, Apple or Google in-app purchase.</span><span class="app-only">In the apps, purchases are made with Apple or Google in-app purchase.</span> We do not store card details. You can restore purchases on another device with your payment email and order number.</p>
 <h2>4. Refunds</h2>
 <p>You may request a full refund within 7 days of payment if you have not opened the paid reading. Because digital content opens immediately, refunds may be limited once it has been viewed, as permitted by Korean consumer law. If the content was defective or unavailable, we refund or extend your access. App store purchases follow the store's refund policy. Contact: weapps.kr@gmail.com with your order number.</p>
 <h2>5. Other</h2>
