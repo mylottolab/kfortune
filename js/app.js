@@ -228,6 +228,7 @@
       '<section class="dark" style="display:flex;flex-direction:column;gap:14px"><div class="row" style="gap:16px">' + ring(r.scores.total) +
       '<div style="flex:1"><div class="mut" style="font-size:12px">' + esc(U('oneLine')) + '</div><div class="lead" style="font-size:16px">' + esc(cap(d.tenImg[r.tenS])) + '</div></div></div>' +
       '<div class="grid5">' + g5 + '</div><a class="btn gold" href="#today">' + esc(U('todayMore')) + '</a></section>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(A6().ui.allTitle) + '</h2><span class="small">' + esc(A6().ui.allMore) + '</span></div>' + a6grid(r, t, null) + '</section>' +
       '<section class="card row" style="padding:12px 14px"><div style="min-width:64px"><div class="small">' + esc(U('mySaju')) + '</div><b style="font-size:13px">' + esc(U('dm')) + ' ' + KF.STEMS[c.dayMaster] + ' ' + d.elName[c.dayMasterEl] + '</b></div><div style="flex:1;display:flex;justify-content:flex-end">' + miniChars(c) + '</div></section>' +
       '<section class="tiles">' +
       tile('#saju', '四柱', U('mSaju'), U('mSajuS')) + tile('#tojeong', '土亭', U('mToj', { y: ty }), U('mTojS', { gz: KF.pillar(ty - 4).ko })) +
@@ -819,13 +820,96 @@
       '<div class="p1 mvsheet">' + head + top + body + '<p class="pnote">' + esc(X('mvNote')) + '</p></div>' + lock + '<div class="noprint">' + samjaeCard(c, Y0) + '</div></div>' + tab('home');
   }
 
+
+  /* ── 분야별 운세: 연애 · 사업 · 시험 · 건강 · 재물 · 가족 ──
+     하루 점수 + 한 줄은 무료 · 하루 자세히 · 이번 주 · 올해는 이용권 */
+  var A6K = ['love', 'business', 'exam', 'health', 'money', 'family'];
+  function A6() { return TX().area6 || (window.KF_TXT.ko || {}).area6; }
+  function a6t(a, k, vars) { var t = (A6().ui || {})[k]; if (t == null) t = ((window.KF_TXT.ko.area6 || {}).ui || {})[k]; return fill(t == null ? k : t, vars); }
+  function a6q() {
+    var q = R.q || '', g = function (k) { var m = new RegExp('(?:^|&)' + k + '=([^&]*)').exec(q); return m ? decodeURIComponent(m[1]) : ''; };
+    var k = g('k'), per = g('p'), d = g('d'), t = todayYMD(), dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d), dt = dm ? { y: +dm[1], m: +dm[2], d: +dm[3] } : { y: t.y, m: t.m, d: t.d };
+    if (dm) { var cd = new Date(Date.UTC(dt.y, dt.m - 1, dt.d)); if (isNaN(cd) || cd.getUTCDate() !== dt.d || dt.y < 1900 || dt.y > 2100) dt = { y: t.y, m: t.m, d: t.d }; }
+    return { k: A6K.indexOf(k) >= 0 ? k : 'love', p: ['day', 'week', 'year'].indexOf(per) >= 0 ? per : 'day', d: dt };
+  }
+  function ymdStr(o) { return o.y + '-' + ('0' + o.m).slice(-2) + '-' + ('0' + o.d).slice(-2); }
+  function addDay(o, n) { var x = new Date(Date.UTC(o.y, o.m - 1, o.d) + n * 864e5); return { y: x.getUTCFullYear(), m: x.getUTCMonth() + 1, d: x.getUTCDate() }; }
+  function a6href(k, per, d) { return '#area?k=' + k + '&p=' + per + (d && ymdStr(d) !== todayStr() ? '&d=' + ymdStr(d) : ''); }
+  function a6rel(r) { return r.chung ? 'chung' : r.hap ? 'hap' : r.dohwa ? 'dohwa' : 'plain'; }
+  function a6lock(p, a, kind) {
+    var A = A6(), nm = A.names[a], items = (A.ui.lockItems || []).map(function (x) { return '<div class="item">🔒 ' + esc(fill(x, { area: nm })) + '</div>'; }).join('');
+    return '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(a6t(a, kind, { area: nm })) + '</b>' + items + payBtn(p, U('subscribeAll')) + '</section>';
+  }
+  function a6grid(r, d, cur) {   // 여섯 분야 한눈에
+    var A = A6();
+    return '<div class="a6g">' + A6K.map(function (k) { var v = r.scores[k];
+      return '<a href="' + a6href(k, 'day', d) + '" class="' + (k === cur ? 'on' : '') + '"' + (k === cur ? ' aria-current="true"' : '') + '><i>' + A.han[k] + '</i><small>' + esc(A.names[k]) + '</small><b>' + v + '</b></a>'; }).join('') + '</div>';
+  }
+  function vArea() {
+    var p = prof(), c = chartOf(p), q = a6q(), a = q.k, A = A6(), nm = A.names[a], locked = !subOn(p), t = todayYMD();
+    var tabs = '<div class="seg" role="tablist" style="margin-top:2px">' + ['day', 'week', 'year'].map(function (x) { return '<a role="tab" href="' + a6href(a, x, q.d) + '" class="' + (x === q.p ? 'on' : '') + '"' + (x === q.p ? ' aria-selected="true"' : '') + '>' + esc(A.tabs[x]) + '</a>'; }).join('') + '</div>';
+    var tomorrow = addDay(t, 1), isT = ymdStr(q.d) === todayStr(), isTm = ymdStr(q.d) === ymdStr(tomorrow);
+    var dayName = isT ? a6t(a, 'today') : isTm ? a6t(a, 'tomorrow') : '';
+    var dnav = '<div class="a6d"><a href="' + a6href(a, q.p, addDay(q.d, q.p === 'week' ? -7 : -1)) + '" aria-label="' + esc(a6t(a, 'prev')) + '">◀</a>' +
+      '<label><span class="small">' + esc(a6t(a, 'pickDay')) + '</span><input type="date" id="a6d" value="' + ymdStr(q.d) + '" min="1950-01-01" max="2100-12-31"></label>' +
+      '<a href="' + a6href(a, q.p, addDay(q.d, q.p === 'week' ? 7 : 1)) + '" aria-label="' + esc(a6t(a, 'next')) + '">▶</a></div>' +
+      '<div class="yrs wrapc"><a class="yr' + (isT ? ' on' : '') + '" href="' + a6href(a, q.p, t) + '">' + esc(a6t(a, 'today')) + '</a><a class="yr' + (isTm ? ' on' : '') + '" href="' + a6href(a, q.p, tomorrow) + '">' + esc(a6t(a, 'tomorrow')) + '</a></div>';
+    var r = KF.daily(c, q.d.y, q.d.m, q.d.d), body = '', sub = '';
+    var wdOf = function (o) { return (new Date(Date.UTC(o.y, o.m - 1, o.d)).getUTCDay() + 6) % 7; };
+    if (q.p === 'day') {
+      var v = r.scores[a], tx = A.ten[a][r.tenS], dl = U('dateFmt', { y: q.d.y, m: q.d.m, d: q.d.d, wd: U('wdFull')[wdOf(q.d)] });
+      sub = esc(dl) + ' · <span class="serif">' + r.pillar.txt + '</span> · ' + esc(p.name);
+      body = dnav + '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif">' + A.han[a] + '</span><b>' + v + '</b><small>' + esc(nm) + '</small></div>' +
+        '<div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc((dayName ? dayName + ' · ' : '') + a6t(a, 'freeLine')) + '</div><div class="lead" style="font-size:17px">' + esc(tx.h) + '</div></div></section>' +
+        (locked ? a6lock(p, a, 'lockDay') :
+          '<article class="story"><h2 style="margin-bottom:10px">' + esc(nm + ' · ' + a6t(a, 'detail')) + '</h2><p>' + esc(tx.b) + '</p><p><b>' + esc(A.band[a][band(v)]) + '</b></p></article>' +
+          '<section class="card" style="display:flex;flex-direction:column;gap:10px"><div style="font-size:14.5px;line-height:1.75"><b style="color:var(--indigoT)">' + esc(a6t(a, 'why')) + '</b> · ' + esc(A.rel[a6rel(r)][a]) + '</div>' +
+          '<div style="font-size:14.5px;line-height:1.75"><b style="color:var(--wood)">' + esc(a6t(a, 'tip')) + '</b> · ' + esc(tx.t) + '</div></section>') +
+        '<section class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px">' + esc(a6t(a, 'other')) + '</h2>' + a6grid(r, q.d, a) + '</section>';
+    } else if (q.p === 'week') {
+      var w = KF.weekly(c, q.d.y, q.d.m, q.d.d), s0 = w[0].date, s6 = w[6].date, d = D();
+      sub = s0.m + '.' + s0.d + ' ~ ' + s6.m + '.' + s6.d + ' · ' + esc(p.name);
+      var wnav = '<div class="a6d"><a href="' + a6href(a, 'week', addDay(q.d, -7)) + '" aria-label="' + esc(a6t(a, 'prev')) + '">◀</a><label><span class="small">' + esc(A.tabs.week) + '</span><b>' + s0.m + '.' + s0.d + ' ~ ' + s6.m + '.' + s6.d + '</b></label><a href="' + a6href(a, 'week', addDay(q.d, 7)) + '" aria-label="' + esc(a6t(a, 'next')) + '">▶</a></div>';
+      if (locked) body = wnav + a6lock(p, a, 'lockWeek');
+      else {
+        var vals = w.map(function (x) { return x.scores[a]; }), hi = vals.indexOf(Math.max.apply(null, vals)), lo = vals.indexOf(Math.min.apply(null, vals));
+        var line = Math.max.apply(null, vals) - Math.min.apply(null, vals) < 8 ? a6t(a, 'weekFlat', { area: nm }) : a6t(a, 'weekLine', { area: nm, best: (A.ui.wd || U('wdFull'))[hi], worst: (A.ui.wd || U('wdFull'))[lo] });
+        var ti = ymdStr(t), items = w.map(function (x, i) { var cls = i === hi ? 'item hl' : i === lo ? 'item low' : 'item', isNow = ymdStr(x.date) === ti;
+          return '<a class="' + cls + '" href="' + a6href(a, 'day', x.date) + '" style="color:var(--ink);display:block"><div class="row" style="align-items:flex-start"><b style="min-width:64px' + (i === hi ? ';color:var(--red)' : '') + '">' + esc(d.wd[i]) + ' ' + vals[i] + (isNow ? ' ·' : '') + '</b><span>' + esc(A.ten[a][x.tenS].h) + '</span></div></a>'; }).join('');
+        body = wnav + '<section class="dark"><div class="mut" style="font-size:12px">' + esc(nm + ' · ' + A.tabs.week) + '</div><p style="margin:8px 0 0;font-size:14.5px;line-height:1.8">' + esc(line) + '</p></section>' +
+          '<section class="card svgwrap" style="padding:14px 6px 6px">' + lineChart(vals, d.wd, w.map(function (x) { return x.date.m + '.' + x.date.d; }), hi) + '</section><section class="list">' + items + '</section>';
+      }
+    } else {
+      var Y = q.d.y, yr = KF.yearly(c, Y);
+      sub = Y + ' · <span class="serif">' + yr.pillar.txt + '</span> · ' + esc(p.name);
+      var ynav = '<div class="a6d"><a href="' + a6href(a, 'year', { y: Y - 1, m: 6, d: 15 }) + '" aria-label="' + esc(a6t(a, 'prev')) + '">◀</a><label><span class="small">' + esc(A.tabs.year) + '</span><b>' + Y + '</b></label><a href="' + a6href(a, 'year', { y: Y + 1, m: 6, d: 15 }) + '" aria-label="' + esc(a6t(a, 'next')) + '">▶</a></div>';
+      if (locked) body = ynav + a6lock(p, a, 'lockYear');
+      else {
+        var ms = []; for (var m = 1; m <= 12; m++) ms.push(KF.areaScores(c, KF.monthPillarAt(Y, m, 15), 'm' + Y + m + c.pillars.day.txt).scores[a]);
+        var mh = ms.indexOf(Math.max.apply(null, ms)), ml = ms.indexOf(Math.min.apply(null, ms)), nowM = Y === t.y ? t.m - 1 : -1;
+        var yv = yr.scores[a], ytx = (A.year || {})[a] ? A.year[a][yr.tenS] : A.ten[a][yr.tenS], yb = (A.yband || A.band)[a][band(yv)];
+        body = ynav + '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif">' + A.han[a] + '</span><b>' + yv + '</b><small>' + Y + '</small></div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc(a6t(a, 'yearLine', { y: Y, gz: yr.pillar.ko, area: nm })) + '</div><div class="lead" style="font-size:17px">' + esc(ytx.h) + '</div></div></section>' +
+          '<article class="story"><p><b>' + esc(yb) + '</b></p><p>' + esc(ytx.b) + '</p><p class="small">' + esc((A.yearIntro || {})[a] || '') + '</p></article>' +
+          '<section class="card svgwrap" style="flex-direction:column;padding:14px 6px 10px"><h2 style="font-size:16px;margin:0 8px 6px">' + esc(a6t(a, 'monthsTitle')) + '</h2>' +
+          bars(ms, ms.map(function (x, i) { return String(i + 1); }), null, mh, ml, nowM) + '</section>' +
+          '<section class="two"><div class="item hl"><b style="color:var(--red)">' + esc(a6t(a, 'bestMonth')) + '</b><br>' + esc(a6t(a, 'month', { m: mh + 1 })) + ' · ' + ms[mh] + '</div><div class="item low"><b>' + esc(a6t(a, 'careMonth')) + '</b><br>' + esc(a6t(a, 'month', { m: ml + 1 })) + ' · ' + ms[ml] + '</div></section>' +
+          '';
+      }
+    }
+    var chips = '<nav class="yrs" aria-label="' + esc(A.title) + '">' + A6K.map(function (k) { return '<a class="yr' + (k === a ? ' on' : '') + '" href="' + a6href(k, q.p, q.d) + '"' + (k === a ? ' aria-current="true"' : '') + '>' + esc(A.names[k]) + '</a>'; }).join('') + '</nav>';
+    return bar(nm, sub) + '<div class="wrap" style="padding-top:8px">' + chips + tabs + body + '<p class="note">' + esc(D().note) + '</p></div>' + tab('home');
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'a6d' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { var q = a6q(), v = e.target.value.split('-'); location.hash = a6href(q.k, q.p === 'year' ? 'day' : q.p, { y: +v[0], m: +v[1], d: +v[2] }).slice(1); }
+  });
+
   /* ── 라우터 ── */
   var R = { q: '' };
   function render() {
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -836,7 +920,7 @@
     var f = document.getElementById('f'); if (f) f.addEventListener('submit', submitStart);
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
-    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1 };
+    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1 };
     var w = RES[h] && app.querySelector('.wrap');
     if (w) { var d = document.createElement('div'); d.className = 'two noprint'; d.innerHTML = '<button class="btn ghost" data-print="1">🖨 ' + esc(U('print')) + '</button><button class="btn ghost" data-share="1">↗ ' + esc(U('share')) + '</button>'; w.appendChild(d); }
   }
@@ -912,7 +996,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }

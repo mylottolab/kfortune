@@ -206,7 +206,13 @@
     var sc = { money: money, work: work, people: people, love: love, health: health };
     Object.keys(sc).forEach(function (k) { sc[k] = clamp(Math.round(sc[k]), 45, 97); });
     sc.total = clamp(Math.round((sc.money + sc.work + sc.people + sc.love + sc.health) / 5 * 0.6 + base * 0.4), 45, 98);
-    return { scores: sc, tenS: tenGod(c.dayMaster, p.s), tenB: tenGod(c.dayMaster, MAIN_HIDDEN[p.b]), chung: chung, hap: hap, dohwa: dohwa, pillar: p };
+    // 분야별 운세(사업 · 시험 · 가족) — 총점에는 넣지 않음(예전 점수 그대로)
+    var ychung = mod(p.b - c.pillars.year.b, 12) === 6;
+    var biz = base + has(2) * (2 + favOf(2) * 4) + has(1) * (1 + favOf(1) * 2) + has(3) * 1 - (chung ? 3 : 0) - has(0) * (c.strong ? 2 : 0) + j('b');
+    var exam = base + has(4) * (2 + favOf(4) * 4) + has(3) * (1 + favOf(3) * 2) + has(1) * 1 - has(2) * 1.5 - (chung ? 2 : 0) + j('e');
+    var family = base + has(4) * (1 + favOf(4) * 3) + has(0) * (favOf(0) * 2) + (hap ? 4 : 0) - (chung ? 4 : 0) - (ychung ? 3 : 0) + j('f');
+    sc.business = clamp(Math.round(biz), 45, 97); sc.exam = clamp(Math.round(exam), 45, 97); sc.family = clamp(Math.round(family), 45, 97);
+    return { scores: sc, tenS: tenGod(c.dayMaster, p.s), tenB: tenGod(c.dayMaster, MAIN_HIDDEN[p.b]), chung: chung, hap: hap, dohwa: dohwa, ychung: ychung, pillar: p };
   }
 
   function daily(c, y, m, d) {
