@@ -207,3 +207,4 @@ body{min-height:0!important}
 .a6d input{width:100%;max-width:220px;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 15px var(--sans);padding:0 10px;text-align:center}
 .seg a{flex:1;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--mute);font:500 13px var(--sans)}
 .seg a.on{background:var(--indigo);color:var(--on);font-weight:700}
+[dir=rtl] .a6d>a{transform:scaleX(-1)}

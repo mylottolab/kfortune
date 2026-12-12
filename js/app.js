@@ -861,6 +861,7 @@
       sub = esc(dl) + ' · <span class="serif">' + r.pillar.txt + '</span> · ' + esc(p.name);
       body = dnav + '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif">' + A.han[a] + '</span><b>' + v + '</b><small>' + esc(nm) + '</small></div>' +
         '<div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc((dayName ? dayName + ' · ' : '') + a6t(a, 'freeLine')) + '</div><div class="lead" style="font-size:17px">' + esc(tx.h) + '</div></div></section>' +
+        (isT ? '' : '<p class="small" style="margin:-4px 2px 0">※ ' + esc(a6t(a, 'dayNote', { d: dl })) + '</p>') +
         (locked ? a6lock(p, a, 'lockDay') :
           '<article class="story"><h2 style="margin-bottom:10px">' + esc(nm + ' · ' + a6t(a, 'detail')) + '</h2><p>' + esc(tx.b) + '</p><p><b>' + esc(A.band[a][band(v)]) + '</b></p></article>' +
           '<section class="card" style="display:flex;flex-direction:column;gap:10px"><div style="font-size:14.5px;line-height:1.75"><b style="color:var(--indigoT)">' + esc(a6t(a, 'why')) + '</b> · ' + esc(A.rel[a6rel(r)][a]) + '</div>' +
