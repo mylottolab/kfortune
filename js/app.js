@@ -237,7 +237,7 @@
       '</section>' +
       '<div class="two"' + (lottoOn() ? '' : ' style="grid-template-columns:1fr"') + '>' + xcard('#move', '移', X('tMove'), X('tMoveS')) + (lottoOn() ? xcard('#lotto', '福', X('tLotto'), X('tLottoS')) : '') + '</div>' +
       '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + xcard('#dream', '夢', DR().title, DR().sub) + '</div>' +
-      '<div class="two">' + xcard('#pick', '擇', PK().title, PK().sub) + '</div>' +
+      '<div class="two">' + xcard('#pick', '擇', PK().title, PK().sub) + xcard('#name', '名', NM().title, NM().sub) + '</div>' +
       '<a class="card row" href="#ask" style="gap:14px;color:var(--ink);border:2px solid var(--red)"><span class="serif" style="font-weight:900;font-size:30px;color:var(--red)">問</span><span style="flex:1"><b style="font-size:15px">' + esc(U('mAsk')) + '</b><br><span class="small">' + esc(U('mAskS')) + '</span></span><span style="color:var(--red);font-weight:700">›</span></a>' + storeRow() + '<p class="note">' + esc(d.note) + '</p></div>' + tab('home');
   }
   function xcard(h, han, b, s) { return '<a class="card row" href="' + h + '" style="gap:10px;color:var(--ink);padding:12px"><span class="serif" style="font-weight:900;font-size:26px;color:var(--wood)">' + han + '</span><span style="flex:1;min-width:0"><b style="font-size:14px">' + esc(b) + '</b><br><span class="small">' + esc(s) + '</span></span></a>'; }
@@ -1014,13 +1014,47 @@
   }
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'pkd' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) location.hash = 'pick?k=' + (qv('k') || 'move') + '&d=' + e.target.value; });
 
+
+  /* ── 이름 풀이 ── 소리 오행(초성) · 점수와 한 줄은 무료 · 흐름 · 궁합 · 보완은 이용권 */
+  function NM() { return TX().name || (window.KF_TXT.ko || {}).name; }
+  var CHO_EL = [0, 0, 1, 1, 1, 1, 4, 4, 4, 3, 3, 2, 3, 3, 3, 0, 1, 4, 2];
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', EL_CONS = ['ㄱ ㅋ', 'ㄴ ㄷ ㄹ ㅌ', 'ㅇ ㅎ', 'ㅅ ㅈ ㅊ', 'ㅁ ㅂ ㅍ'];
+  function nmParse(t) { var out = []; for (var i = 0; i < t.length; i++) { var cd = t.charCodeAt(i) - 0xAC00; if (cd >= 0 && cd < 11172) { var ci = Math.floor(cd / 588); out.push({ ch: t[i], cho: CHO[ci], el: CHO_EL[ci] }); } } return out; }
+  function vName() {
+    var p = prof(), c = chartOf(p), A = NM(), u = A.ui, d = D(), locked = !subOn(p), q = (qv('n') || '').trim();
+    var isH = function (x) { return /^[가-힣\s]+$/.test(x); }, nm = q || (isH(p.name) ? p.name : ''), sy = nmParse(nm);
+    var form = '<form id="nmf" class="card" style="display:flex;flex-direction:column;gap:8px"><label class="small" for="nmi">' + esc(u.label) + '</label><div class="row"><input id="nmi" value="' + esc(nm) + '" placeholder="' + esc(u.ph) + '" lang="ko" style="flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 16px var(--sans);padding:0 12px"><button class="btn" style="width:auto;min-height:46px">' + esc(u.go) + '</button></div><p class="small" style="margin:0">' + esc(u.other) + '</p></form>';
+    if (!sy.length) return bar(A.title, esc(p.name)) + '<div class="wrap" style="padding-top:8px">' + form + '<p class="small">' + esc(u.onlyHangul) + '</p><p class="note">' + esc(u.note) + '</p></div>' + tab('home');
+    var v = 70, flows = [], cnt = [0, 0, 0, 0, 0];
+    sy.forEach(function (x) { cnt[x.el]++; });
+    for (var i = 1; i < sy.length; i++) { var a = sy[i - 1].el, b = sy[i].el, r = ((b - a) % 5 + 5) % 5, k = r === 0 ? 'same' : r === 1 ? 'gen' : r === 4 ? 'back' : r === 2 ? 'ctrl' : 'ctrlB';
+      v += { same: 2, gen: 8, back: 6, ctrl: -8, ctrlB: -8 }[k]; flows.push(fill(A.flowTxt[k], { a: sy[i - 1].ch + '(' + d.elName[a] + ')', b: sy[i].ch + '(' + d.elName[b] + ')' })); }
+    var els = [0, 1, 2, 3, 4].filter(function (e) { return cnt[e]; }), favE = els.filter(function (e) { return c.fav[e] > 0.3; }), missE = els.filter(function (e) { return c.missing.indexOf(e) >= 0; }), heavyE = els.filter(function (e) { return c.fav[e] < -0.3 && c.elements[e] >= 3; });
+    els.forEach(function (e) { v += Math.round(c.fav[e] * 4); }); v += missE.length * 3;
+    v = Math.max(45, Math.min(97, v)); var bd = v >= 80 ? 0 : v >= 65 ? 1 : 2, en = function (arr) { return arr.map(function (e) { return d.elName[e]; }).join(', '); };
+    var goodE = [0, 1, 2, 3, 4].filter(function (e) { return c.fav[e] > 0.3; }).sort(function (a, b) { return c.fav[b] - c.fav[a]; }).slice(0, 2);
+    var fit = []; if (favE.length) fit.push(fill(A.fitTxt.fav, { name: esc(p.name), els: en(favE) })); if (missE.length) fit.push(fill(A.fitTxt.miss, { els: en(missE) }));
+    if (heavyE.length) fit.push(fill(A.fitTxt.heavy, { els: en(heavyE), good: en(goodE) })); if (!fit.length) fit.push(A.fitTxt.plain);
+    var cols = ['var(--wood)', 'var(--fire)', 'var(--earth)', 'var(--metal)', 'var(--water)'], bgs = ['wood', 'fire', 'earth', 'metal', 'water'];
+    var chips = '<div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">' + sy.map(function (x) { return '<div class="ch ' + bgs[x.el] + '" style="width:64px;padding:8px 0;border-radius:12px;text-align:center"><div class="serif" style="font:900 26px var(--serif)">' + esc(x.ch) + '</div><small>' + x.cho + ' · ' + esc(d.elName[x.el]) + '</small></div>'; }).join('') + '</div>';
+    return bar(A.title, esc(nm) + ' · ' + esc(p.name)) + '<div class="wrap" style="padding-top:8px">' + form +
+      '<section class="card" style="display:flex;flex-direction:column;gap:12px;align-items:center"><h2 style="font-size:16px;align-self:flex-start">' + esc(u.sounds) + '</h2>' + chips +
+      '<div><span class="serif" style="font-weight:900;font-size:40px;color:var(--red)">' + v + '</span> <span class="mut">' + esc(u.score) + '</span></div><div class="lead" style="font-size:16px;text-align:center">' + esc(A.band[bd]) + '</div></section>' +
+      (locked ? '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(u.lock) + '</b>' + payBtn(p, U('subscribeAll')) + '</section>' :
+        (flows.length ? '<article class="story"><h2 style="margin-bottom:10px;font-size:17px">' + esc(u.flow) + '</h2>' + flows.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</article>' : '') +
+        '<article class="story"><h2 style="margin-bottom:10px;font-size:17px">' + esc(u.fit) + '</h2>' + fit.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</article>' +
+        (goodE.length ? '<section class="card"><b style="color:var(--wood)">' + esc(u.suggest) + '</b><p style="margin:6px 0 0;font-size:14.5px;line-height:1.75">' + esc(fill(u.suggestTxt, { els: en(goodE), cons: goodE.map(function (e) { return EL_CONS[e]; }).join(' / ') })) + '</p></section>' : '')) +
+      '<p class="note">' + esc(u.note) + '</p></div>' + tab('home');
+  }
+  document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'nmf') { e.preventDefault(); var v = (document.getElementById('nmi') || {}).value || ''; location.hash = 'name?n=' + encodeURIComponent(v.trim()); } });
+
   /* ── 라우터 ── */
   var R = { q: '' };
   function render() {
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -1032,7 +1066,7 @@
     if (h === 'dream') drFilter();
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
-    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1 };
+    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1 };
     var w = RES[h] && app.querySelector('.wrap');
     if (w) { var d = document.createElement('div'); d.className = 'two noprint'; d.innerHTML = '<button class="btn ghost" data-print="1">🖨 ' + esc(U('print')) + '</button><button class="btn ghost" data-share="1">↗ ' + esc(U('share')) + '</button>'; w.appendChild(d); }
   }
@@ -1108,7 +1142,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }
