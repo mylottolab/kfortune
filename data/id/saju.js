@@ -98,3 +98,50 @@
   h: { nature: 'Watakmu', balance: 'Keseimbangan lima unsur', money: 'Uang', love: 'Cinta & pernikahan', work: 'Panggilan & karier', health: 'Kesehatan', daeun: 'Arus sepuluh tahunanmu saat ini' },
   locked: ['Uang — dari mana masuk dan ke mana bocor', 'Cinta & pernikahan — energi yang cocok untukmu', 'Panggilan & karier — pekerjaan yang pas untukmu', 'Kesehatan — yang perlu dijaga', 'Arus sepuluh tahunan saat ini — dasawarsa ke depan']
 })});
+
+/* 풀이 보강 (2026-12) — 올해 운세에 일·돈·사람 문단 덧붙이기 */
+(function (s, add) {
+  if (!s || s._plus) return; s._plus = 1;
+  s.year = s.year.map(function (p, t) { return p.concat(add[t]); });
+})(((window.KF_TXT || {})["id"] || {}).saju, [
+ [
+  "Dalam pekerjaan, usaha yang dijalankan bersama rekan makin kuat; harta terkumpul bila uang bersama diatur jelas. Dalam pergaulan, teman dan saudara menjadi penopang besar.",
+  "Paruh pertama pilih rekan seperjalanan, paruh kedua atur bagian masing-masing — setahun akan lancar."
+ ],
+ [
+  "Dalam pekerjaan persaingan ketat, tapi kemampuan tumbuh; soal uang, utamakan menjaga. Kesehatan: waspadai kelelahan dan pemborosan tenaga.",
+  "Sediakan dana darurat yang cukup dan periksa pengeluaran sebulan sekali — kebiasaan itu membuat tahun ini kokoh."
+ ],
+ [
+  "Dalam pekerjaan karyamu diakui; keahlian dan usaha menjadi pemasukan. Dalam pergaulan, makin banyak memberi, makin banyak orang baik berkumpul.",
+  "Mulailah satu hobi atau keterampilan yang ingin kamu pelajari — kelak menjadi modal berharga."
+ ],
+ [
+  "Dalam pekerjaan rencana dan promosi baru bersinar; kamu bisa menghasilkan lewat kecakapan, tapi baca kontrak dengan teliti. Dalam pergaulan, atur suhu kata-katamu.",
+  "Tuliskan hal penting, dan beri jeda sehari saat emosi mendahului — kebiasaan ini menjaga keberuntungan setahun."
+ ],
+ [
+  "Dalam pekerjaan kegiatan luar dan klien baru menjadi peluang, uang bergerak besar. Pergaulan makin luas.",
+  "Makin banyak peluang, makin penting prioritas. Tetapkan batas rugi lebih dulu, maka kamu bisa menikmati arus besar."
+ ],
+ [
+  "Dalam pekerjaan, menuntaskan tugas dengan teliti itulah prestasi; tabungan dan pemasukan tetap bertambah. Rumah tangga pun stabil.",
+  "Tetapkan dan jaga satu target kecil tiap bulan, di akhir tahun kamu akan bangga menengoknya."
+ ],
+ [
+  "Dalam pekerjaan datang tanggung jawab berat, tapi setelah dilalui posisimu kokoh; bersiaplah untuk pengeluaran tak terelakkan. Utamakan kesehatan.",
+  "Jangan pikul semuanya — bagi peran. Menulis hari istirahat di kalender lebih dulu adalah rahasia tahun ini."
+ ],
+ [
+  "Dalam pekerjaan pengakuan resmi dan kenaikan jabatan mungkin datang, diikuti imbalan yang layak. Dalam pergaulan kepercayaan makin dalam.",
+  "Urus dokumen dan prosedur dengan teliti dan tepati janji — kepercayaan tahun ini berlanjut ke tahun depan."
+ ],
+ [
+  "Dalam pekerjaan belajar untuk memperdalam keahlian bersinar; soal uang perlu kebijaksanaan menyaring informasi. Jaga juga kesehatan jiwa.",
+  "Tetapkan sendiri tenggat untuk mewujudkan ide, maka pemikiran yang dalam menjadi hasil."
+ ],
+ [
+  "Dalam pekerjaan penolong dan keberuntungan dokumen menyertai; uang paling baik dijaga dan dirapikan. Tahun untuk merasakan kasih keluarga dan orang tua.",
+  "Balas bantuan dengan rasa syukur dan investasikan waktu untuk belajar — tahun ini menjadi fondasi tahun-tahun ke depan."
+ ]
+]);

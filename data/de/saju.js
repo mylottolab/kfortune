@@ -98,3 +98,50 @@
   h: { nature: 'Dein Wesen', balance: 'Gleichgewicht der fünf Elemente', money: 'Geld', love: 'Liebe & Ehe', work: 'Berufung & Karriere', health: 'Gesundheit', daeun: 'Deine jetzige Zehnjahresgezeit' },
   locked: ['Geld — wo es hereinfließt und wo es versickert', 'Liebe & Ehe — die Energie, die zu dir passt', 'Berufung & Karriere — die Arbeit, die zu dir passt', 'Gesundheit — worauf du achten solltest', 'Jetzige Zehnjahresgezeit — das kommende Jahrzehnt']
 })});
+
+/* 풀이 보강 (2026-12) — 올해 운세에 일·돈·사람 문단 덧붙이기 */
+(function (s, add) {
+  if (!s || s._plus) return; s._plus = 1;
+  s.year = s.year.map(function (p, t) { return p.concat(add[t]); });
+})(((window.KF_TXT || {})["de"] || {}).saju, [
+ [
+  "Bei der Arbeit gewinnen gemeinsam geführte Vorhaben an Kraft; Geld sammelt sich, wenn gemeinsame Ausgaben klar geregelt sind. Unter Menschen sind Freunde und Geschwister eine große Stütze.",
+  "Wähle im ersten Halbjahr deine Partner und kläre im zweiten die Anteile – dann läuft das Jahr rund."
+ ],
+ [
+  "Bei der Arbeit ist die Konkurrenz hart, doch du wächst; beim Geld lieber aufs Bewahren setzen. Gesundheitlich auf Überlastung und Raubbau achten.",
+  "Halte eine großzügige Rücklage und prüf einmal im Monat deine Ausgaben – diese Gewohnheit macht das Jahr solide."
+ ],
+ [
+  "Bei der Arbeit wird anerkannt, was du schaffst; Können und Mühe werden zu Einkommen. Unter Menschen gilt: Je mehr du gibst, desto mehr gute Leute kommen.",
+  "Beginn ein Hobby oder eine Fähigkeit, die du lernen wolltest – sie wird später wertvolles Kapital."
+ ],
+ [
+  "Bei der Arbeit glänzen neue Pläne und Werbung; du kannst durch Geschick verdienen, aber lies Verträge genau. Unter Menschen achte auf die Temperatur deiner Worte.",
+  "Halte Wichtiges schriftlich fest und leg einen Tag Pause ein, wenn Gefühle vorauseilen – das schützt das Jahr."
+ ],
+ [
+  "Bei der Arbeit werden Außenaktivität und neue Kunden zu Chancen, Geld bewegt sich in großen Wellen. Unter Menschen wird dein Kreis größer.",
+  "Je mehr Chancen, desto wichtiger die Prioritäten. Leg deine Verlustgrenze vorher fest, dann kannst du den großen Strom genießen."
+ ],
+ [
+  "Bei der Arbeit ist gründlich erledigte Pflicht der eigentliche Erfolg; Ersparnisse und feste Einnahmen wachsen. Auch das Zuhause stabilisiert sich.",
+  "Setz dir jeden Monat ein kleines Ziel und halte es – am Jahresende blickst du stolz zurück."
+ ],
+ [
+  "Bei der Arbeit kommt große Verantwortung, doch danach steht deine Position fester; bereite dich auf unvermeidliche Kosten vor. Gesundheit zuerst.",
+  "Trag nicht alles allein – verteile Rollen. Ruhetage zuerst in den Kalender zu schreiben ist das Geheimnis des Jahres."
+ ],
+ [
+  "Bei der Arbeit sind offizielle Anerkennung und Beförderung wahrscheinlich, gerechte Belohnung folgt. Unter Menschen wächst das Vertrauen.",
+  "Erledige Formalitäten sorgfältig und halte Versprechen – das Vertrauen dieses Jahres trägt ins nächste."
+ ],
+ [
+  "Bei der Arbeit glänzt das Lernen, das dein Fachwissen vertieft; beim Geld braucht es die Weisheit, Informationen zu sieben. Achte auch auf deine seelische Gesundheit.",
+  "Setz dir Fristen, um Ideen in Taten umzusetzen, dann führt das tiefe Nachdenken zu Ergebnissen."
+ ],
+ [
+  "Bei der Arbeit begleiten dich Helfer und Glück mit Dokumenten; Geld bewahrst und ordnest du am besten. Ein Jahr, die Liebe von Familie und Älteren zu spüren.",
+  "Erwidere Hilfe mit Dankbarkeit und investiere Zeit ins Lernen – dann wird dieses Jahr zur Grundlage der kommenden."
+ ]
+]);

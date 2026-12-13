@@ -132,3 +132,125 @@
   wd: ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'],
   note: 'Cách giải mới của KoreanFortune trên khung Saju truyền thống Hàn Quốc. Hãy xem như một kim chỉ nam vui vẻ, và tự mình quyết định những việc quan trọng.'
 }});
+
+/* 풀이 보강 (2026-12) — 하루 이야기와 분야별 한마디 덧붙이기 */
+(function (d, add) {
+  if (!d || d._plus) return; d._plus = 1;
+  d.story.forEach(function (row, t) { row.forEach(function (s, b) { row[b] = s + " " + add.story[t][b]; }); });
+  Object.keys(add.area).forEach(function (a) { if (d.area[a]) d.area[a] = d.area[a].map(function (s, t) { return s + " " + add.area[a][t]; }); });
+})(((window.KF_TXT || {})["vi"] || {}).daily, {
+ "story": [
+  [
+   "Buổi chiều nhớ nói lời cảm ơn những người đã cùng làm. Bàn tay nắm hôm nay có thể thành mối duyên lâu dài.",
+   "Trong cuộc họp, nói ý mình một lần rồi hãy nghe người khác đến cùng. Một lần chờ ấy giúp bạn có thêm đồng minh.",
+   "Buổi tối, hãy gửi một lời hỏi thăm ngắn cho người đã va chạm hôm nay. Lòng đã cứng sẽ mềm lại dễ hơn bạn nghĩ."
+  ],
+  [
+   "Học một điểm mạnh của đối thủ và biến thành của mình, thì sự kích thích hôm nay sẽ thành thực lực.",
+   "Nếu có người nhờ vả, hãy định trước giới hạn của hôm nay. Ranh giới càng rõ, quan hệ càng bền.",
+   "Hôm nay chỉ mang theo tiền và thẻ vừa đủ cần dùng cũng là cách hay."
+  ],
+  [
+   "Hãy cho ai đó xem thứ bạn làm ra hôm nay, lời khen và cơ hội bất ngờ sẽ đến.",
+   "Chỉ cần thưởng thức chậm rãi một món mình thích, khí lực đã lên rõ rệt.",
+   "Chia việc thành từng phần nhỏ và chỉ làm xong phần đầu. Khi đã quen tay, phần còn lại tự khắc theo."
+  ],
+  [
+   "Ghi lại ý tưởng và câu chữ nảy ra hôm nay — sau này sẽ thành hạt giống cho kế hoạch hay bài viết hay.",
+   "Đọc to tin nhắn, email một lần trước khi gửi. Giọng văn mềm lại, hiểu lầm giảm đi.",
+   "Lúc nổi nóng, hãy uống một cốc nước và đếm đến mười. Hôm nay khoảng lặng ngắn ấy là trí tuệ lớn nhất."
+  ],
+  [
+   "Lưu kỹ liên lạc của người mới quen. Duyên hôm nay có thể quay lại thành cơ hội lớn vài tháng sau.",
+   "Buổi tối hãy rà lại một lần tiền đã tiêu hôm nay. Thấy chỗ rò, tháng sau sẽ nhẹ hơn nhiều.",
+   "Có ai rủ đầu tư hay giao dịch, đừng trả lời ngay — hãy hỏi một người tin cậy trước."
+  ],
+  [
+   "Nếu có khoản cần thu, hôm nay hãy nhẹ nhàng nhắc. Đòi hỏi chính đáng hôm nay dễ được chấp nhận.",
+   "Ngày tốt để rà lại các khoản chi bị quên như trừ tiền tự động, gói đăng ký.",
+   "Tiền tiết kiệm được hôm nay hãy để riêng. Một ống heo nhỏ cũng làm lòng vững."
+  ],
+  [
+   "Làm xong việc khó, hãy tự thưởng một chút. Sức đã gắng sẽ thành sức vượt dốc tiếp theo.",
+   "Gạch khỏi danh sách những việc hôm nay không cần làm. Gánh nhẹ thì lỗi cũng ít.",
+   "Bắt đầu ngày bằng vài động tác giãn cơ và một cốc nước ấm, khí nặng nề sẽ dịu đi."
+  ],
+  [
+   "Đừng ôm thành quả một mình, hãy gọi tên người đã cùng làm trước. Điều đó trở lại thành niềm tin lớn hơn.",
+   "Trang phục chỉn chu và đúng giờ hôm nay để lại ấn tượng hơn lời nói.",
+   "Chọn thực chất hơn sĩ diện là trí tuệ hôm nay. Cần giúp thì cứ mạnh dạn nhờ."
+  ],
+  [
+   "Ý tưởng nảy ra đừng vội làm ngay, để một ngày rồi mài giũa sẽ sáng hơn. Hôm nay là ngày phác thảo.",
+   "Dành thời gian ở nơi yên tĩnh với sách hay nhạc yêu thích, hướng đi trong lòng sẽ rõ.",
+   "Viết suy nghĩ thành ba dòng và hôm nay chỉ làm một điều. Tay làm thì lo âu bớt."
+  ],
+  [
+   "Được giúp thì hãy cảm ơn ngay trong ngày. Lời cảm ơn nhỏ mời gọi sự giúp đỡ tiếp theo.",
+   "Ngày tốt để học điều mới. Hãy bắt đầu hôm nay, dù chỉ một bài giảng ngắn hay một trang sách.",
+   "Khi muốn dựa vào người khác, hãy tự làm trước một việc nhỏ. Càng đứng vững, giúp đỡ càng dễ đến."
+  ]
+ ],
+ "area": {
+  "money": [
+   "Ghi lại tiền chi cho việc chung thì sau này không phật lòng.",
+   "Hôm nay sắp xếp việc nhỏ giữ tiền tốt hơn những khoản chi lớn.",
+   "Ghi lại một ý tưởng làm thêm hay bán hàng.",
+   "Lời hứa tiền bạc bằng miệng hãy lưu lại, dù bằng tin nhắn.",
+   "Chuyển ngay một phần tiền vào sang tài khoản khác.",
+   "Khoản tiết kiệm đều đặn hôm nay đặc biệt khiến lòng yên.",
+   "Kiểm tra thuế và ngày đóng tiền một lần cho yên tâm.",
+   "Ngày tốt để tìm các ưu đãi, trợ cấp mình được hưởng.",
+   "Chuyện tiền hấp dẫn thì kiểm tra nguồn trước.",
+   "Gom sổ sách, giấy tờ về một chỗ sẽ thấy chỗ rò."
+  ],
+  "work": [
+   "Chia việc đang làm một mình cho đồng nghiệp thì nhanh hơn.",
+   "Hôm nay hợp tác chứ không cạnh tranh mới làm thành quả lớn.",
+   "Ngày tốt để đưa sản phẩm ra trước mọi người.",
+   "Ý tưởng mới hãy đề xuất lễ phép với cấp trên.",
+   "Gặp gỡ bên ngoài và bán hàng có tin vui.",
+   "Làm kỹ việc cơ bản thì niềm tin tích lũy.",
+   "Làm việc khó nhất vào buổi sáng.",
+   "Giấy tờ, báo cáo chính thức nên hoàn tất hôm nay.",
+   "Dành thời gian tìm hiểu, lên kế hoạch thì tuần sau nhẹ.",
+   "Hỏi ý kiến người đi trước sẽ thấy đường."
+  ],
+  "people": [
+   "Chủ động liên lạc với một người bạn cũ.",
+   "Lời so sánh hôm nay hãy để dành.",
+   "Một bữa ăn chung mở lòng nhau.",
+   "Khen trước một câu, cuộc trò chuyện sẽ mềm.",
+   "Có thể gặp duyên tốt ở một nhóm mới.",
+   "Đúng giờ là phép lịch sự lớn nhất hôm nay.",
+   "Nhờ vả ngắn gọn, rõ ràng sẽ dễ được nhận lời.",
+   "Để lại ấn tượng tốt ở dịp trang trọng.",
+   "Hỏi thẳng tránh hiểu lầm tốt hơn đoán.",
+   "Ngày dễ được người lớn, cấp trên giúp đỡ."
+  ],
+  "love": [
+   "Cùng nhau tận hưởng sở thích, tình thêm sâu.",
+   "Không so sánh nhau là sự tinh tế hôm nay.",
+   "Một bữa ngon là một buổi hẹn đẹp.",
+   "Nói mềm cuối câu, lòng dễ được hiểu.",
+   "Có cuộc gặp xao xuyến nhưng hãy đi chậm.",
+   "Giữ lời hứa nhỏ khiến lòng người rung động.",
+   "Gác quyết định, hôm nay chỉ xác nhận lòng mình.",
+   "Cuộc gặp lịch sự nâng quan hệ lên một bậc.",
+   "Đừng đoán, hãy dịu dàng hỏi.",
+   "Lắng nghe đến cùng làm niềm tin sâu thêm."
+  ],
+  "health": [
+   "Xả bớt khí lực dư bằng vận động nhẹ.",
+   "Để trống lịch và ngủ đủ là thuốc bổ.",
+   "Ăn món ấm, dễ tiêu.",
+   "Thường xuyên thả lỏng cổ vai.",
+   "Uống nước thường xuyên, đừng bỏ bữa.",
+   "Ngày tốt để đặt lịch khám.",
+   "Bỏ bớt một việc quá sức khỏi lịch.",
+   "Cho rượu và ăn khuya nghỉ một ngày.",
+   "Đi dạo dưới nắng giúp đầu óc thông thoáng.",
+   "Tắm nước ấm cho cơ thể thư giãn."
+  ]
+ }
+});

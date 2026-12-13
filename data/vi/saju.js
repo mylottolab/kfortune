@@ -98,3 +98,50 @@
   h: { nature: 'Bản tính của bạn', balance: 'Cân bằng ngũ hành', money: 'Tiền bạc', love: 'Tình yêu & hôn nhân', work: 'Thiên hướng & sự nghiệp', health: 'Sức khỏe', daeun: 'Vận mười năm hiện tại' },
   locked: ['Tiền bạc — vào từ đâu và rò rỉ ở đâu', 'Tình yêu & hôn nhân — năng lượng hợp với bạn', 'Thiên hướng & sự nghiệp — công việc hợp với bạn', 'Sức khỏe — điều cần chăm sóc', 'Vận mười năm hiện tại — thập kỷ phía trước']
 })});
+
+/* 풀이 보강 (2026-12) — 올해 운세에 일·돈·사람 문단 덧붙이기 */
+(function (s, add) {
+  if (!s || s._plus) return; s._plus = 1;
+  s.year = s.year.map(function (p, t) { return p.concat(add[t]); });
+})(((window.KF_TXT || {})["vi"] || {}).saju, [
+ [
+  "Về công việc, việc cùng đồng nghiệp gây dựng được tiếp sức; tiền bạc tích lũy khi khoản chi chung được phân rõ. Về quan hệ, bạn bè và anh chị em là chỗ dựa lớn.",
+  "Nửa đầu năm chọn người đồng hành, nửa cuối phân định phần của mỗi người, cả năm sẽ suôn sẻ."
+ ],
+ [
+  "Về công việc, cạnh tranh gay gắt nhưng thực lực tăng; tiền bạc nên đặt nặng việc giữ. Sức khỏe cần cẩn thận quá sức, hao tổn.",
+  "Giữ quỹ dự phòng dư dả và mỗi tháng rà chi tiêu một lần — thói quen ấy làm năm nay vững vàng."
+ ],
+ [
+  "Về công việc, thứ bạn làm ra được công nhận; tay nghề và nỗ lực thành thu nhập. Về quan hệ, càng cho đi càng có người tốt tụ về.",
+  "Bắt đầu một sở thích hay kỹ năng muốn học, sau này sẽ thành vốn quý."
+ ],
+ [
+  "Về công việc, kế hoạch và quảng bá mới nổi bật; có thể kiếm tiền nhờ bản lĩnh nhưng hợp đồng phải xem kỹ. Về quan hệ, hãy điều chỉnh nhiệt độ lời nói.",
+  "Điều quan trọng hãy ghi thành văn bản, khi cảm xúc lấn át hãy nghỉ một ngày — thói quen ấy giữ vận cả năm."
+ ],
+ [
+  "Về công việc, hoạt động bên ngoài và khách hàng mới là cơ hội, tiền bạc biến động lớn. Về quan hệ, năm giao du mở rộng.",
+  "Cơ hội càng nhiều càng cần xếp thứ tự ưu tiên. Định trước mức lỗ thì có thể tận hưởng dòng chảy lớn."
+ ],
+ [
+  "Về công việc, làm kỹ phần việc của mình chính là thành quả; tiết kiệm và thu nhập cố định tăng. Gia đình cũng ổn định.",
+  "Mỗi tháng đặt và giữ một mục tiêu nhỏ, cuối năm nhìn lại sẽ thấy tự hào."
+ ],
+ [
+  "Về công việc, trách nhiệm nặng đến nhưng vượt qua thì vị trí vững; tiền bạc cần chuẩn bị cho khoản chi khó tránh. Sức khỏe là trên hết.",
+  "Đừng gánh một mình, hãy chia việc. Ghi ngày nghỉ vào lịch trước là bí quyết năm nay."
+ ],
+ [
+  "Về công việc, có thể được công nhận chính thức và thăng chức, tiền bạc có thù lao xứng đáng. Về quan hệ, niềm tin sâu thêm.",
+  "Chăm chút giấy tờ, thủ tục và giữ lời hứa, uy tín năm nay sẽ kéo sang năm sau."
+ ],
+ [
+  "Về công việc, việc học nâng chuyên môn tỏa sáng; tiền bạc cần trí tuệ chọn lọc thông tin. Hãy chăm cả sức khỏe tinh thần.",
+  "Tự đặt hạn để biến ý tưởng thành hành động, suy nghĩ sâu sẽ thành kết quả."
+ ],
+ [
+  "Về công việc, có quý nhân và vận giấy tờ; tiền bạc hợp giữ gìn, sắp xếp. Năm cảm nhận tình thương của gia đình và người lớn.",
+  "Đáp lại sự giúp đỡ bằng lòng biết ơn và đầu tư thời gian vào học hỏi, năm nay sẽ thành nền móng cho nhiều năm tới."
+ ]
+]);

@@ -98,3 +98,50 @@
   h: { nature: 'Votre nature', balance: 'Équilibre des cinq éléments', money: 'Argent', love: 'Amour & mariage', work: 'Vocation & carrière', health: 'Santé', daeun: 'Votre marée de dix ans actuelle' },
   locked: ['Argent — par où il entre et par où il fuit', 'Amour & mariage — l’énergie qui vous convient', 'Vocation & carrière — le travail fait pour vous', 'Santé — à quoi faire attention', 'Marée de dix ans actuelle — la décennie à venir']
 })});
+
+/* 풀이 보강 (2026-12) — 올해 운세에 일·돈·사람 문단 덧붙이기 */
+(function (s, add) {
+  if (!s || s._plus) return; s._plus = 1;
+  s.year = s.year.map(function (p, t) { return p.concat(add[t]); });
+})(((window.KF_TXT || {})["fr"] || {}).saju, [
+ [
+  "Au travail, les projets menés avec des collègues prennent de la force ; l’argent s’accumule si les dépenses communes sont claires. Côté relations, amis et frères et sœurs sont un grand soutien.",
+  "Choisissez vos partenaires au premier semestre et réglez la part de chacun au second : l’année se déroulera bien."
+ ],
+ [
+  "Au travail, la concurrence est rude mais vous progressez ; pour l’argent, privilégiez la protection. Côté santé, gare au surmenage et à l’usure.",
+  "Gardez une épargne de précaution confortable et revoyez vos dépenses une fois par mois : cette habitude rend l’année solide."
+ ],
+ [
+  "Au travail, ce que vous créez est reconnu ; votre savoir-faire devient revenu. Côté relations, plus vous donnez, plus les bonnes personnes viennent.",
+  "Commencez un loisir ou une compétence que vous vouliez apprendre : ce sera un précieux capital plus tard."
+ ],
+ [
+  "Au travail, nouveaux projets et promotion brillent ; vous pouvez gagner par l’habileté, mais lisez bien les contrats. Côté relations, réglez la température de vos mots.",
+  "Écrivez l’important et faites une pause d’un jour quand l’émotion prend le dessus : cette habitude protège l’année."
+ ],
+ [
+  "Au travail, l’activité extérieure et les nouveaux clients sont des occasions, et l’argent bouge en grand. Côté relations, votre cercle s’élargit.",
+  "Plus il y a d’occasions, plus les priorités comptent. Fixez d’avance votre limite de perte et profitez du grand courant."
+ ],
+ [
+  "Au travail, bien faire votre part est en soi la réussite ; épargne et revenus fixes augmentent. Le foyer se stabilise aussi.",
+  "Fixez et tenez un petit objectif chaque mois, et vous regarderez l’année avec fierté."
+ ],
+ [
+  "Au travail, une lourde responsabilité arrive, mais votre position s’affermit une fois franchie ; prévoyez les dépenses inévitables. La santé d’abord.",
+  "Ne portez pas tout : partagez les rôles. Inscrire d’abord les jours de repos dans l’agenda est le secret de l’année."
+ ],
+ [
+  "Au travail, reconnaissance officielle et promotion sont probables, avec de justes récompenses. Côté relations, la confiance s’approfondit.",
+  "Soignez démarches et documents et tenez vos promesses : le crédit bâti cette année se prolongera l’an prochain."
+ ],
+ [
+  "Au travail, l’étude qui forge votre expertise brille ; pour l’argent, il faut la sagesse de trier l’information. Veillez aussi à votre santé mentale.",
+  "Fixez-vous des échéances pour passer des idées à l’action, et la réflexion portera ses fruits."
+ ],
+ [
+  "Au travail, aides et chance avec les documents vous accompagnent ; l’argent est à conserver et à ordonner. Une année pour sentir l’amour de la famille et des aînés.",
+  "Rendez l’aide par la gratitude et investissez du temps dans l’apprentissage : cette année sera la base des suivantes."
+ ]
+]);

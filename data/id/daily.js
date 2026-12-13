@@ -132,3 +132,125 @@
   wd: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
   note: 'Tafsir baru dari KoreanFortune di atas kerangka Saju tradisional Korea. Nikmati sebagai panduan, dan putuskan sendiri hal-hal penting.'
 }});
+
+/* 풀이 보강 (2026-12) — 하루 이야기와 분야별 한마디 덧붙이기 */
+(function (d, add) {
+  if (!d || d._plus) return; d._plus = 1;
+  d.story.forEach(function (row, t) { row.forEach(function (s, b) { row[b] = s + " " + add.story[t][b]; }); });
+  Object.keys(add.area).forEach(function (a) { if (d.area[a]) d.area[a] = d.area[a].map(function (s, t) { return s + " " + add.area[a][t]; }); });
+})(((window.KF_TXT || {})["id"] || {}).daily, {
+ "story": [
+  [
+   "Sore nanti, jangan lupa berterima kasih kepada orang yang bekerja bersamamu. Tangan yang kamu genggam hari ini bisa menjadi ikatan yang panjang.",
+   "Dalam rapat, setelah menyampaikan pendapat sekali, dengarkan orang lain sampai selesai. Satu kali menunggu itu menambah kawanmu.",
+   "Malam ini, kirim sapaan singkat kepada orang yang tadi berselisih denganmu. Hati yang mengeras lebih mudah melunak daripada yang kamu kira."
+  ],
+  [
+   "Pelajari satu kelebihan pesaingmu dan jadikan milikmu — dorongan hari ini langsung menjadi kemampuan.",
+   "Jika ada yang minta tolong, tentukan dulu batas hari ini. Makin jelas batasnya, makin awet hubungannya.",
+   "Membawa uang dan kartu secukupnya saja hari ini juga cara yang bijak."
+  ],
+  [
+   "Tunjukkan hasil karyamu hari ini kepada seseorang, pujian dan peluang tak terduga akan menyusul.",
+   "Menikmati satu makanan kesukaan dengan sepenuh hati saja sudah memulihkan tenaga.",
+   "Pecah tugas menjadi bagian kecil dan selesaikan bagian pertama saja. Setelah panas, sisanya mengikuti."
+  ],
+  [
+   "Catat ide dan kalimat yang muncul hari ini — kelak menjadi benih rencana atau tulisan yang bagus.",
+   "Bacalah pesan dan email dengan suara keras sekali sebelum dikirim. Nadanya melunak, salah paham berkurang.",
+   "Saat marah memuncak, minum segelas air dan hitung sampai sepuluh. Jeda singkat itu adalah kebijaksanaan terbesar hari ini."
+  ],
+  [
+   "Simpan baik-baik kontak orang baru. Relasi hari ini bisa kembali sebagai peluang besar beberapa bulan lagi.",
+   "Malam ini, tinjau sekali pengeluaran hari ini. Melihat kebocoran membuat bulan depan jauh lebih ringan.",
+   "Jika ditawari investasi atau transaksi, jangan langsung menjawab — tanyakan dulu kepada satu orang tepercaya."
+  ],
+  [
+   "Jika ada uang yang harus kamu terima, sampaikan dengan halus hari ini. Permintaan yang wajar lebih mudah diterima hari ini.",
+   "Hari yang baik untuk memeriksa pengeluaran yang terlupa seperti autodebet dan langganan.",
+   "Sisihkan uang yang kamu hemat hari ini. Celengan kecil pun menenangkan hati."
+  ],
+  [
+   "Setelah menyelesaikan hal berat, beri dirimu hadiah kecil. Kekuatan untuk bertahan menjadi kekuatan melewati rintangan berikutnya.",
+   "Coret dari daftar hal yang tak perlu dikerjakan hari ini. Beban ringan, kesalahan berkurang.",
+   "Awali hari dengan peregangan ringan dan segelas air hangat, energi yang berat akan mereda."
+  ],
+  [
+   "Jangan memborong keberhasilan sendiri — sebut dulu nama orang yang membantu. Itu kembali sebagai kepercayaan yang lebih besar.",
+   "Pakaian rapi dan tepat waktu hari ini lebih berkesan daripada kata-kata.",
+   "Memilih isi daripada gengsi adalah kebijaksanaan hari ini. Jika butuh bantuan, mintalah tanpa ragu."
+  ],
+  [
+   "Ide yang muncul lebih baik diendapkan sehari dan diasah, akan lebih bersinar. Hari ini untuk membuat sketsa rencana.",
+   "Meluangkan waktu di tempat tenang dengan buku atau musik kesukaan memperjelas arah hati.",
+   "Tulis pikiranmu dalam tiga baris, lalu kerjakan satu saja hari ini. Tangan bergerak, kecemasan berkurang."
+  ],
+  [
+   "Jika dibantu, ucapkan terima kasih hari ini juga. Rasa syukur kecil mengundang bantuan berikutnya.",
+   "Hari yang baik untuk belajar hal baru. Mulailah hari ini, walau hanya satu kelas singkat atau satu halaman buku.",
+   "Saat ingin bersandar pada orang lain, kerjakan dulu satu hal kecil sendiri. Makin tegak kamu berdiri, makin mudah bantuan datang."
+  ]
+ ],
+ "area": {
+  "money": [
+   "Catat uang yang dipakai untuk urusan bersama agar tak ada kecewa nanti.",
+   "Hari ini merapikan hal kecil lebih menjaga harta daripada pembayaran besar.",
+   "Tulis satu ide usaha sampingan atau penjualan.",
+   "Janji uang secara lisan simpan secara tertulis, walau lewat pesan.",
+   "Pindahkan sebagian uang masuk ke rekening lain segera.",
+   "Tabungan rutin terasa sangat menenangkan hari ini.",
+   "Memeriksa pajak dan tanggal bayar membuat tenang.",
+   "Hari yang baik untuk mencari tunjangan atau fasilitas yang menjadi hakmu.",
+   "Cek dulu sumber setiap cerita uang yang menggiurkan.",
+   "Kumpulkan buku tabungan dan dokumen di satu tempat, kebocoran akan terlihat."
+  ],
+  "work": [
+   "Bagi pekerjaan yang biasa kamu kerjakan sendiri dengan rekan, jadi lebih cepat.",
+   "Hari ini kerja sama, bukan persaingan, yang memperbesar hasil.",
+   "Hari yang baik untuk menunjukkan hasil kerjamu.",
+   "Ajukan ide baru kepada atasan dengan sopan.",
+   "Ada kabar baik dari pertemuan luar dan penjualan.",
+   "Menuntaskan tugas dasar dengan teliti membangun kepercayaan.",
+   "Kerjakan tugas tersulit di pagi hari.",
+   "Selesaikan dokumen dan laporan resmi hari ini.",
+   "Waktu untuk riset dan perencanaan meringankan minggu depan.",
+   "Minta saran dari senior, jalan pun terbuka."
+  ],
+  "people": [
+   "Hubungi lebih dulu sahabat lama.",
+   "Simpan perbandingan untuk lain hari.",
+   "Makan bersama membuka hati.",
+   "Awali dengan pujian, percakapan jadi lembut.",
+   "Kamu bisa bertemu relasi baik di kelompok baru.",
+   "Tepat waktu adalah sopan santun terbesar hari ini.",
+   "Permintaan singkat dan jelas mudah diterima.",
+   "Kamu meninggalkan kesan baik di acara resmi.",
+   "Bertanya langsung lebih mencegah salah paham daripada menebak.",
+   "Hari yang baik untuk mendapat bantuan orang yang lebih tua."
+  ],
+  "love": [
+   "Menikmati hobi bersama memperdalam kasih.",
+   "Tidak saling membandingkan adalah kepedulian hari ini.",
+   "Makan enak bersama adalah kencan yang baik.",
+   "Melembutkan ujung kalimat membuat perasaan tersampaikan.",
+   "Ada pertemuan mendebarkan, tapi jalanlah pelan-pelan.",
+   "Menepati janji kecil menyentuh hati.",
+   "Tunda keputusan, hari ini cukup pastikan perasaan.",
+   "Pertemuan yang sopan menaikkan hubungan satu tingkat.",
+   "Daripada menebak, tanyakan dengan lembut.",
+   "Mendengar sampai selesai memperdalam kepercayaan."
+  ],
+  "health": [
+   "Salurkan energi berlebih dengan olahraga ringan.",
+   "Mengosongkan jadwal dan tidur cukup adalah obat terbaik.",
+   "Makan makanan hangat yang mudah dicerna.",
+   "Sering-seringlah melemaskan leher dan bahu.",
+   "Sering minum air dan jangan lewatkan makan.",
+   "Hari yang baik untuk menjadwalkan cek kesehatan.",
+   "Kurangi satu jadwal yang terlalu padat.",
+   "Liburkan alkohol dan camilan malam sehari.",
+   "Jalan-jalan di bawah matahari menjernihkan pikiran.",
+   "Lemaskan tubuh dengan mandi air hangat."
+  ]
+ }
+});

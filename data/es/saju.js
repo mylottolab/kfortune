@@ -98,3 +98,50 @@
   h: { nature: 'Tu naturaleza', balance: 'Equilibrio de los cinco elementos', money: 'Dinero', love: 'Amor y matrimonio', work: 'Vocación y carrera', health: 'Salud', daeun: 'Tu marea de diez años actual' },
   locked: ['Dinero: por dónde entra y por dónde se escapa', 'Amor y matrimonio: la energía que te va', 'Vocación y carrera: el trabajo que encaja contigo', 'Salud: qué cuidar', 'Marea de diez años actual: la década que viene']
 })});
+
+/* 풀이 보강 (2026-12) — 올해 운세에 일·돈·사람 문단 덧붙이기 */
+(function (s, add) {
+  if (!s || s._plus) return; s._plus = 1;
+  s.year = s.year.map(function (p, t) { return p.concat(add[t]); });
+})(((window.KF_TXT || {})["es"] || {}).saju, [
+ [
+  "En el trabajo ganan fuerza los proyectos con compañeros; el dinero se acumula si se aclaran los gastos compartidos. Entre las personas, amigos y hermanos son un gran apoyo.",
+  "Elige a tus socios en la primera mitad y aclara la parte de cada uno en la segunda: así el año fluye."
+ ],
+ [
+  "En el trabajo hay mucha competencia, pero creces; con el dinero, inclínate por protegerlo. En salud, cuidado con el exceso de trabajo y el desgaste.",
+  "Ten un fondo de emergencia holgado y revisa gastos una vez al mes: ese hábito hace sólido el año."
+ ],
+ [
+  "En el trabajo se reconoce lo que haces; tu destreza y esfuerzo se convierten en ingresos. Entre las personas, cuanto más das, más gente buena se acerca.",
+  "Empieza una afición o habilidad que querías aprender: será un gran capital más adelante."
+ ],
+ [
+  "En el trabajo brillan proyectos y promoción nuevos; puedes ganar con ingenio, pero lee bien los contratos. Entre las personas, regula la temperatura de tus palabras.",
+  "Deja por escrito lo importante y haz una pausa de un día cuando la emoción se adelante: ese hábito protege el año."
+ ],
+ [
+  "En el trabajo, la actividad externa y los clientes nuevos son oportunidades, y el dinero se mueve a lo grande. Entre las personas, tu círculo se amplía.",
+  "Cuantas más oportunidades, más importan las prioridades. Fija antes tu límite de pérdida y disfrutarás de la gran corriente."
+ ],
+ [
+  "En el trabajo, cumplir bien tus tareas es el logro; crecen ahorros e ingresos fijos. El hogar también se estabiliza.",
+  "Ponte y cumple una pequeña meta cada mes y al final mirarás atrás con satisfacción."
+ ],
+ [
+  "En el trabajo llega una gran responsabilidad, pero tu posición se afianza al superarla; prepárate para gastos inevitables. La salud, lo primero.",
+  "No cargues con todo: reparte funciones. Apuntar primero los días de descanso en el calendario es el secreto del año."
+ ],
+ [
+  "En el trabajo se esperan reconocimientos y ascensos, y llegan recompensas justas. Entre las personas, la confianza se profundiza.",
+  "Cuida trámites y documentos y cumple tus promesas: el crédito de este año seguirá el próximo."
+ ],
+ [
+  "En el trabajo brilla el estudio que forja tu especialidad; con el dinero hace falta sabiduría para filtrar información. Cuida también tu salud mental.",
+  "Ponte plazos para pasar de las ideas a la acción y tu reflexión dará resultados."
+ ],
+ [
+  "En el trabajo te acompañan ayudantes y buena suerte con documentos; el dinero conviene conservarlo y ordenarlo. Un año para sentir el cariño de la familia y los mayores.",
+  "Devuelve la ayuda con gratitud e invierte tiempo en aprender: este año será la base de los próximos."
+ ]
+]);

@@ -132,3 +132,125 @@
   wd: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
   note: 'Eine neue Deutung von KoreanFortune auf dem Rahmen des traditionellen koreanischen Saju. Nimm sie als Wegweiser und triff wichtige Entscheidungen selbst.'
 }});
+
+/* 풀이 보강 (2026-12) — 하루 이야기와 분야별 한마디 덧붙이기 */
+(function (d, add) {
+  if (!d || d._plus) return; d._plus = 1;
+  d.story.forEach(function (row, t) { row.forEach(function (s, b) { row[b] = s + " " + add.story[t][b]; }); });
+  Object.keys(add.area).forEach(function (a) { if (d.area[a]) d.area[a] = d.area[a].map(function (s, t) { return s + " " + add.area[a][t]; }); });
+})(((window.KF_TXT || {})["de"] || {}).daily, {
+ "story": [
+  [
+   "Bedank dich am Nachmittag unbedingt bei denen, die mit dir gearbeitet haben. Die Hände, die du heute reichst, können zu einer langen Verbindung werden.",
+   "Hast du in Besprechungen deine Meinung einmal gesagt, hör den anderen bis zum Ende zu. Dieses eine Warten gewinnt dir Verbündete.",
+   "Schick heute Abend der Person, mit der du aneinandergeraten bist, wenigstens einen kurzen Gruß. Verhärtete Herzen lösen sich leichter, als du denkst."
+  ],
+  [
+   "Lerne eine Stärke deines Rivalen und mach sie dir zu eigen – dann wird der heutige Ansporn direkt zu Können.",
+   "Bittet dich jemand um Hilfe, leg vorher fest, wo heute die Grenze liegt. Je klarer sie ist, desto länger hält die Beziehung.",
+   "Es ist auch klug, heute nur so viel Bargeld und Karte mitzunehmen, wie du wirklich brauchst."
+  ],
+  [
+   "Zeig jemandem, was du heute gemacht hast – unerwartetes Lob und Chancen folgen.",
+   "Schon ein Lieblingsgericht, mit Sorgfalt genossen, hebt deine Energie spürbar.",
+   "Teil die Aufgabe in kleine Stücke und erledige nur das erste. Bist du erst warm, folgt der Rest von selbst."
+  ],
+  [
+   "Notier dir heutige Einfälle und Formulierungen – sie werden später Samen guter Pläne oder Texte.",
+   "Lies Nachrichten und E-Mails vor dem Senden einmal laut. Der Ton wird weicher, Missverständnisse werden seltener.",
+   "Steigt Ärger auf, trink ein Glas Wasser und zähl bis zehn. Heute ist diese kurze Pause die größte Weisheit."
+  ],
+  [
+   "Speichere die Kontakte neuer Bekanntschaften sorgfältig. Die heutige Verbindung kann in einigen Monaten als große Chance zurückkehren.",
+   "Geh heute Abend einmal deine Ausgaben durch. Wer die Lecks sieht, hat es nächsten Monat viel leichter.",
+   "Bietet dir jemand eine Anlage oder ein Geschäft an, antworte nicht sofort – frag zuerst eine Vertrauensperson."
+  ],
+  [
+   "Schuldet dir jemand Geld, sprich es heute behutsam an. Berechtigte Forderungen kommen heute besser an.",
+   "Ein guter Tag, vergessene Ausgaben wie Daueraufträge und Abos zu prüfen.",
+   "Leg beiseite, was du heute sparst. Schon ein kleines Sparschwein beruhigt."
+  ],
+  [
+   "Gönn dir nach etwas Schwerem eine kleine Belohnung. Die Kraft, mit der du durchgehalten hast, trägt dich über die nächste Hürde.",
+   "Streich von deiner Liste, was heute nicht sein muss. Weniger Last heißt weniger Fehler.",
+   "Beginn den Tag mit leichtem Dehnen und einem Glas warmem Wasser – die schwere Energie legt sich spürbar."
+  ],
+  [
+   "Statt den Erfolg allein zu beanspruchen, nenn zuerst die Namen deiner Helfer. Das kehrt als tieferes Vertrauen zurück.",
+   "Gepflegte Kleidung und genaue Pünktlichkeit hinterlassen heute mehr Eindruck als Worte.",
+   "Substanz vor Stolz zu wählen ist die Weisheit des Tages. Brauchst du Hilfe, bitte ohne Zögern darum."
+  ],
+  [
+   "Statt eine Idee sofort umzusetzen, lass sie einen Tag ruhen und feile daran – dann glänzt sie mehr. Heute wird der Plan skizziert.",
+   "Zeit an einem stillen Ort mit Lieblingsbuch oder -musik macht deine Richtung klarer.",
+   "Schreib deine Gedanken in drei Zeilen und setz heute nur einen um. Wenn die Hände arbeiten, wird die Sorge kleiner."
+  ],
+  [
+   "Hast du Hilfe bekommen, bedank dich noch heute. Kleine Dankbarkeit zieht die nächste Hilfe an.",
+   "Ein guter Tag, Neues zu lernen. Fang heute an, und sei es mit einer kurzen Lektion oder einer Buchseite.",
+   "Möchtest du dich anlehnen, tu zuerst etwas Kleines selbst. Je mehr du selbst stehst, desto leichter kommt Hilfe."
+  ]
+ ],
+ "area": {
+  "money": [
+   "Halte gemeinsam ausgegebenes Geld fest, dann gibt es später keinen Groll.",
+   "Heute schützt kleines Aufräumen das Vermögen mehr als große Zahlungen.",
+   "Notier eine Idee für ein kleines Nebeneinkommen oder einen Verkauf.",
+   "Halte mündliche Geldzusagen schriftlich fest, notfalls per Nachricht.",
+   "Überweis einen Teil eingehenden Geldes gleich auf ein anderes Konto.",
+   "Stetiges Sparen fühlt sich heute besonders beruhigend an.",
+   "Steuer- und Zahlungstermine einmal zu prüfen, beruhigt.",
+   "Ein guter Tag, nach Zuschüssen zu suchen, die dir zustehen.",
+   "Prüf bei verlockenden Geldgeschichten zuerst die Quelle.",
+   "Leg Kontoauszüge und Papiere an einem Ort zusammen, dann zeigen sich die Lecks."
+  ],
+  "work": [
+   "Teil Einzelarbeit mit Kollegen, dann geht es schneller.",
+   "Zusammenarbeit statt Konkurrenz vergrößert heute die Ergebnisse.",
+   "Ein guter Tag, deine Arbeit vorzuzeigen.",
+   "Schlag neue Ideen höflich deinen Vorgesetzten vor.",
+   "Aus Außenterminen und Vertrieb kommen gute Nachrichten.",
+   "Grundlagen sorgfältig abzuschließen schafft Vertrauen.",
+   "Erledige die schwerste Aufgabe am Vormittag.",
+   "Schließ offizielle Dokumente und Berichte heute ab.",
+   "Zeit für Recherche und Planung erleichtert die nächste Woche.",
+   "Frag Erfahrene um Rat, dann zeigt sich der Weg."
+  ],
+  "people": [
+   "Melde dich zuerst bei einem alten Freund.",
+   "Spar dir Vergleiche für einen anderen Tag.",
+   "Ein gemeinsames Essen öffnet Herzen.",
+   "Fang mit einem Kompliment an, dann wird das Gespräch weicher.",
+   "In einer neuen Runde könntest du eine gute Verbindung finden.",
+   "Pünktlichkeit ist heute die größte Höflichkeit.",
+   "Kurze, klare Bitten kommen gut an.",
+   "Bei formellen Anlässen hinterlässt du einen guten Eindruck.",
+   "Direkt fragen verhindert Missverständnisse besser als Raten.",
+   "Ein guter Tag, Hilfe von Älteren oder Vorgesetzten zu bekommen."
+  ],
+  "love": [
+   "Ein gemeinsames Hobby vertieft die Zuneigung.",
+   "Sich nicht zu vergleichen ist die Freundlichkeit des Tages.",
+   "Ein gutes Essen ist ein gutes Date.",
+   "Weiche Satzenden helfen, dass dein Herz ankommt.",
+   "Ein aufregendes Treffen ist möglich – lass dir Zeit.",
+   "Kleine Versprechen zu halten berührt das Herz.",
+   "Verschieb Entscheidungen und kläre heute nur die Gefühle.",
+   "Ein höfliches Treffen hebt die Beziehung auf eine neue Stufe.",
+   "Statt zu raten, frag liebevoll nach.",
+   "Bis zum Ende zuzuhören vertieft das Vertrauen."
+  ],
+  "health": [
+   "Bau überschüssige Energie mit leichter Bewegung ab.",
+   "Den Kalender freizuhalten und gut zu schlafen ist die beste Medizin.",
+   "Iss warm und leicht verdaulich.",
+   "Lockere oft Nacken und Schultern.",
+   "Trink oft Wasser und lass keine Mahlzeit aus.",
+   "Ein guter Tag, einen Check-up oder Arzttermin zu buchen.",
+   "Streich einen überladenen Termin aus dem Kalender.",
+   "Gönn Alkohol und Spätimbiss einen freien Tag.",
+   "Ein Spaziergang in der Sonne klärt den Kopf.",
+   "Entspann den Körper mit einem warmen Bad."
+  ]
+ }
+});

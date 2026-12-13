@@ -132,3 +132,125 @@
   wd: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
   note: 'Una lectura nueva de KoreanFortune sobre el marco del Saju tradicional coreano. Disfrútala como guía y toma tú las decisiones importantes.'
 }});
+
+/* 풀이 보강 (2026-12) — 하루 이야기와 분야별 한마디 덧붙이기 */
+(function (d, add) {
+  if (!d || d._plus) return; d._plus = 1;
+  d.story.forEach(function (row, t) { row.forEach(function (s, b) { row[b] = s + " " + add.story[t][b]; }); });
+  Object.keys(add.area).forEach(function (a) { if (d.area[a]) d.area[a] = d.area[a].map(function (s, t) { return s + " " + add.area[a][t]; }); });
+})(((window.KF_TXT || {})["es"] || {}).daily, {
+ "story": [
+  [
+   "Por la tarde, agradece sin falta a quienes trabajaron contigo. Las manos que unes hoy pueden convertirse en un lazo duradero.",
+   "En reuniones, una vez dicha tu opinión, escucha a los demás hasta el final. Esa espera te gana aliados.",
+   "Por la noche, manda aunque sea un saludo breve a la persona con la que chocaste. Los ánimos se ablandan más fácil de lo que crees."
+  ],
+  [
+   "Aprende una fortaleza de tu rival y hazla tuya: el estímulo de hoy se convierte directamente en habilidad.",
+   "Si alguien te pide ayuda, decide antes dónde está el límite de hoy. Cuanto más claro, más dura la relación.",
+   "También es buena idea salir hoy solo con el efectivo y la tarjeta que de verdad necesitas."
+  ],
+  [
+   "Enseña a alguien lo que hiciste hoy y llegarán elogios y oportunidades inesperadas.",
+   "Comer con calma un plato que te encanta ya te devuelve mucha energía.",
+   "Divide la tarea en trozos pequeños y termina solo el primero. Cuando entres en calor, el resto viene solo."
+  ],
+  [
+   "Apunta las ideas y frases que se te ocurran hoy: serán semillas de buenos proyectos o textos.",
+   "Lee en voz alta mensajes y correos antes de enviarlos. El tono se suaviza y los malentendidos disminuyen.",
+   "Cuando suba el enfado, bebe un vaso de agua y cuenta hasta diez. Hoy esa pausa corta es la mayor sabiduría."
+  ],
+  [
+   "Guarda bien el contacto de cada persona nueva. La conexión de hoy puede volver como una gran oportunidad en unos meses.",
+   "Repasa por la noche lo que gastaste hoy. Ver las fugas hace el mes próximo mucho más fácil.",
+   "Si te proponen una inversión o trato, no respondas enseguida: consulta antes a alguien de confianza."
+  ],
+  [
+   "Si te deben dinero, plantéalo hoy con suavidad. Las peticiones justas se reciben mejor hoy.",
+   "Buen día para revisar gastos olvidados como domiciliaciones y suscripciones.",
+   "Aparta lo que ahorres hoy. Una pequeña hucha da tranquilidad."
+  ],
+  [
+   "Tras terminar algo difícil, date un pequeño premio. La fuerza con la que aguantaste será la fuerza para el siguiente obstáculo.",
+   "Tacha de tu lista lo que no hace falta hoy. Con menos carga, menos errores.",
+   "Empieza el día con estiramientos suaves y un vaso de agua tibia, y la energía pesada se asienta."
+  ],
+  [
+   "En lugar de quedarte solo con el mérito, nombra primero a quienes te ayudaron. Vuelve en forma de mayor confianza.",
+   "La ropa cuidada y la puntualidad dejan hoy más huella que las palabras.",
+   "Elegir lo práctico sobre el orgullo es la sabiduría de hoy. Si necesitas ayuda, pídela sin dudar."
+  ],
+  [
+   "En vez de actuar enseguida, deja reposar la idea un día y pulirla: brillará más. Hoy es día de dibujar el plano.",
+   "Pasar tiempo en un lugar tranquilo con tu libro o música favoritos aclara el rumbo.",
+   "Escribe tus ideas en tres líneas y haz solo una hoy. Mover las manos calma la preocupación."
+  ],
+  [
+   "Si recibiste ayuda, da las gracias antes de que acabe el día. La pequeña gratitud atrae la siguiente ayuda.",
+   "Buen día para aprender algo nuevo. Empieza hoy, aunque sea con una clase corta o una página.",
+   "Cuando quieras apoyarte en otros, haz primero algo pequeño por ti mismo. Cuanto más te sostienes, más ayuda llega."
+  ]
+ ],
+ "area": {
+  "money": [
+   "Anota el dinero gastado en proyectos compartidos y no habrá resentimientos después.",
+   "Hoy, ordenar lo pequeño protege más que los grandes pagos.",
+   "Apunta una idea de ingreso extra o de venta.",
+   "Deja por escrito cualquier promesa de dinero hablada, aunque sea por mensaje.",
+   "Pasa enseguida una parte del dinero que entre a otra cuenta.",
+   "El ahorro constante resulta hoy especialmente reconfortante.",
+   "Revisar impuestos y fechas de pago da tranquilidad.",
+   "Buen día para buscar ayudas o prestaciones a las que tengas derecho.",
+   "Comprueba primero el origen de cualquier promesa de dinero tentadora.",
+   "Junta extractos y papeles en un solo lugar y verás las fugas."
+  ],
+  "work": [
+   "Reparte con colegas lo que hacías solo y todo se acelera.",
+   "Hoy la cooperación, no la competencia, aumenta los resultados.",
+   "Buen día para mostrar tu trabajo.",
+   "Propón nuevas ideas a tus superiores con cortesía.",
+   "Llegan buenas noticias de reuniones externas y ventas.",
+   "Terminar bien lo básico construye confianza.",
+   "Haz lo más difícil por la mañana.",
+   "Cierra hoy documentos e informes oficiales.",
+   "El tiempo dedicado a investigar y planificar aligera la próxima semana.",
+   "Pide consejo a alguien con experiencia y verás el camino."
+  ],
+  "people": [
+   "Escribe tú primero a un viejo amigo.",
+   "Guarda las comparaciones para otro día.",
+   "Compartir una comida abre los corazones.",
+   "Empieza con un elogio y la conversación se suaviza.",
+   "Puedes conocer a alguien valioso en un grupo nuevo.",
+   "Ser puntual es hoy la mayor cortesía.",
+   "Las peticiones cortas y claras se reciben bien.",
+   "Dejas buena impresión en ocasiones formales.",
+   "Preguntar directamente evita malentendidos mejor que suponer.",
+   "Buen día para recibir ayuda de mayores o superiores."
+  ],
+  "love": [
+   "Disfrutar juntos de una afición estrecha el cariño.",
+   "No compararse es la amabilidad de hoy.",
+   "Una buena comida es una buena cita.",
+   "Suavizar el final de tus frases ayuda a que llegue tu sentir.",
+   "Puede haber un encuentro emocionante: ve despacio.",
+   "Cumplir pequeñas promesas conmueve.",
+   "Aplaza decisiones y hoy solo confirma lo que sientes.",
+   "Un encuentro cortés eleva la relación.",
+   "En lugar de suponer, pregunta con cariño.",
+   "Escuchar hasta el final profundiza la confianza."
+  ],
+  "health": [
+   "Descarga el exceso de energía con ejercicio suave.",
+   "Despejar la agenda y dormir bien es el mejor tónico.",
+   "Come caliente y fácil de digerir.",
+   "Relaja a menudo cuello y hombros.",
+   "Bebe agua a menudo y no te saltes comidas.",
+   "Buen día para pedir una revisión o cita.",
+   "Quita un plan sobrecargado de tu agenda.",
+   "Da un día libre al alcohol y al picoteo nocturno.",
+   "Un paseo al sol despeja la mente.",
+   "Relaja el cuerpo con un baño caliente."
+  ]
+ }
+});

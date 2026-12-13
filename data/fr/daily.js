@@ -132,3 +132,125 @@
   wd: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
   note: 'Une lecture nouvelle de KoreanFortune sur le cadre du Saju coréen traditionnel. Prenez-la comme un guide et décidez vous-même des choses importantes.'
 }});
+
+/* 풀이 보강 (2026-12) — 하루 이야기와 분야별 한마디 덧붙이기 */
+(function (d, add) {
+  if (!d || d._plus) return; d._plus = 1;
+  d.story.forEach(function (row, t) { row.forEach(function (s, b) { row[b] = s + " " + add.story[t][b]; }); });
+  Object.keys(add.area).forEach(function (a) { if (d.area[a]) d.area[a] = d.area[a].map(function (s, t) { return s + " " + add.area[a][t]; }); });
+})(((window.KF_TXT || {})["fr"] || {}).daily, {
+ "story": [
+  [
+   "Dans l’après-midi, remerciez sans faute ceux qui ont travaillé avec vous. Les mains que vous joignez aujourd’hui peuvent devenir un lien durable.",
+   "En réunion, une fois votre avis donné, écoutez les autres jusqu’au bout. Cette attente vous gagne des alliés.",
+   "Ce soir, envoyez ne serait-ce qu’un petit mot à la personne avec qui vous vous êtes heurté. Les cœurs durcis s’adoucissent plus vite qu’on ne le croit."
+  ],
+  [
+   "Apprenez une force de votre rival et faites-la vôtre : l’aiguillon du jour devient directement compétence.",
+   "Si l’on vous demande de l’aide, fixez d’avance la limite du jour. Plus elle est claire, plus la relation dure.",
+   "Sortir aujourd’hui avec juste l’argent et la carte nécessaires est aussi une bonne idée."
+  ],
+  [
+   "Montrez à quelqu’un ce que vous avez fait aujourd’hui : compliments et occasions inattendus suivront.",
+   "Savourer avec soin un plat que vous aimez suffit à vous redonner de l’énergie.",
+   "Découpez la tâche en petits morceaux et terminez seulement le premier. Une fois lancé, le reste suit."
+  ],
+  [
+   "Notez les idées et formules qui vous viennent aujourd’hui : elles deviendront des graines de beaux projets ou textes.",
+   "Lisez vos messages à voix haute avant de les envoyer. Le ton s’adoucit et les malentendus diminuent.",
+   "Quand la colère monte, buvez un verre d’eau et comptez jusqu’à dix. Aujourd’hui, cette courte pause est la plus grande sagesse."
+  ],
+  [
+   "Enregistrez bien les coordonnées des nouvelles rencontres. Le lien du jour peut revenir en grande occasion dans quelques mois.",
+   "Ce soir, repassez une fois vos dépenses du jour. Repérer les fuites rend le mois prochain bien plus facile.",
+   "Si l’on vous propose un placement ou une affaire, ne répondez pas tout de suite : consultez d’abord une personne de confiance."
+  ],
+  [
+   "Si l’on vous doit de l’argent, abordez-le aujourd’hui avec douceur. Les demandes justes passent mieux aujourd’hui.",
+   "Bonne journée pour revoir les dépenses oubliées, prélèvements et abonnements.",
+   "Mettez de côté ce que vous économisez aujourd’hui. Une petite tirelire rassure."
+  ],
+  [
+   "Après une tâche difficile, offrez-vous une petite récompense. La force qui vous a fait tenir sera celle du prochain obstacle.",
+   "Rayez de votre liste ce qui peut attendre. Moins de charge, moins d’erreurs.",
+   "Commencez la journée par quelques étirements et un verre d’eau tiède : l’énergie lourde s’apaise."
+  ],
+  [
+   "Plutôt que de garder le mérite, citez d’abord ceux qui vous ont aidé. Cela revient en confiance accrue.",
+   "Une tenue soignée et une ponctualité parfaite marquent plus que les mots aujourd’hui.",
+   "Préférer le concret à la fierté est la sagesse du jour. Si vous avez besoin d’aide, demandez sans hésiter."
+  ],
+  [
+   "Plutôt que d’agir tout de suite, laissez reposer l’idée un jour et peaufinez-la : elle brillera davantage. Aujourd’hui, on dessine le plan.",
+   "Passer du temps au calme avec un livre ou une musique aimés éclaircit votre direction.",
+   "Écrivez vos pensées en trois lignes et faites-en une seule aujourd’hui. Bouger les mains apaise l’inquiétude."
+  ],
+  [
+   "Si vous avez reçu de l’aide, dites merci avant la fin du jour. La petite gratitude attire l’aide suivante.",
+   "Bonne journée pour apprendre. Commencez aujourd’hui, même par un court cours ou une page.",
+   "Quand vous avez envie de vous appuyer sur les autres, faites d’abord une petite chose par vous-même. Plus vous tenez debout, plus l’aide arrive."
+  ]
+ ],
+ "area": {
+  "money": [
+   "Gardez une trace de l’argent dépensé en commun, et il n’y aura pas de rancœur plus tard.",
+   "Aujourd’hui, ranger les petites choses protège mieux que les gros paiements.",
+   "Notez une idée de revenu d’appoint ou de vente.",
+   "Mettez par écrit toute promesse d’argent orale, même par message.",
+   "Placez tout de suite une part de l’argent reçu sur un autre compte.",
+   "L’épargne régulière rassure particulièrement aujourd’hui.",
+   "Vérifier impôts et échéances apporte la tranquillité.",
+   "Bonne journée pour chercher les aides auxquelles vous avez droit.",
+   "Vérifiez d’abord la source de toute promesse d’argent alléchante.",
+   "Rassemblez relevés et papiers au même endroit : les fuites apparaissent."
+  ],
+  "work": [
+   "Partagez le travail solitaire avec des collègues et tout s’accélère.",
+   "Aujourd’hui, la coopération plutôt que la rivalité grossit les résultats.",
+   "Bonne journée pour montrer votre travail.",
+   "Proposez poliment vos idées à la hiérarchie.",
+   "De bonnes nouvelles viennent des rendez-vous extérieurs et de la vente.",
+   "Bien finir l’essentiel bâtit la confiance.",
+   "Faites la tâche la plus difficile le matin.",
+   "Bouclez aujourd’hui documents et rapports officiels.",
+   "Le temps passé à chercher et planifier allège la semaine prochaine.",
+   "Demandez conseil à un aîné et la voie s’ouvre."
+  ],
+  "people": [
+   "Écrivez le premier à un vieil ami.",
+   "Gardez les comparaisons pour un autre jour.",
+   "Partager un repas ouvre les cœurs.",
+   "Commencez par un compliment et la conversation s’adoucit.",
+   "Vous pourriez faire une belle rencontre dans un nouveau groupe.",
+   "La ponctualité est aujourd’hui la plus grande politesse.",
+   "Les demandes courtes et claires passent bien.",
+   "Vous laissez une bonne impression lors d’occasions formelles.",
+   "Demander directement évite mieux les malentendus que supposer.",
+   "Bonne journée pour recevoir l’aide d’aînés ou de supérieurs."
+  ],
+  "love": [
+   "Partager un loisir approfondit l’affection.",
+   "Ne pas se comparer est la délicatesse du jour.",
+   "Un bon repas fait un bon rendez-vous.",
+   "Adoucir la fin de vos phrases aide votre cœur à passer.",
+   "Une rencontre palpitante est possible : allez doucement.",
+   "Tenir les petites promesses touche le cœur.",
+   "Reportez les décisions ; aujourd’hui, confirmez seulement vos sentiments.",
+   "Une rencontre courtoise élève la relation.",
+   "Au lieu de supposer, demandez avec tendresse.",
+   "Écouter jusqu’au bout approfondit la confiance."
+  ],
+  "health": [
+   "Dépensez le trop-plein d’énergie par un exercice léger.",
+   "Libérer l’agenda et bien dormir est le meilleur remède.",
+   "Mangez chaud et digeste.",
+   "Détendez souvent nuque et épaules.",
+   "Buvez souvent et ne sautez pas de repas.",
+   "Bonne journée pour prendre rendez-vous chez le médecin.",
+   "Retirez un projet de trop de votre agenda.",
+   "Accordez un jour de repos à l’alcool et au grignotage du soir.",
+   "Une promenade au soleil éclaircit l’esprit.",
+   "Détendez le corps par un bain chaud."
+  ]
+ }
+});

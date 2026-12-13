@@ -132,3 +132,125 @@
   wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   note: 'A new reading by KoreanFortune on the frame of traditional Korean Saju. Enjoy it as guidance, and make important decisions for yourself.'
 }});
+
+/* 풀이 보강 (2026-12) — 하루 이야기와 분야별 한마디 덧붙이기 */
+(function (d, add) {
+  if (!d || d._plus) return; d._plus = 1;
+  d.story.forEach(function (row, t) { row.forEach(function (s, b) { row[b] = s + " " + add.story[t][b]; }); });
+  Object.keys(add.area).forEach(function (a) { if (d.area[a]) d.area[a] = d.area[a].map(function (s, t) { return s + " " + add.area[a][t]; }); });
+})(((window.KF_TXT || {})["en"] || {}).daily, {
+ "story": [
+  [
+   "In the afternoon, be sure to thank the people who worked with you. The hands you join today can become a long-lasting bond.",
+   "In meetings, once you have said your piece, listen to others all the way through. That one moment of waiting wins you allies.",
+   "This evening, send even a short hello to the person you clashed with. Hardened feelings ease more easily than you think."
+  ],
+  [
+   "Learn one strength from your rival and make it your own — today’s spur then turns straight into skill.",
+   "If someone asks for help, decide in advance where today’s line is. The clearer the line, the longer the relationship lasts.",
+   "It is also wise to carry only as much cash and card as you truly need today."
+  ],
+  [
+   "Show someone what you made today and unexpected praise and chances will follow.",
+   "Simply eating one dish you love, prepared with care, lifts your energy noticeably.",
+   "Cut your task into small pieces and finish just the first one. Once you warm up, the rest follows by itself."
+  ],
+  [
+   "Jot down the ideas and phrases that come to you today — they will seed good plans or writing later.",
+   "Read messages and emails aloud once before sending. Your tone softens and misunderstandings shrink.",
+   "When anger rises, drink a glass of water and count to ten. Today that short pause is the greatest wisdom."
+  ],
+  [
+   "Save the contact details of anyone new you meet. Today’s connection may return as a big chance in a few months.",
+   "Look back once this evening at what you spent today. Spotting the leaks makes next month much easier.",
+   "If someone pitches an investment or deal, don’t answer at once — ask one person you trust first."
+  ],
+  [
+   "If you are owed money, raise it gently today. Fair requests are better received today.",
+   "A good day to review forgotten spending such as automatic payments and subscriptions.",
+   "Set aside whatever you save today. Even a small piggy bank steadies the heart."
+  ],
+  [
+   "After finishing something hard, give yourself a small reward. The strength you held on with becomes strength for the next hurdle.",
+   "Cross off anything on your list that doesn’t need doing today. A lighter load means fewer mistakes.",
+   "Start the day with gentle stretches and a glass of warm water, and the heavy energy settles noticeably."
+  ],
+  [
+   "Rather than claiming today’s success alone, name the people who helped first. It returns as deeper trust.",
+   "Neat clothes and exact punctuality leave a bigger impression today than words.",
+   "Choosing substance over pride is today’s wisdom. If you need help, ask without hesitation."
+  ],
+  [
+   "Rather than acting on an idea at once, let it rest a day and refine it — it will shine brighter. Today is for sketching the picture.",
+   "Spending time somewhere quiet with a favorite book or music makes your direction clearer.",
+   "Write your thoughts in three lines and do just one of them today. Moving your hands quiets worry."
+  ],
+  [
+   "If you received help, say thank you before the day ends. Small gratitude invites the next help.",
+   "A good day to learn something new. Start today, even with one short lecture or one page of a book.",
+   "When you feel like leaning on others, first do one small thing you can manage yourself. The more you stand, the more help comes."
+  ]
+ ],
+ "area": {
+  "money": [
+   "Keep a record of money spent on shared ventures and there will be no hard feelings later.",
+   "Today, small tidying protects wealth more than big payments.",
+   "Jot down one small side-income or selling idea.",
+   "Put any spoken money promise in writing, even as a text.",
+   "Move part of any money that comes in to a separate account right away.",
+   "Steady savings feel especially reassuring today.",
+   "Checking tax and payment dates once brings peace of mind.",
+   "A good day to look for benefits or allowances you can claim.",
+   "Check the source of any tempting money talk first.",
+   "Gather your bank and paper records in one place and the leaks become visible."
+  ],
+  "work": [
+   "Share solo work with colleagues and things speed up.",
+   "Cooperation, not competition, grows today’s results.",
+   "A good day to put your work in front of people.",
+   "Suggest new ideas to superiors politely.",
+   "Good news comes from outside meetings and sales.",
+   "Finishing the basics carefully builds trust.",
+   "Get the hardest task done in the morning.",
+   "Wrap up official documents and reports today.",
+   "Time spent on research and planning eases next week.",
+   "Ask a senior for advice and the way opens."
+  ],
+  "people": [
+   "Reach out first to an old friend.",
+   "Save comparisons for another day.",
+   "Sharing a meal opens hearts.",
+   "Lead with a compliment and the conversation softens.",
+   "You may meet a good connection at a new gathering.",
+   "Being on time is today’s greatest courtesy.",
+   "Short, clear requests are well received.",
+   "You leave a good impression at formal occasions.",
+   "Asking directly prevents misunderstandings better than guessing.",
+   "A good day to receive help from elders or seniors."
+  ],
+  "love": [
+   "Enjoying a hobby together deepens affection.",
+   "Not comparing each other is today’s kindness.",
+   "A good meal makes a good date.",
+   "Soft endings to your sentences help your heart get through.",
+   "There may be a thrilling meeting — keep the pace slow.",
+   "Keeping small promises moves the heart.",
+   "Postpone decisions and simply confirm feelings today.",
+   "A courteous meeting lifts the relationship a level.",
+   "Instead of guessing, ask gently.",
+   "Listening to the end deepens trust."
+  ],
+  "health": [
+   "Burn off surplus energy with light exercise.",
+   "Clearing your schedule and sleeping well is the best tonic.",
+   "Eat warm, easy-to-digest food.",
+   "Loosen your neck and shoulders often.",
+   "Drink water often and don’t skip meals.",
+   "A good day to book a checkup or appointment.",
+   "Drop one overloaded plan from your schedule.",
+   "Give alcohol and late snacks a day off.",
+   "A walk in the sun clears the mind.",
+   "Ease your body with a warm bath."
+  ]
+ }
+});

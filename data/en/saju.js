@@ -98,3 +98,50 @@
   h: { nature: 'Your nature', balance: 'Balance of the five elements', money: 'Money', love: 'Love & marriage', work: 'Calling & career', health: 'Health', daeun: 'Your current ten-year tide' },
   locked: ['Money — where it flows in and where it leaks', 'Love & marriage — the energy that suits you', 'Calling & career — the work that fits you', 'Health — what to look after', 'Current ten-year tide — the decade ahead']
 })});
+
+/* 풀이 보강 (2026-12) — 올해 운세에 일·돈·사람 문단 덧붙이기 */
+(function (s, add) {
+  if (!s || s._plus) return; s._plus = 1;
+  s.year = s.year.map(function (p, t) { return p.concat(add[t]); });
+})(((window.KF_TXT || {})["en"] || {}).saju, [
+ [
+  "At work, ventures run with colleagues gain strength; wealth builds when shared spending is kept clear. Among people, friends and siblings are a great support.",
+  "Choose your partners in the first half and settle each person’s share in the second half, and the year runs smoothly."
+ ],
+ [
+  "At work, competition is fierce but skills grow; with wealth, lean toward protecting it. For health, beware overwork and draining habits.",
+  "Keep a generous emergency fund and review spending once a month — that habit makes this year solid."
+ ],
+ [
+  "At work, what you make is recognized; your skill and effort turn into income. Among people, the more you give, the more good people gather.",
+  "Start one hobby or skill you’ve wanted to learn this year — it will become valuable capital later."
+ ],
+ [
+  "At work, new plans and promotion shine; you can earn through flair, but read contracts closely. Among people, manage the temperature of your words.",
+  "Put important things in writing, and take a day’s pause when emotions run ahead — this habit protects the year."
+ ],
+ [
+  "At work, outside activity and new clients become chances, and money moves in big waves. Among people, your circle widens.",
+  "The more chances there are, the more priorities matter. Set your loss limit in advance and you can enjoy the big flow."
+ ],
+ [
+  "At work, doing your duties thoroughly is the achievement; savings and fixed income grow. Home life stabilizes too.",
+  "Set and keep a small goal each month, and you will look back on a satisfying year."
+ ],
+ [
+  "At work, heavy responsibility comes, but your position firms once you get through; prepare for unavoidable costs. Put health first.",
+  "Don’t carry it all — share roles. Writing rest days into the calendar first is this year’s secret."
+ ],
+ [
+  "At work, formal recognition and promotion are likely, and fair rewards follow. Among people, trust deepens.",
+  "Handle documents and procedures carefully and keep promises — the credit you build this year carries into next year."
+ ],
+ [
+  "At work, study that builds expertise shines; with wealth, you need the wisdom to sift information. Look after your mental health too.",
+  "Set yourself deadlines for turning ideas into action, and deeper thinking will lead to results."
+ ],
+ [
+  "At work, helpers and good fortune with documents follow; wealth is best kept and organized. A year to feel the love of family and elders.",
+  "Repay help with gratitude and invest time in learning, and this year becomes the foundation for years to come."
+ ]
+]);
