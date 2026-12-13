@@ -236,7 +236,7 @@
       tile('#gung', '宮合', U('mGung'), U('mGungS2')) + tile('#about', '文', U('mAbout'), U('mAboutS'), 2) +
       '</section>' +
       '<div class="two"' + (lottoOn() ? '' : ' style="grid-template-columns:1fr"') + '>' + xcard('#move', '移', X('tMove'), X('tMoveS')) + (lottoOn() ? xcard('#lotto', '福', X('tLotto'), X('tLottoS')) : '') + '</div>' +
-      '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + '</div>' +
+      '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + xcard('#dream', '夢', DR().title, DR().sub) + '</div>' +
       '<a class="card row" href="#ask" style="gap:14px;color:var(--ink);border:2px solid var(--red)"><span class="serif" style="font-weight:900;font-size:30px;color:var(--red)">問</span><span style="flex:1"><b style="font-size:15px">' + esc(U('mAsk')) + '</b><br><span class="small">' + esc(U('mAskS')) + '</span></span><span style="color:var(--red);font-weight:700">›</span></a>' + storeRow() + '<p class="note">' + esc(d.note) + '</p></div>' + tab('home');
   }
   function xcard(h, han, b, s) { return '<a class="card row" href="' + h + '" style="gap:10px;color:var(--ink);padding:12px"><span class="serif" style="font-weight:900;font-size:26px;color:var(--wood)">' + han + '</span><span style="flex:1;min-width:0"><b style="font-size:14px">' + esc(b) + '</b><br><span class="small">' + esc(s) + '</span></span></a>'; }
@@ -948,13 +948,33 @@
       nat + '<p class="small" style="margin:0 2px">' + esc(ddT('mineNote')) + '</p><p class="note">' + esc(d.note) + '</p></div>' + tab('home');
   }
 
+
+  /* ── 꿈해몽 ── 한 줄 뜻은 무료 · 자세한 풀이는 이용권 */
+  function DR() { return TX().dream || (window.KF_TXT.ko || {}).dream; }
+  function vDream() {
+    var p = prof(), A = DR(), u = A.ui, locked = !subOn(p), cat = qv('c') || 'all', q = qv('q') || '';
+    var cats = '<nav class="yrs" aria-label="' + esc(A.title) + '">' + ['all'].concat(Object.keys(A.cats)).map(function (k) { return '<a class="yr' + (k === cat ? ' on' : '') + '" href="#dream' + (k === 'all' ? '' : '?c=' + k) + '">' + esc(k === 'all' ? u.all : A.cats[k]) + '</a>'; }).join('') + '</nav>';
+    var col = ['var(--wood)', 'var(--earth)', 'var(--red)'];
+    var items = A.items.filter(function (x) { return cat === 'all' || x.c === cat; }).map(function (x) {
+      return '<details class="item drm" data-k="' + esc((x.n + ' ' + x.k).toLowerCase()) + '"><summary style="cursor:pointer;list-style:none"><div class="row" style="align-items:flex-start;gap:10px"><b style="min-width:0;flex:1">' + esc(x.n) + '</b><span class="small" style="color:' + col[x.s] + ';font-weight:700;white-space:nowrap">' + esc(u.sign[x.s]) + '</span></div><div style="margin-top:4px">' + esc(x.h) + '</div></summary>' +
+        (locked ? '<p class="small" style="margin:8px 0 0">🔒 ' + esc(u.lock) + '</p>' : '<p style="margin:8px 0 0;font-size:14.5px;line-height:1.8">' + esc(x.b) + '</p>') + '</details>'; }).join('');
+    return bar(A.title, esc(A.sub)) + '<div class="wrap" style="padding-top:8px"><input id="drq" type="search" value="' + esc(q) + '" placeholder="' + esc(u.search) + '" style="height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 15px var(--sans);padding:0 14px">' + cats +
+      '<section class="list" id="drl">' + items + '</section><p class="small" id="drnone" hidden>' + esc(u.none) + '</p>' +
+      (locked ? '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px">' + esc(u.lock) + '</b>' + payBtn(p, U('subscribeAll')) + '</section>' : '') +
+      '<p class="note">' + esc(u.note) + '</p></div>' + tab('home');
+  }
+  function drFilter() { var el = document.getElementById('drq'); if (!el) return; var q = el.value.trim().toLowerCase(), n = 0;
+    document.querySelectorAll('#drl .drm').forEach(function (d) { var on = !q || d.dataset.k.indexOf(q) >= 0 || q.split(/\s+/).some(function (w) { return w && d.dataset.k.indexOf(w) >= 0; }); d.hidden = !on; if (on) n++; });
+    var no = document.getElementById('drnone'); if (no) no.hidden = n > 0; }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'drq') drFilter(); });
+
   /* ── 라우터 ── */
   var R = { q: '' };
   function render() {
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -963,6 +983,7 @@
     if (h === 'tojeong-last') { var tn = document.getElementById('tnow'); if (tn) setTimeout(function () { tn.scrollIntoView({ block: 'center' }); }, 60); }
     var yon = app.querySelector('.yrs .on'); if (yon && yon.parentNode.scrollTo) yon.parentNode.scrollLeft = yon.offsetLeft - 60;
     var f = document.getElementById('f'); if (f) f.addEventListener('submit', submitStart);
+    if (h === 'dream') drFilter();
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
     var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1 };
@@ -1041,7 +1062,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }
