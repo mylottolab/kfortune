@@ -237,6 +237,7 @@
       '</section>' +
       '<div class="two"' + (lottoOn() ? '' : ' style="grid-template-columns:1fr"') + '>' + xcard('#move', '移', X('tMove'), X('tMoveS')) + (lottoOn() ? xcard('#lotto', '福', X('tLotto'), X('tLottoS')) : '') + '</div>' +
       '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + xcard('#dream', '夢', DR().title, DR().sub) + '</div>' +
+      '<div class="two">' + xcard('#pick', '擇', PK().title, PK().sub) + '</div>' +
       '<a class="card row" href="#ask" style="gap:14px;color:var(--ink);border:2px solid var(--red)"><span class="serif" style="font-weight:900;font-size:30px;color:var(--red)">問</span><span style="flex:1"><b style="font-size:15px">' + esc(U('mAsk')) + '</b><br><span class="small">' + esc(U('mAskS')) + '</span></span><span style="color:var(--red);font-weight:700">›</span></a>' + storeRow() + '<p class="note">' + esc(d.note) + '</p></div>' + tab('home');
   }
   function xcard(h, han, b, s) { return '<a class="card row" href="' + h + '" style="gap:10px;color:var(--ink);padding:12px"><span class="serif" style="font-weight:900;font-size:26px;color:var(--wood)">' + han + '</span><span style="flex:1;min-width:0"><b style="font-size:14px">' + esc(b) + '</b><br><span class="small">' + esc(s) + '</span></span></a>'; }
@@ -968,13 +969,58 @@
     var no = document.getElementById('drnone'); if (no) no.hidden = n > 0; }
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'drq') drFilter(); });
 
+
+  /* ── 좋은 날 고르기(택일) ── 가장 좋은 3일은 무료 · 10일과 까닭 · 피할 날은 이용권 */
+  function PK() { return TX().pick || (window.KF_TXT.ko || {}).pick; }
+  var PK_W = { move: { total: .6, family: .2, health: .2 }, wedding: { love: .4, family: .3, total: .3 }, open: { business: .5, money: .3, total: .2 },
+    contract: { money: .4, business: .4, total: .2 }, travel: { health: .5, total: .5 }, date: { love: .7, total: .3 }, exam: { exam: .7, total: .3 } };
+  var PK_AREA = { move: 'family', wedding: 'love', open: 'business', contract: 'money', travel: 'health', date: 'love', exam: 'exam' };
+  function pkDays(c, k, from) {
+    var out = [], w = PK_W[k], db = c.pillars.day.b, yb = c.pillars.year.b;
+    for (var i = 0; i < 60; i++) {
+      var o = addDay(from, i), r = KF.daily(c, o.y, o.m, o.d), b = r.pillar.b, why = [], v = 0, lu = null;
+      Object.keys(w).forEach(function (a) { v += r.scores[a] * w[a]; });
+      var rel = KF.branchRel(db, b);
+      if (rel === 'hap') { v += 4; why.push('hap'); } else if (rel === 'samhap') { v += 3; why.push('samhap'); }
+      if (((b - db) % 12 + 12) % 12 === 6) { v -= 10; why.push('chung'); }
+      if (((b - yb) % 12 + 12) % 12 === 6) { v -= 6; why.push('ychung'); }
+      try { lu = KF.solarToLunar(o.y, o.m, o.d); } catch (e) {}
+      if (k === 'move' && lu) { var son = [9, 10, 19, 20, 29, 30].indexOf(lu.d) >= 0; v += son ? 6 : -4; if (son) why.push('son'); }
+      if (r.scores[PK_AREA[k]] >= 85) why.push('area');
+      var wd = (new Date(Date.UTC(o.y, o.m - 1, o.d)).getUTCDay() + 6) % 7; if (wd >= 5) why.push('weekend');
+      out.push({ o: o, wd: wd, v: Math.max(40, Math.min(99, Math.round(v))), why: why, lu: lu, gz: r.pillar.txt });
+    }
+    return out;
+  }
+  function vPick() {
+    var p = prof(), c = chartOf(p), A = PK(), u = A.ui, k = PK_W[qv('k')] ? qv('k') : 'move', t = todayYMD(), locked = !subOn(p);
+    var fm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(qv('d') || ''), from = fm ? { y: +fm[1], m: +fm[2], d: +fm[3] } : { y: t.y, m: t.m, d: t.d };
+    if (ymdStr(from) < todayStr()) from = { y: t.y, m: t.m, d: t.d };
+    var days = pkDays(c, k, from), best = days.slice().sort(function (a, b) { return b.v - a.v; }), worst = days.filter(function (x) { return x.why.indexOf('chung') >= 0 || x.why.indexOf('ychung') >= 0; }).sort(function (a, b) { return a.v - b.v; });
+    var chips = '<nav class="yrs wrapc" aria-label="' + esc(u.what) + '">' + Object.keys(A.purposes).map(function (x) { return '<a class="yr' + (x === k ? ' on' : '') + '" href="#pick?k=' + x + (fm ? '&d=' + ymdStr(from) : '') + '">' + esc(A.purposes[x][0]) + '</a>'; }).join('') + '</nav>';
+    var an = A6().names, line = function (x, full) {
+      var dl = U('dateFmt', { y: x.o.y, m: x.o.m, d: x.o.d, wd: U('wdFull')[x.wd] });
+      return '<div class="item"><div class="row" style="justify-content:space-between;align-items:baseline"><b>' + esc(dl) + '</b><b style="color:var(--red)">' + x.v + '</b></div>' +
+        '<div class="small">' + '<span class="serif">' + x.gz + '</span>' + (x.lu ? ' · ' + esc(fill(u.lunar, { m: x.lu.m, d: x.lu.d })) : '') + '</div>' +
+        (full && x.why.length ? '<div style="font-size:13.5px;margin-top:4px">' + x.why.map(function (w) { return esc(w === 'area' ? fill(u.why.area, { area: an[PK_AREA[k]] }) : u.why[w]); }).join(' · ') + '</div>' : '') + '</div>'; };
+    var top = best.slice(0, locked ? 3 : 10).map(function (x) { return line(x, !locked); }).join('');
+    return bar(A.title, esc(A.purposes[k][0]) + ' · ' + esc(p.name)) + '<div class="wrap" style="padding-top:8px"><div class="small">' + esc(u.what) + '</div>' + chips +
+      '<div class="a6d"><label><span class="small">' + esc(u.from) + '</span><input type="date" id="pkd" value="' + ymdStr(from) + '" min="' + todayStr() + '"></label></div>' +
+      '<section class="dark"><div class="mut" style="font-size:12px">' + esc(A.purposes[k][0]) + '</div><div class="lead" style="font-size:16px">' + esc(A.purposes[k][1]) + '</div><p class="mut" style="margin:6px 0 0;font-size:12.5px">' + esc(fill(u.span, { d: U('dateFmt', { y: from.y, m: from.m, d: from.d, wd: U('wdFull')[(new Date(Date.UTC(from.y, from.m - 1, from.d)).getUTCDay() + 6) % 7] }) })) + '</p></section>' +
+      '<section class="list"><h2 style="font-size:16px">' + esc(u.best) + '</h2>' + top + '</section>' +
+      (locked ? '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(u.lock) + '</b>' + payBtn(p, U('subscribeAll')) + '</section>'
+        : (worst.length ? '<section class="list"><h2 style="font-size:16px">' + esc(u.avoid) + '</h2>' + worst.slice(0, 5).map(function (x) { return line(x, true); }).join('') + '</section>' : '')) +
+      '<p class="note">' + esc(u.note) + '</p></div>' + tab('home');
+  }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'pkd' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) location.hash = 'pick?k=' + (qv('k') || 'move') + '&d=' + e.target.value; });
+
   /* ── 라우터 ── */
   var R = { q: '' };
   function render() {
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -986,7 +1032,7 @@
     if (h === 'dream') drFilter();
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
-    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1 };
+    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1 };
     var w = RES[h] && app.querySelector('.wrap');
     if (w) { var d = document.createElement('div'); d.className = 'two noprint'; d.innerHTML = '<button class="btn ghost" data-print="1">🖨 ' + esc(U('print')) + '</button><button class="btn ghost" data-share="1">↗ ' + esc(U('share')) + '</button>'; w.appendChild(d); }
   }
@@ -1062,7 +1108,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }
