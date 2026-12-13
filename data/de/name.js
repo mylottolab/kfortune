@@ -3,7 +3,8 @@
 window.KF_TXT['de'].name = {
  "title": "Namensdeutung",
  "sub": "Wie die Laute eines koreanischen (Hangul-)Namens zu deinem Saju passen",
- "ui": {
+ "yy": ["Yang", "Yin", "Neutral"], "yyTxt": {"mix": "Helle Yang-Vokale ({yang}) und tiefe Yin-Vokale ({yin}) kommen zusammen – Yin und Yang im Einklang, der Name klingt ausgewogen.", "yang": "Alle Vokale sind helle Yang-Laute ({yang}) – frisch und kraftvoll, aber etwas unruhig. Bring ruhige Yin-Energie in den Alltag.", "yin": "Alle Vokale sind tiefe Yin-Laute ({yin}) – ruhig und fest, aber etwas schwer. Bring helle Yang-Energie in den Alltag.", "neutral": "Die Vokale sind neutral (ㅡ ㅣ) und neigen weder zu Yin noch zu Yang."},
+ "ui": {"readAs": "So haben wir „{raw}“ gelesen", "readAsS": "Fremde Namen werden vor der Deutung so umgeschrieben, wie sie auf Koreanisch klingen. Klingt es anders, korrigiere es und tippe dann.", "confirm": "Mit diesem Klang deuten", "cantRead": "Diese Schrift lässt sich schwer in koreanische Laute umsetzen. Gib den Namen in Hangul oder lateinischen Buchstaben ein.", "vowels": "Yin und Yang der Vokale", 
   "label": "Koreanischer (Hangul-)Name zum Deuten",
   "ph": "z. B. 김민지",
   "go": "Deuten",
@@ -17,7 +18,7 @@ window.KF_TXT['de'].name = {
   "score": "Pkt.",
   "suggestTxt": "Ein Spitzname, Ladenname oder Künstlername, der mit {els}-Konsonanten ({cons}) beginnt, gibt dir Kraft.",
   "lock": "Fluss der Laute, Passung zum Saju und hilfreiche Laute gibt es nach dem Freischalten.",
-  "note": "Das Element jedes Lautes ergibt sich aus dem Anfangskonsonanten der Silbe: ㄱㅋ Holz · ㄴㄷㄹㅌ Feuer · ㅇㅎ Erde · ㅅㅈㅊ Metall · ㅁㅂㅍ Wasser. Die Schulen unterscheiden sich leicht – nimm es als Orientierung und wäge vor großen Entscheidungen wie einer Namensänderung vieles ab."
+  "note": "Das Element jedes Lautes ergibt sich aus dem Anfangskonsonanten der Silbe: ㄱㅋ Holz · ㄴㄷㄹㅌ Feuer · ㅇㅎ Erde · ㅅㅈㅊ Metall · ㅁㅂㅍ Wasser. Die Schulen unterscheiden sich leicht – nimm es als Orientierung und wäge vor großen Entscheidungen wie einer Namensänderung vieles ab. Vokale ㅏㅑㅗㅛ (und ㅐ ㅘ ㅚ) gelten als Yang, ㅓㅕㅜㅠ (und ㅔ ㅝ ㅟ) als Yin, ㅡ ㅣ als neutral."
  },
  "band": [
   "Die Laute nähren einander – ein Name, der schon beim Rufen Kraft gibt.",

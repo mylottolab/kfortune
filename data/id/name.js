@@ -3,7 +3,8 @@
 window.KF_TXT['id'].name = {
  "title": "Tafsir Nama",
  "sub": "Kecocokan bunyi nama Korea (Hangul) dengan saju-mu",
- "ui": {
+ "yy": ["Yang", "Yin", "Netral"], "yyTxt": {"mix": "Ada vokal yang cerah ({yang}) dan vokal yin yang dalam ({yin}), yin dan yang selaras; nama terdengar naik turun dengan seimbang.", "yang": "Semua vokal adalah bunyi yang cerah ({yang}): segar dan kuat, tapi agak gelisah. Tambahkan energi yin yang tenang dalam keseharian.", "yin": "Semua vokal adalah bunyi yin yang dalam ({yin}): tenang dan kokoh, tapi agak berat. Tambahkan energi yang yang cerah dalam keseharian.", "neutral": "Vokalnya netral (ㅡ ㅣ), tidak condong ke yin maupun yang."},
+ "ui": {"readAs": "Kami membaca “{raw}” seperti ini", "readAsS": "Nama asing diubah ke bunyi Korea sebelum ditafsir. Jika bunyinya berbeda, perbaiki lalu ketuk tombol.", "confirm": "Tafsirkan dengan bunyi ini", "cantRead": "Huruf ini sulit diubah ke bunyi Korea. Ketik nama dalam Hangul atau huruf Latin.", "vowels": "Yin dan yang vokal", 
   "label": "Nama Korea (Hangul) yang ingin ditafsir",
   "ph": "mis.: 김민지",
   "go": "Tafsirkan",
@@ -17,7 +18,7 @@ window.KF_TXT['id'].name = {
   "score": "poin",
   "suggestTxt": "Nama panggilan, nama toko, atau nama pena yang diawali konsonan unsur {els} ({cons}) akan memberimu kekuatan.",
   "lock": "Aliran bunyi, kecocokan dengan saju, dan bunyi yang membantu perlu dibuka.",
-  "note": "Unsur bunyi dilihat dari konsonan awal tiap suku kata: ㄱㅋ Kayu · ㄴㄷㄹㅌ Api · ㅇㅎ Tanah · ㅅㅈㅊ Logam · ㅁㅂㅍ Air. Tiap aliran sedikit berbeda, jadikan rujukan; keputusan besar seperti ganti nama perlu banyak pertimbangan."
+  "note": "Unsur bunyi dilihat dari konsonan awal tiap suku kata: ㄱㅋ Kayu · ㄴㄷㄹㅌ Api · ㅇㅎ Tanah · ㅅㅈㅊ Logam · ㅁㅂㅍ Air. Tiap aliran sedikit berbeda, jadikan rujukan; keputusan besar seperti ganti nama perlu banyak pertimbangan. Vokal ㅏㅑㅗㅛ (termasuk ㅐ ㅘ ㅚ) dianggap yang, ㅓㅕㅜㅠ (termasuk ㅔ ㅝ ㅟ) yin, dan ㅡ ㅣ netral."
  },
  "band": [
   "Bunyinya saling menghidupi — nama yang memberi kekuatan hanya dengan dipanggil.",

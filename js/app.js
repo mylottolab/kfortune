@@ -1022,16 +1022,24 @@
   function NM() { return TX().name || (window.KF_TXT.ko || {}).name; }
   var CHO_EL = [0, 0, 1, 1, 1, 1, 4, 4, 4, 3, 3, 2, 3, 3, 3, 0, 1, 4, 2];
   var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', EL_CONS = ['ㄱ ㅋ', 'ㄴ ㄷ ㄹ ㅌ', 'ㅇ ㅎ', 'ㅅ ㅈ ㅊ', 'ㅁ ㅂ ㅍ'];
-  function nmParse(t) { var out = []; for (var i = 0; i < t.length; i++) { var cd = t.charCodeAt(i) - 0xAC00; if (cd >= 0 && cd < 11172) { var ci = Math.floor(cd / 588); out.push({ ch: t[i], cho: CHO[ci], el: CHO_EL[ci] }); } } return out; }
+  function nmParse(t) { var out = []; for (var i = 0; i < t.length; i++) { var cd = t.charCodeAt(i) - 0xAC00; if (cd >= 0 && cd < 11172) { var ci = Math.floor(cd / 588); var vi = Math.floor((cd % 588) / 28); out.push({ ch: t[i], cho: CHO[ci], el: CHO_EL[ci], yy: [0, 1, 2, 3, 8, 9, 10, 11, 12].indexOf(vi) >= 0 ? 0 : vi >= 18 ? 2 : 1 }); } } return out; }
   function vName() {
     var p = prof(), c = chartOf(p), A = NM(), u = A.ui, d = D(), locked = !subOn(p), q = (qv('n') || '').trim();
-    var isH = function (x) { return /^[가-힣\s]+$/.test(x); }, nm = q || (isH(p.name) ? p.name : ''), sy = nmParse(nm);
+    var isH = function (x) { return /^[가-힣\s]+$/.test(x); }, raw = q || p.name || '', nm = isH(raw) ? raw : '', sy = nmParse(nm);
+    var guess = !nm && raw && window.KF_HANGUL ? KF_HANGUL.toHangul(raw) : '';
     var form = '<form id="nmf" class="card" style="display:flex;flex-direction:column;gap:8px"><label class="small" for="nmi">' + esc(u.label) + '</label><div class="row"><input id="nmi" value="' + esc(nm) + '" placeholder="' + esc(u.ph) + '" lang="ko" style="flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 16px var(--sans);padding:0 12px"><button class="btn" style="width:auto;min-height:46px">' + esc(u.go) + '</button></div><p class="small" style="margin:0">' + esc(u.other) + '</p></form>';
-    if (!sy.length) return bar(A.title, esc(p.name)) + '<div class="wrap" style="padding-top:8px">' + form + '<p class="small">' + esc(u.onlyHangul) + '</p><p class="note">' + esc(u.note) + '</p></div>' + tab('home');
+    if (!sy.length) {
+      var conf = guess ? '<form id="nmf" class="card" style="display:flex;flex-direction:column;gap:8px;border:2px solid var(--gold)"><b style="font-size:15px">' + esc(fill(u.readAs, { raw: raw })) + '</b><p class="small" style="margin:0">' + esc(u.readAsS) + '</p>' +
+        '<div class="row"><input id="nmi" value="' + esc(guess) + '" lang="ko" style="flex:1;min-width:0;height:50px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 20px var(--serif);padding:0 12px"><button class="btn" style="width:auto;min-height:50px">' + esc(u.confirm) + '</button></div></form>' : '';
+      return bar(A.title, esc(p.name)) + '<div class="wrap" style="padding-top:8px">' + conf + (guess ? '' : form + '<p class="small">' + esc(raw ? u.cantRead : u.onlyHangul) + '</p>') + '<p class="note">' + esc(u.note) + '</p></div>' + tab('home');
+    }
     var v = 70, flows = [], cnt = [0, 0, 0, 0, 0];
     sy.forEach(function (x) { cnt[x.el]++; });
     for (var i = 1; i < sy.length; i++) { var a = sy[i - 1].el, b = sy[i].el, r = ((b - a) % 5 + 5) % 5, k = r === 0 ? 'same' : r === 1 ? 'gen' : r === 4 ? 'back' : r === 2 ? 'ctrl' : 'ctrlB';
       v += { same: 2, gen: 8, back: 6, ctrl: -8, ctrlB: -8 }[k]; flows.push(fill(A.flowTxt[k], { a: sy[i - 1].ch + '(' + d.elName[a] + ')', b: sy[i].ch + '(' + d.elName[b] + ')' })); }
+    var ny = sy.filter(function (x) { return x.yy === 0; }).length, ni = sy.filter(function (x) { return x.yy === 1; }).length, yk = ny && ni ? 'mix' : ny ? 'yang' : ni ? 'yin' : 'neutral';
+    if (sy.length > 1) v += { mix: 4, yang: -2, yin: -2, neutral: 0 }[yk];
+    var yyTxt = fill(A.yyTxt[yk], { yang: sy.filter(function (x) { return x.yy === 0; }).map(function (x) { return x.ch; }).join(' '), yin: sy.filter(function (x) { return x.yy === 1; }).map(function (x) { return x.ch; }).join(' ') });
     var els = [0, 1, 2, 3, 4].filter(function (e) { return cnt[e]; }), favE = els.filter(function (e) { return c.fav[e] > 0.3; }), missE = els.filter(function (e) { return c.missing.indexOf(e) >= 0; }), heavyE = els.filter(function (e) { return c.fav[e] < -0.3 && c.elements[e] >= 3; });
     els.forEach(function (e) { v += Math.round(c.fav[e] * 4); }); v += missE.length * 3;
     v = Math.max(45, Math.min(97, v)); var bd = v >= 80 ? 0 : v >= 65 ? 1 : 2, en = function (arr) { return arr.map(function (e) { return d.elName[e]; }).join(', '); };
@@ -1039,12 +1047,13 @@
     var fit = []; if (favE.length) fit.push(fill(A.fitTxt.fav, { name: esc(p.name), els: en(favE) })); if (missE.length) fit.push(fill(A.fitTxt.miss, { els: en(missE) }));
     if (heavyE.length) fit.push(fill(A.fitTxt.heavy, { els: en(heavyE), good: en(goodE) })); if (!fit.length) fit.push(A.fitTxt.plain);
     var cols = ['var(--wood)', 'var(--fire)', 'var(--earth)', 'var(--metal)', 'var(--water)'], bgs = ['wood', 'fire', 'earth', 'metal', 'water'];
-    var chips = '<div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">' + sy.map(function (x) { return '<div class="ch ' + bgs[x.el] + '" style="width:64px;padding:8px 0;border-radius:12px;text-align:center"><div class="serif" style="font:900 26px var(--serif)">' + esc(x.ch) + '</div><small>' + x.cho + ' · ' + esc(d.elName[x.el]) + '</small></div>'; }).join('') + '</div>';
+    var chips = '<div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">' + sy.map(function (x) { return '<div class="ch ' + bgs[x.el] + '" style="width:64px;padding:8px 0;border-radius:12px;text-align:center"><div class="serif" style="font:900 26px var(--serif)">' + esc(x.ch) + '</div><small>' + x.cho + ' · ' + esc(d.elName[x.el]) + '</small><small>' + esc(A.yy[x.yy]) + '</small></div>'; }).join('') + '</div>';
     return bar(A.title, esc(nm) + ' · ' + esc(p.name)) + '<div class="wrap" style="padding-top:8px">' + form +
       '<section class="card" style="display:flex;flex-direction:column;gap:12px;align-items:center"><h2 style="font-size:16px;align-self:flex-start">' + esc(u.sounds) + '</h2>' + chips +
       '<div><span class="serif" style="font-weight:900;font-size:40px;color:var(--red)">' + v + '</span> <span class="mut">' + esc(u.score) + '</span></div><div class="lead" style="font-size:16px;text-align:center">' + esc(A.band[bd]) + '</div></section>' +
       (locked ? '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(u.lock) + '</b>' + payBtn(p, U('subscribeAll')) + '</section>' :
         (flows.length ? '<article class="story"><h2 style="margin-bottom:10px;font-size:17px">' + esc(u.flow) + '</h2>' + flows.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</article>' : '') +
+        '<article class="story"><h2 style="margin-bottom:10px;font-size:17px">' + esc(u.vowels) + '</h2><p>' + esc(yyTxt) + '</p></article>' +
         '<article class="story"><h2 style="margin-bottom:10px;font-size:17px">' + esc(u.fit) + '</h2>' + fit.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</article>' +
         (goodE.length ? '<section class="card"><b style="color:var(--wood)">' + esc(u.suggest) + '</b><p style="margin:6px 0 0;font-size:14.5px;line-height:1.75">' + esc(fill(u.suggestTxt, { els: en(goodE), cons: goodE.map(function (e) { return EL_CONS[e]; }).join(' / ') })) + '</p></section>' : '')) +
       '<p class="note">' + esc(u.note) + '</p></div>' + tab('home');

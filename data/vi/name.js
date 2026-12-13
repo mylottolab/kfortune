@@ -3,7 +3,8 @@
 window.KF_TXT['vi'].name = {
  "title": "Giải nghĩa tên",
  "sub": "Âm của tên tiếng Hàn (Hangul) hợp với lá số của bạn thế nào",
- "ui": {
+ "yy": ["Dương", "Âm", "Trung"], "yyTxt": {"mix": "Có cả nguyên âm dương sáng ({yang}) và nguyên âm âm trầm ({yin}), âm dương hài hòa, gọi lên trầm bổng đều đặn.", "yang": "Nguyên âm đều là âm dương sáng ({yang}): tươi và mạnh nhưng hơi xốc nổi. Hãy thêm khí âm tĩnh lặng trong sinh hoạt.", "yin": "Nguyên âm đều là âm trầm ({yin}): điềm tĩnh, vững chắc nhưng hơi nặng. Hãy thêm khí dương tươi sáng trong sinh hoạt.", "neutral": "Nguyên âm là âm trung tính (ㅡ ㅣ), không nghiêng về âm hay dương."},
+ "ui": {"readAs": "Chúng tôi đọc “{raw}” như sau", "readAsS": "Tên nước ngoài được chuyển sang cách đọc tiếng Hàn trước khi giải. Nếu đọc khác, hãy sửa rồi bấm nút.", "confirm": "Giải theo âm này", "cantRead": "Chữ này khó chuyển sang âm tiếng Hàn. Hãy nhập tên bằng Hangul hoặc chữ cái Latin.", "vowels": "Âm dương của nguyên âm", 
   "label": "Tên tiếng Hàn (Hangul) cần giải",
   "ph": "vd: 김민지",
   "go": "Giải",
@@ -17,7 +18,7 @@ window.KF_TXT['vi'].name = {
   "score": "điểm",
   "suggestTxt": "Biệt danh, tên cửa hàng hay bút danh bắt đầu bằng phụ âm hành {els} ({cons}) sẽ tiếp sức cho bạn.",
   "lock": "Dòng chảy của âm, mức hợp với lá số và âm nên bổ sung cần mở khóa.",
-  "note": "Ngũ hành của âm xét theo phụ âm đầu của mỗi âm tiết: ㄱㅋ Mộc · ㄴㄷㄹㅌ Hỏa · ㅇㅎ Thổ · ㅅㅈㅊ Kim · ㅁㅂㅍ Thủy. Mỗi trường phái hơi khác nhau, hãy xem như tham khảo; quyết định lớn như đổi tên nên cân nhắc nhiều mặt."
+  "note": "Ngũ hành của âm xét theo phụ âm đầu của mỗi âm tiết: ㄱㅋ Mộc · ㄴㄷㄹㅌ Hỏa · ㅇㅎ Thổ · ㅅㅈㅊ Kim · ㅁㅂㅍ Thủy. Mỗi trường phái hơi khác nhau, hãy xem như tham khảo; quyết định lớn như đổi tên nên cân nhắc nhiều mặt. Nguyên âm ㅏㅑㅗㅛ (gồm ㅐ ㅘ ㅚ) là dương, ㅓㅕㅜㅠ (gồm ㅔ ㅝ ㅟ) là âm, ㅡ ㅣ là trung tính."
  },
  "band": [
   "Các âm nuôi nhau mà chảy, một cái tên chỉ cần được gọi đã thêm sức.",

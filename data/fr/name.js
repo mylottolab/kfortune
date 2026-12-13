@@ -3,7 +3,8 @@
 window.KF_TXT['fr'].name = {
  "title": "Lecture du prénom",
  "sub": "Comment les sons d’un nom coréen (hangeul) s’accordent à votre saju",
- "ui": {
+ "yy": ["Yang", "Yin", "Neutre"], "yyTxt": {"mix": "Voyelles yang lumineuses ({yang}) et voyelles yin profondes ({yin}) se côtoient : yin et yang en harmonie, le nom s’élève et retombe avec équilibre.", "yang": "Toutes les voyelles sont yang ({yang}) : frais et fort, mais un peu agité. Ajoutez une énergie yin calme au quotidien.", "yin": "Toutes les voyelles sont yin ({yin}) : calme et solide, mais un peu lourd. Ajoutez une énergie yang lumineuse au quotidien.", "neutral": "Les voyelles sont neutres (ㅡ ㅣ) et ne penchent ni vers le yin ni vers le yang."},
+ "ui": {"readAs": "Nous avons lu « {raw} » ainsi", "readAsS": "Les noms étrangers sont transcrits tels qu’ils sonnent en coréen avant la lecture. Si le son diffère, corrigez-le puis appuyez.", "confirm": "Lire avec ce son", "cantRead": "Ces caractères sont difficiles à transcrire en sons coréens. Écrivez le nom en hangeul ou en lettres latines.", "vowels": "Yin et yang des voyelles", 
   "label": "Nom coréen (hangeul) à lire",
   "ph": "ex. : 김민지",
   "go": "Lire",
@@ -17,7 +18,7 @@ window.KF_TXT['fr'].name = {
   "score": "pts",
   "suggestTxt": "Un surnom, nom de boutique ou nom de plume commençant par des consonnes {els} ({cons}) vous donnera de la force.",
   "lock": "L’enchaînement des sons, l’accord avec votre saju et les sons utiles sont à débloquer.",
-  "note": "L’élément de chaque son se lit à la consonne initiale de la syllabe : ㄱㅋ Bois · ㄴㄷㄹㅌ Feu · ㅇㅎ Terre · ㅅㅈㅊ Métal · ㅁㅂㅍ Eau. Les écoles diffèrent un peu : prenez-le comme repère, et pesez bien avant une grande décision comme changer de nom."
+  "note": "L’élément de chaque son se lit à la consonne initiale de la syllabe : ㄱㅋ Bois · ㄴㄷㄹㅌ Feu · ㅇㅎ Terre · ㅅㅈㅊ Métal · ㅁㅂㅍ Eau. Les écoles diffèrent un peu : prenez-le comme repère, et pesez bien avant une grande décision comme changer de nom. Les voyelles ㅏㅑㅗㅛ (et ㅐ ㅘ ㅚ) sont yang, ㅓㅕㅜㅠ (et ㅔ ㅝ ㅟ) yin, ㅡ ㅣ neutres."
  },
  "band": [
   "Les sons se nourrissent les uns les autres : un nom qui donne de la force rien qu’à être prononcé.",

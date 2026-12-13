@@ -3,7 +3,8 @@
 window.KF_TXT['en'].name = {
  "title": "Name Reading",
  "sub": "How the sounds of a Korean (Hangul) name suit your saju",
- "ui": {
+ "yy": ["Yang", "Yin", "Neutral"], "yyTxt": {"mix": "Bright yang vowels ({yang}) and deep yin vowels ({yin}) appear together, so yin and yang are in harmony. The name rises and falls evenly when spoken.", "yang": "All the vowels are bright yang sounds ({yang}) — fresh and strong, though it may feel a little restless. Add calm yin energy in daily life.", "yin": "All the vowels are deep yin sounds ({yin}) — calm and solid, though it may feel a little heavy. Add bright yang energy in daily life.", "neutral": "The vowels are middle sounds (ㅡ ㅣ), leaning neither yin nor yang."},
+ "ui": {"readAs": "We read “{raw}” like this", "readAsS": "Foreign names are converted to how they sound in Korean before reading. If it sounds different, fix it, then tap the button.", "confirm": "Read with this sound", "cantRead": "These letters are hard to turn into Korean sounds. Please type the name in Hangul or Latin letters.", "vowels": "Yin and yang of the vowels", 
   "label": "Korean (Hangul) name to read",
   "ph": "e.g. 김민지",
   "go": "Read",
@@ -17,7 +18,7 @@ window.KF_TXT['en'].name = {
   "score": "pts",
   "suggestTxt": "A nickname, shop name or pen name starting with {els} consonants ({cons}) will lend you strength.",
   "lock": "The flow of sounds, the match with your saju and helpful sounds come with a pass.",
-  "note": "Sound elements are read from each syllable’s first consonant: ㄱㅋ Wood · ㄴㄷㄹㅌ Fire · ㅇㅎ Earth · ㅅㅈㅊ Metal · ㅁㅂㅍ Water. Schools differ slightly, so take it as a reference, and weigh many things before a big decision like changing a name."
+  "note": "Sound elements are read from each syllable’s first consonant: ㄱㅋ Wood · ㄴㄷㄹㅌ Fire · ㅇㅎ Earth · ㅅㅈㅊ Metal · ㅁㅂㅍ Water. Schools differ slightly, so take it as a reference, and weigh many things before a big decision like changing a name. Vowels ㅏㅑㅗㅛ (and ㅐ ㅘ ㅚ) are read as yang, ㅓㅕㅜㅠ (and ㅔ ㅝ ㅟ) as yin, and ㅡ ㅣ as neutral."
  },
  "band": [
   "The sounds feed one another — a name that gives strength just by being called.",
