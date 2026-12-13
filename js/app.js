@@ -264,6 +264,7 @@
       (IN_APP ? '' : '<a href="https://mylottolab.github.io/my-lotto-lab/main_page.html" target="_blank" rel="noopener" style="font-size:13px">' + esc(U('lotto')) + '</a>') + '</section>' +
       '<section class="card' + (locked ? ' lock' : '') + '"><h2 style="font-size:17px;margin-bottom:10px">' + esc(U('areasTitle')) + '</h2><div class="' + (locked ? 'blur' : '') + '" ' + (locked ? 'aria-hidden="true"' : '') + '>' + areas + '</div>' +
       (locked ? '<div class="over">' + esc(U('areasLock')) + payBtn(p, U('subscribeAll')) + '</div><div style="height:60px"></div>' : '') + '</section>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(A6().ui.allTitle) + '</h2><span class="small">' + esc(A6().ui.allMore) + '</span></div>' + a6grid(r, t, null) + '</section>' +
       '<p class="note">' + esc(d.note) + '</p></div>' + tab('home');
   }
 
@@ -278,7 +279,8 @@
     return bar(U('weekTitle'), a.m + '.' + a.d + ' ~ ' + z.m + '.' + z.d + ' · ' + esc(p.name)) +
       '<div class="wrap" style="padding-top:8px"><section class="dark"><div class="mut" style="font-size:12px">' + esc(U('weekStory')) + '</div><p style="margin:8px 0 0;font-size:14.5px;line-height:1.8">' + esc(story) + '</p></section>' +
       '<section class="card svgwrap" style="padding:14px 6px 6px">' + lineChart(vals, d.wd, w.map(function (x) { return x.pillar.txt; }), hi) + '</section>' +
-      '<section class="list">' + items + (locked ? payBtn(p, U('weekMore'), 'btn line') : '') + '</section></div>' + tab('home');
+      '<section class="list">' + items + (locked ? payBtn(p, U('weekMore'), 'btn line') : '') + '</section>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(A6().title + ' · ' + A6().tabs.week) + '</h2><span class="small">' + esc(A6().ui.allMore) + '</span></div>' + a6grid({ scores: A6K.reduce(function (o, k) { o[k] = Math.round(w.reduce(function (a, x) { return a + x.scores[k]; }, 0) / 7); return o; }, {}) }, t, null, 'week') + '</section></div>' + tab('home');
   }
 
   function vSaju() {
@@ -313,7 +315,8 @@
     var txt = sj && sj.year ? sj.year[r.tenS] : d.story[r.tenS][band(r.scores.total)];
     return bar(U('mYear') + ' · ' + y, '<span class="serif">' + r.pillar.txt + '</span> · ' + esc(p.name)) +
       '<div class="wrap" style="padding-top:8px"><section class="card" style="display:flex;flex-direction:column;align-items:center"><div><span class="serif" style="font-weight:900;font-size:46px;color:var(--red)">' + r.scores.total + '</span></div><div class="svgwrap">' + radar(r.scores) + '</div></section>' +
-      '<article class="story"><p>' + fill(Array.isArray(txt) ? txt.join('</p><p>') : txt, { name: esc(p.name) }) + '</p></article></div>' + tab('saju');
+      '<article class="story"><p>' + fill(Array.isArray(txt) ? txt.join('</p><p>') : txt, { name: esc(p.name) }) + '</p></article>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(A6().title + ' · ' + y) + '</h2><span class="small">' + esc(A6().ui.allMore) + '</span></div>' + a6grid(r, { y: y, m: 6, d: 15 }, null, 'year') + '</section></div>' + tab('saju');
   }
 
   function vTojeong(lastYear) {
@@ -842,10 +845,10 @@
     var A = A6(), nm = A.names[a], items = (A.ui.lockItems || []).map(function (x) { return '<div class="item">🔒 ' + esc(fill(x, { area: nm })) + '</div>'; }).join('');
     return '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(a6t(a, kind, { area: nm })) + '</b>' + items + payBtn(p, U('subscribeAll')) + '</section>';
   }
-  function a6grid(r, d, cur) {   // 여섯 분야 한눈에
+  function a6grid(r, d, cur, per) {   // 여섯 분야 한눈에
     var A = A6();
     return '<div class="a6g">' + A6K.map(function (k) { var v = r.scores[k];
-      return '<a href="' + a6href(k, 'day', d) + '" class="' + (k === cur ? 'on' : '') + '"' + (k === cur ? ' aria-current="true"' : '') + '><i>' + A.han[k] + '</i><small>' + esc(A.names[k]) + '</small><b>' + v + '</b></a>'; }).join('') + '</div>';
+      return '<a href="' + a6href(k, per || 'day', d) + '" class="' + (k === cur ? 'on' : '') + '"' + (k === cur ? ' aria-current="true"' : '') + '><i>' + A.han[k] + '</i><small>' + esc(A.names[k]) + '</small><b>' + v + '</b></a>'; }).join('') + '</div>';
   }
   function vArea() {
     var p = prof(), c = chartOf(p), q = a6q(), a = q.k, A = A6(), nm = A.names[a], locked = !subOn(p), t = todayYMD();
