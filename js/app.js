@@ -79,6 +79,8 @@
   // 1년 이용권은 등록한 사람(본인 포함 4명)에게만 — 한 번 등록하면 바꾸지 않음
   function people() { return S.ent.people || []; }
   function peopleMax() { return S.ent.peopleMax || 4; }
+  /* 상세 띠별 · 방향 · 별자리 · 타로 = 19,900원 이용권(4명) 또는 나중에 신설할 9,900원 「플러스」(1년) — 플러스는 pay.js 가 S.ent.plus 에 만료일을 넣으면 켜짐 */
+  function plusOn(p) { if (subOn(p)) return true; var x = (S.ent || {}).plus; return !!x && +new Date(x) > Date.now(); }
   function subOn(p) { return !!isSub() && !!p && (PRO || people().indexOf(bkey(p)) >= 0); }
   // 잠긴 곳의 버튼: 이용권이 있고 자리가 남았으면 「이 사람 등록」, 다 찼으면 안내 + 따로 사기
   function payBtn(p, label, cls) {
@@ -236,6 +238,7 @@
       tile('#gung', '宮合', U('mGung'), U('mGungS2')) + tile('#about', '文', U('mAbout'), U('mAboutS'), 2) +
       '</section>' +
       '<div class="two">' + xcard('#dir', '方', DI().title, DI().sub) + xcard('#move', '移', X('tMove'), X('tMoveS')) + '</div>' +
+      '<div class="two">' + xcard('#star', '星', ST().title, ST().sub) + xcard('#tarot', '牌', TR().title, TR().sub) + '</div>' +
       (lottoOn() ? '<div class="two" style="grid-template-columns:1fr">' + xcard('#lotto', '福', X('tLotto'), X('tLottoS')) + '</div>' : '') +
       '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + xcard('#dream', '夢', DR().title, DR().sub) + '</div>' +
       '<div class="two">' + xcard('#pick', '擇', PK().title, PK().sub) + xcard('#name', '名', NM().title, NM().sub) + '</div>' +
@@ -922,20 +925,45 @@
     return { rel: rel, pillar: dp, v: Math.max(45, Math.min(97, DD_BASE[rel] + (h % 9) - 4)), txt: DD().day[rel][(h >>> 4) % 3] }; }
   function ddYear(b, Y) { var yp = KF.pillar(Y - 4), rel = ddRel(b, yp.b), h = KF.hash('dy' + Y + b);
     return { rel: rel, pillar: yp, v: Math.max(45, Math.min(97, DD_BASE[rel] + (h % 5) - 2)), txt: DD().year[rel] }; }
+  function DD2() { return TX().ddi2 || (window.KF_TXT.ko || {}).ddi2; }
+  function dd2T(k, v) { var t = (DD2().ui || {})[k]; if (t == null) t = window.KF_TXT.ko.ddi2.ui[k]; return fill(t, v); }
+  function weekDays(t) { var base = Date.UTC(t.y, t.m - 1, t.d), wd = (new Date(base).getUTCDay() + 6) % 7, out = [];
+    for (var i = 0; i < 7; i++) { var dt = new Date(base + (i - wd) * 864e5); out.push({ y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), wd: i }); } return out; }
+  function ddWeek(b, t) { var ds = weekDays(t).map(function (o) { var r = ddDay(b, o); return { o: o, v: r.v, rel: r.rel }; }), sum = 0;
+    ds.forEach(function (x) { sum += x.v; }); var v = Math.round(sum / 7), band = v >= 79 ? 'hi' : v >= 72 ? 'mid' : 'lo';
+    var best = ds.slice().sort(function (a, c) { return c.v - a.v; })[0], care = ds.slice().sort(function (a, c) { return a.v - c.v; })[0];
+    return { v: v, days: ds, best: best, care: care.v < 70 ? care : null, txt: DD2().week[band] }; }
+  function ddMonth(b, t) { var mp = KF.monthPillarAt(t.y, t.m, 15), rel = ddRel(b, mp.b), h = KF.hash('dm' + t.y + t.m + b), n = new Date(Date.UTC(t.y, t.m, 0)).getUTCDate(), ds = [];
+    for (var d = 1; d <= n; d++) { var r = ddDay(b, { y: t.y, m: t.m, d: d }); ds.push({ d: d, v: r.v, rel: r.rel }); }
+    var good = ds.filter(function (x) { return x.rel === 'hap' || x.rel === 'samhap'; }).sort(function (a, c) { return c.v - a.v; }).slice(0, 4).sort(function (a, c) { return a.d - c.d; });
+    var care = ds.filter(function (x) { return x.rel === 'chung'; }).slice(0, 3);
+    return { rel: rel, pillar: mp, v: Math.max(45, Math.min(97, DD_BASE[rel] + (h % 7) - 3)), txt: DD2().month[rel], good: good, care: care }; }
   function vDdi() {
     var p = prof(), c = p ? chartOf(p) : null, A = DD(), an = A.animals, t = todayYMD(), mine = c ? c.pillars.year.b : null;
-    var bq = qv('b'), b = bq != null && /^\d+$/.test(bq) && +bq < 12 ? +bq : mine, per = qv('p') === 'year' ? 'year' : 'day';
-    var Y = KF_MOVE.ipchunYear(t.y, t.m, t.d), locked = !subOn(p), dl = U('dateFmt', { y: t.y, m: t.m, d: t.d, wd: U('wdFull')[t.wd] });
-    var href = function (bb, pp) { return '#ddi?b=' + bb + (pp === 'year' ? '&p=year' : ''); };
-    var grid = '<div class="a6g ddg">' + an.map(function (nm, i) { var r = per === 'year' ? ddYear(i, Y) : ddDay(i, t);
+    var bq = qv('b'), b = bq != null && /^\d+$/.test(bq) && +bq < 12 ? +bq : mine, per = ['week', 'month', 'year'].indexOf(qv('p')) >= 0 ? qv('p') : 'day';
+    var Y = KF_MOVE.ipchunYear(t.y, t.m, t.d), locked = !plusOn(p), dl = U('dateFmt', { y: t.y, m: t.m, d: t.d, wd: U('wdFull')[t.wd] });
+    var href = function (bb, pp) { return '#ddi?b=' + bb + (pp !== 'day' ? '&p=' + pp : ''); };
+    var scoreOf = function (i) { return per === 'year' ? ddYear(i, Y) : per === 'week' ? ddWeek(i, t) : per === 'month' ? ddMonth(i, t) : ddDay(i, t); };
+    var grid = '<div class="a6g ddg">' + an.map(function (nm, i) { var r = scoreOf(i);
       return '<a href="' + href(i, per) + '" class="' + (i === b ? 'on' : '') + '"><i>' + KF.BRANCHES[i] + '</i><small>' + esc(nm) + (i === mine ? ' ★' : '') + '</small><b>' + r.v + '</b></a>'; }).join('') + '</div>';
-    var tabs = '<div class="seg" role="tablist">' + ['day', 'year'].map(function (x) { return '<a role="tab" href="' + href(b, x) + '" class="' + (x === per ? 'on' : '') + '">' + esc(x === 'day' ? U('tabToday') : A6().tabs.year) + '</a>'; }).join('') + '</div>';
+    var tabs = '<div class="seg" role="tablist">' + ['day', 'week', 'month', 'year'].map(function (x) { return '<a role="tab" href="' + href(b, x) + '" class="' + (x === per ? 'on' : '') + '">' + esc(x === 'day' ? U('tabToday') : x === 'week' ? dd2T('tabWeek') : x === 'month' ? dd2T('tabMonth') : A6().tabs.year) + '</a>'; }).join('') + '</div>';
     var head = '', body = '';
     if (per === 'day') {
       var r = ddDay(b, t);
       head = '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif">' + KF.BRANCHES[b] + '</span><b>' + r.v + '</b><small>' + esc(an[b]) + '</small></div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc(U('tabToday') + ' · ' + a6t('', 'freeLine')) + '</div><div class="lead" style="font-size:17px">' + esc(r.txt.h) + '</div></div></section>';
       body = locked ? '' : '<article class="story"><p>' + esc(r.txt.b) + '</p><p class="small">' + esc(ddT('dayWhy', { gz: r.pillar.txt, a: an[b], br: KF.BRANCHES[b], rel: ddT('relName')[r.rel] })) + '</p></article>' +
         '<section class="card"><div style="font-size:14.5px;line-height:1.75"><b style="color:var(--wood)">' + esc(ddT('tip')) + '</b> · ' + esc(r.txt.t) + '</div></section>';
+    } else if (per === 'week') {
+      var rw = ddWeek(b, t), wdn = function (o) { return X('md', { m: o.m, d: o.d }) + ' ' + U('wdFull')[o.wd]; };
+      head = '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif">' + KF.BRANCHES[b] + '</span><b>' + rw.v + '</b><small>' + esc(an[b]) + '</small></div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc(dd2T('tabWeek') + ' · ' + a6t('', 'freeLine')) + '</div><div class="lead" style="font-size:17px">' + esc(rw.txt.h) + '</div></div></section>';
+      body = locked ? '' : '<section class="card"><div class="small" style="margin-bottom:8px">' + esc(dd2T('weekWhy', { a: an[b], v: rw.v })) + '</div><div class="wkbar">' + rw.days.map(function (x) { return '<div class="' + (x === rw.best ? 'b' : x === rw.care ? 'c' : '') + '"><i style="height:' + Math.max(8, (x.v - 40) * 1.6) + 'px"></i><b>' + x.v + '</b><small>' + esc(/^(ko|ja|zh)/.test(S.lang) ? U('wdFull')[x.o.wd].slice(0, 1) : U('wdFull')[x.o.wd].slice(0, 2)) + '</small></div>'; }).join('') + '</div>' +
+        '<div style="margin-top:10px;font-size:14px;line-height:1.8"><div><b style="color:var(--wood)">' + esc(dd2T('best')) + '</b> · ' + esc(wdn(rw.best.o)) + '</div><div><b style="color:var(--red)">' + esc(dd2T('care')) + '</b> · ' + esc(rw.care ? wdn(rw.care.o) : dd2T('none')) + '</div></div></section>' +
+        '<article class="story"><p>' + esc(rw.txt.b) + '</p></article><section class="card"><div style="font-size:14.5px;line-height:1.75"><b style="color:var(--wood)">' + esc(ddT('tip')) + '</b> · ' + esc(rw.txt.t) + '</div></section>';
+    } else if (per === 'month') {
+      var rm = ddMonth(b, t), md = function (x) { return X('md', { m: t.m, d: x.d }); };
+      head = '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif">' + KF.BRANCHES[b] + '</span><b>' + rm.v + '</b><small>' + esc(dd2T('mon', { m: t.m })) + '</small></div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc(dd2T('monthWhy', { y: t.y, m: t.m, gz: rm.pillar.txt, mb: an[rm.pillar.b], a: an[b], br: KF.BRANCHES[b], rel: ddT('relName')[rm.rel] })) + '</div><div class="lead" style="font-size:17px">' + esc(rm.txt.h) + '</div></div></section>';
+      body = locked ? '' : '<article class="story"><p>' + esc(rm.txt.b) + '</p></article><section class="card" style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.75"><div><b style="color:var(--wood)">' + esc(dd2T('goodDays')) + '</b> · ' + esc(rm.good.length ? rm.good.map(md).join(', ') : dd2T('none')) + '</div><div><b style="color:var(--red)">' + esc(dd2T('careDays')) + '</b> · ' + esc(rm.care.length ? rm.care.map(md).join(', ') : dd2T('none')) + '</div>' +
+        '<div><b style="color:var(--wood)">' + esc(ddT('tip')) + '</b> · ' + esc(rm.txt.t) + '</div></section>';
     } else {
       var ry = ddYear(b, Y);
       head = '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif">' + KF.BRANCHES[b] + '</span><b>' + ry.v + '</b><small>' + Y + '</small></div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc(ddT('yearWhy', { y: Y, gz: ry.pillar.txt, yb: an[ry.pillar.b], a: an[b], br: KF.BRANCHES[b], rel: ddT('relName')[ry.rel] })) + '</div>' + (locked ? '' : '<div class="lead" style="font-size:17px">' + esc(ry.txt.h) + '</div>') + '</div></section>';
@@ -947,10 +975,10 @@
     var years = []; for (var yy = Y - 60; yy <= Y; yy++) if (((yy - 4) % 12 + 12) % 12 === b) years.push(yy);
     var info = locked ? '' : '<section class="card" style="display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.7"><div><b style="color:var(--wood)">' + esc(ddT('good')) + '</b> · ' + esc(good.join(', ')) + '</div><div><b style="color:var(--red)">' + esc(ddT('care')) + '</b> · ' + esc(care.join(', ')) + '</div>' +
       '<div><b>' + esc(ddT('lucky', { a: an[b] })) + '</b> · ' + esc(ddT('color')) + ' ' + esc(d.colorName[col]) + ' · ' + esc(ddT('dir')) + ' ' + esc(d.dirName[dir]) + ' · ' + esc(ddT('num')) + ' ' + nums.join(', ') + '</div></section>';
-    var lock = locked ? '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(ddT(per === 'year' ? 'lockYear' : 'lockDay', { a: an[b], y: Y })) + '</b>' + ddT('lockItems').map(function (x) { return '<div class="item">🔒 ' + esc(fill(x, { a: an[b], y: Y })) + '</div>'; }).join('') + payBtn(p, U('subscribeAll')) + '</section>' : '';
+    var lock = locked ? '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(per === 'week' ? dd2T('lockWeek', { a: an[b] }) : per === 'month' ? dd2T('lockMonth', { a: an[b], m: t.m }) : ddT(per === 'year' ? 'lockYear' : 'lockDay', { a: an[b], y: Y })) + '</b>' + ddT('lockItems').map(function (x) { return '<div class="item">🔒 ' + esc(fill(x, { a: an[b], y: Y })) + '</div>'; }).join('') + payBtn(p, U('subscribeAll')) + '</section>' : '';
     var nat = '<section class="card" style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:16px">' + esc(ddT('nature', { a: an[b] })) + '</h2><p style="margin:0;font-size:14.5px;line-height:1.8">' + esc(A.nature[b]) + '</p><p class="small" style="margin:0">' + esc(ddT('yearsNote', { a: an[b], list: years.join(', ') })) + '</p></section>';
-    return bar(A.title + ' · ' + an[b], (per === 'day' ? esc(dl) : Y) + (b === mine ? ' · ' + esc(ddT('mine')) : '')) + '<div class="wrap" style="padding-top:8px">' + tabs + head + body + info + lock +
-      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(per === 'day' ? ddT('todayAll') : ddT('yearAll', { y: Y })) + '</h2><span class="small">' + esc(ddT('tapMore')) + '</span></div>' + grid + '</section>' +
+    return bar(A.title + ' · ' + an[b], (per === 'day' ? esc(dl) : per === 'week' ? esc(dd2T('tabWeek')) : per === 'month' ? esc(t.y + ' · ' + dd2T('tabMonth')) : Y) + (b === mine ? ' · ' + esc(ddT('mine')) : '')) + '<div class="wrap" style="padding-top:8px">' + tabs + head + body + info + lock +
+      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(per === 'day' ? ddT('todayAll') : per === 'week' ? dd2T('weekAll') : per === 'month' ? dd2T('monthAll', { m: t.m }) : ddT('yearAll', { y: Y })) + '</h2><span class="small">' + esc(ddT('tapMore')) + '</span></div>' + grid + '</section>' +
       nat + '<p class="small" style="margin:0 2px">' + esc(ddT('mineNote')) + '</p><p class="note">' + esc(d.note) + '</p></div>' + tab('home');
   }
 
@@ -1106,7 +1134,7 @@
       (o.sonFree ? '<div class="small">✓ ' + esc(u.sonFree) + '</div>' : '') + (p.base ? '' : baseBox(p, true)) + '</section>';
   }
   function vDir() {
-    var p = prof(), c = chartOf(p), t = todayYMD(), u = DI(), n = u.names, o = dirsOf(p, c, t.y, t.m, t.d), a = geoNames(p), locked = !subOn(p);
+    var p = prof(), c = chartOf(p), t = todayYMD(), u = DI(), n = u.names, o = dirsOf(p, c, t.y, t.m, t.d), a = geoNames(p), locked = !plusOn(p);
     var item = function (x, cls, full) {
       var w = x.ks.map(function (k) { return esc(fill(u.why[k], { name: p.name })); }).join('<br>') + (x.clash ? ' <span class="small">(' + esc(u.clash) + ')</span>' : '');
       var pl = a && !x.clash ? (full ? '<div class="dirbs">' + bands(a, x.d) + '</div>' : '<div class="small"><em>' + esc(brief(a, x.d)) + '</em></div>') : '';
@@ -1147,13 +1175,132 @@
     DS.edit = false; DS.list = null; save(); render();
   });
 
+  /* ── 별자리운세의 한국적 해석 ── 황도 12궁 = 12차(천상열차분야지도) · 4원소 → 오행 */
+  function ST() { return TX().star || (window.KF_TXT.ko || {}).star; }
+  function stT(k, v) { var t = (ST().ui || {})[k]; if (t == null) t = window.KF_TXT.ko.star.ui[k]; return typeof t === 'string' ? fill(t, v) : t; }
+  var SG_START = [[3, 21], [4, 20], [5, 21], [6, 22], [7, 23], [8, 23], [9, 23], [10, 23], [11, 22], [12, 22], [1, 20], [2, 19]];
+  var SG_GLYPH = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+  var SG_BR = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 11];      // 12차의 지지(강루=戌 … 추자=亥)
+  var SG_EL5 = [1, 2, 0, 4];                                // 불=화 · 흙=토 · 바람=목 · 물=수
+  var ST_BASE = { same: 78, get: 86, give: 74, hit: 64, win: 80 };
+  function signOf(m, d) { var k = m * 100 + d; for (var i = 0; i < 12; i++) { var a = SG_START[i][0] * 100 + SG_START[i][1], b = SG_START[(i + 1) % 12][0] * 100 + SG_START[(i + 1) % 12][1]; if (a < b ? (k >= a && k < b) : (k >= a || k < b)) return i; } return 0; }
+  function sgEl(i) { return SG_EL5[i % 4]; }
+  function rel5(se, ge) { if (se === ge) return 'same'; if ((ge + 1) % 5 === se) return 'get'; if ((se + 1) % 5 === ge) return 'give'; if ((ge + 2) % 5 === se) return 'hit'; return 'win'; }
+  function stDay(i, o) { var dp = KF.dayPillar(o.y, o.m, o.d), ge = Math.floor(dp.s / 2), rel = rel5(sgEl(i), ge), br = ddRel(SG_BR[i], dp.b), h = KF.hash('sg' + o.y + o.m + o.d + i);
+    var v = ST_BASE[rel] + (br === 'hap' || br === 'samhap' ? 4 : br === 'chung' ? -6 : br === 'hae' ? -3 : 0) + (h % 7) - 3;
+    return { rel: rel, pillar: dp, ge: ge, v: Math.max(45, Math.min(97, v)), txt: ST().day[rel][(h >>> 4) % 3] }; }
+  function stWeek(i, t) { var ds = weekDays(t).map(function (o) { var r = stDay(i, o); return { o: o, v: r.v }; }), sum = 0; ds.forEach(function (x) { sum += x.v; });
+    var v = Math.round(sum / 7), best = ds.slice().sort(function (a, c) { return c.v - a.v; })[0], care = ds.slice().sort(function (a, c) { return a.v - c.v; })[0];
+    return { v: v, days: ds, best: best, care: care.v < 70 ? care : null, txt: ST().week[v >= 79 ? 'hi' : v >= 72 ? 'mid' : 'lo'] }; }
+  function stPer(i, pl, key) { var ge = Math.floor(pl.s / 2), rel = rel5(sgEl(i), ge), br = ddRel(SG_BR[i], pl.b), h = KF.hash(key + i);
+    return { rel: rel, pillar: pl, ge: ge, v: Math.max(45, Math.min(97, ST_BASE[rel] + (br === 'hap' || br === 'samhap' ? 3 : br === 'chung' ? -5 : 0) + (h % 5) - 2)) }; }
+  function stMonth(i, t) { var r = stPer(i, KF.monthPillarAt(t.y, t.m, 15), 'sm' + t.y + t.m); r.txt = ST().month[r.rel]; return r; }
+  function stYear(i, Y) { var r = stPer(i, KF.pillar(Y - 4), 'sy' + Y); r.txt = ST().year[r.rel]; return r; }
+  function vStar() {
+    var p = prof(), c = p ? chartOf(p) : null, A = ST(), sn = A.signs, t = todayYMD(), mine = c ? signOf(c.solar.m, c.solar.d) : null;
+    var iq = qv('s'), i = iq != null && /^\d+$/.test(iq) && +iq < 12 ? +iq : (mine == null ? 0 : mine), per = ['week', 'month', 'year'].indexOf(qv('p')) >= 0 ? qv('p') : 'day';
+    var Y = KF_MOVE.ipchunYear(t.y, t.m, t.d), locked = !plusOn(p), E5 = D().elements || ['木', '火', '土', '金', '水'];
+    var elName = function (e) { return ['木', '火', '土', '金', '水'][e]; };
+    var href = function (ii, pp) { return '#star?s=' + ii + (pp !== 'day' ? '&p=' + pp : ''); };
+    var scoreOf = function (k) { return per === 'week' ? stWeek(k, t) : per === 'month' ? stMonth(k, t) : per === 'year' ? stYear(k, Y) : stDay(k, t); };
+    var cur = scoreOf(i), u = A.ui;
+    var tabs = '<div class="seg" role="tablist">' + ['day', 'week', 'month', 'year'].map(function (x) { return '<a role="tab" href="' + href(i, x) + '" class="' + (x === per ? 'on' : '') + '">' + esc(stT({ day: 'tabToday', week: 'tabWeek', month: 'tabMonth', year: 'tabYear' }[x])) + '</a>'; }).join('') + '</div>';
+    var glyph = function (k) { return SG_GLYPH[k] + '︎'; };
+    var head = '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif sgg">' + glyph(i) + '</span><b>' + cur.v + '</b><small>' + esc(sn[i]) + '</small></div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc(stT({ day: 'tabToday', week: 'tabWeek', month: 'tabMonth', year: 'tabYear' }[per]) + ' · ' + a6t('', 'freeLine')) + '</div><div class="lead" style="font-size:17px">' + esc(cur.txt.h) + '</div></div></section>';
+    var body = '';
+    if (!locked) {
+      var why = per === 'week' ? stT('weekWhy', { a: sn[i], v: cur.v }) : stT(per === 'month' ? 'whyMonth' : per === 'year' ? 'whyYear' : 'why', { y: Y, m: t.m, g: KF.STEMS[cur.pillar.s], ge: elName(cur.ge), a: sn[i], se: elName(sgEl(i)), rel: stT('relName')[cur.rel] });
+      var wk = '';
+      if (per === 'week') { var wdn = function (o) { return X('md', { m: o.m, d: o.d }) + ' ' + U('wdFull')[o.wd]; };
+        wk = '<section class="card"><div class="wkbar">' + cur.days.map(function (x) { return '<div class="' + (x === cur.best ? 'b' : x === cur.care ? 'c' : '') + '"><i style="height:' + Math.max(8, (x.v - 40) * 1.6) + 'px"></i><b>' + x.v + '</b><small>' + esc(/^(ko|ja|zh)/.test(S.lang) ? U('wdFull')[x.o.wd].slice(0, 1) : U('wdFull')[x.o.wd].slice(0, 2)) + '</small></div>'; }).join('') + '</div>' +
+          '<div style="margin-top:10px;font-size:14px;line-height:1.8"><div><b style="color:var(--wood)">' + esc(stT('best')) + '</b> · ' + esc(wdn(cur.best.o)) + '</div><div><b style="color:var(--red)">' + esc(stT('care')) + '</b> · ' + esc(cur.care ? wdn(cur.care.o) : stT('none')) + '</div></div></section>'; }
+      var good = [], care = [];
+      for (var k = 0; k < 12; k++) { if (k === i) continue; if (k % 4 === i % 4 || KF.branchRel(SG_BR[i], SG_BR[k]) === 'hap') good.push(sn[k]); if (KF.branchRel(SG_BR[i], SG_BR[k]) === 'chung') care.push(sn[k]); }
+      var e = sgEl(i), d = D(), col = ['green', 'red', 'yellow', 'white', 'navy'][e], dir = ['E', 'S', 'C', 'W', 'N'][e], nums = [[3, 8], [2, 7], [5, 10], [4, 9], [1, 6]][e];
+      body = wk + '<article class="story"><p>' + esc(cur.txt.b) + '</p><p class="small">' + esc(why) + '</p></article>' +
+        '<section class="card"><div style="font-size:14.5px;line-height:1.75"><b style="color:var(--wood)">' + esc(stT('tip')) + '</b> · ' + esc(cur.txt.t) + '</div></section>' +
+        '<section class="card" style="display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.7"><div><b style="color:var(--wood)">' + esc(stT('good')) + '</b> · ' + esc(good.join(', ')) + '</div><div><b style="color:var(--red)">' + esc(stT('careSign')) + '</b> · ' + esc(care.join(', ')) + '</div>' +
+        '<div><b>' + esc(stT('lucky')) + '</b> · ' + esc(stT('color')) + ' ' + esc(d.colorName[col]) + ' · ' + esc(stT('dir')) + ' ' + esc(d.dirName[dir]) + ' · ' + esc(stT('num')) + ' ' + nums.join(', ') + '</div></section>';
+    }
+    var lock = locked ? '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(stT('lock', { a: sn[i] })) + '</b>' + payBtn(p, U('subscribeAll')) + '</section>' : '';
+    var grid = '<div class="a6g ddg">' + sn.map(function (nm, k) { var r = scoreOf(k); return '<a href="' + href(k, per) + '" class="' + (k === i ? 'on' : '') + '"><i class="sgg">' + glyph(k) + '</i><small>' + esc(nm) + (k === mine ? ' ★' : '') + '</small><b>' + r.v + '</b></a>'; }).join('') + '</div>';
+    var allT = per === 'day' ? stT('allToday') : per === 'week' ? stT('allWeek') : per === 'month' ? stT('allMonth', { m: t.m }) : stT('allYear', { y: Y });
+    var sd = SG_START[i], ed = SG_START[(i + 1) % 12], endD = new Date(Date.UTC(2001, ed[0] - 1, ed[1] - 1));
+    var kor = '<section class="card" style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:16px">' + esc(sn[i]) + ' · ' + esc(stT('korea')) + '</h2>' +
+      '<div class="small">' + esc(X('md', { m: sd[0], d: sd[1] }) + ' ~ ' + X('md', { m: endD.getUTCMonth() + 1, d: endD.getUTCDate() })) + '</div>' +
+      '<div style="font-size:14px;line-height:1.7"><b>' + esc(stT('chaLine', { c: A.cha[i], s: A.su[i] })) + '</b><br>' + esc(stT('elLine', { e: A.el[i % 4] })) + '</div>' +
+      '<p style="margin:0;font-size:14.5px;line-height:1.8">' + esc(A.nature[i]) + '</p></section>';
+    return bar(A.title, esc(sn[i]) + (i === mine ? ' · ' + esc(stT('mine')) : '')) + '<div class="wrap" style="padding-top:8px">' + tabs + head + body + lock +
+      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(allT) + '</h2><span class="small">' + esc(stT('tapMore')) + '</span></div>' + grid + '</section>' +
+      kor + '<section class="card"><p style="margin:0;font-size:13.5px;line-height:1.8">' + esc(stT('about')) + '</p></section><p class="small" style="margin:0 2px">' + esc(stT('edge')) + '</p><p class="note">' + esc(stT('note')) + '</p></div>' + tab('home');
+  }
+
+  /* ── 타로의 한국적 해석 ── 메이저 22장 · 오늘의 한 장(무료 요약) · 세 장 펼치기(이용권) */
+  function TR() { return TX().tarot || (window.KF_TXT.ko || {}).tarot; }
+  function trU(k, v) { var t = (TR().ui || {})[k]; if (t == null) t = window.KF_TXT.ko.tarot.ui[k]; return typeof t === 'string' ? fill(t, v) : t; }
+  var TR_SYM = ['旅', '才', '仙', '生', '王', '師', '緣', '馬', '虎', '燈', '輪', '判', '柿', '變', '藥', '鬼', '雷', '星', '月', '日', '鐘', '極'];
+  var TR_ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
+  function trSvg(i, w) {
+    w = w || 120; var back = i == null;
+    var g = '<defs><linearGradient id="tg' + (back ? 'b' : i) + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26346B"/><stop offset="1" stop-color="#121A3A"/></linearGradient></defs>';
+    var frame = '<rect x="2" y="2" width="116" height="196" rx="12" fill="url(#tg' + (back ? 'b' : i) + ')" stroke="#C9A24A" stroke-width="2.5"/><rect x="9" y="9" width="102" height="182" rx="8" fill="none" stroke="#C9A24A" stroke-opacity=".55" stroke-width="1"/>';
+    if (back) return '<svg viewBox="0 0 120 200" width="' + w + '" role="img" aria-hidden="true">' + g + frame +
+      '<g stroke="#C9A24A" stroke-opacity=".35" stroke-width="1">' + [30, 50, 70, 90, 110, 130, 150, 170].map(function (y) { return '<line x1="14" y1="' + y + '" x2="106" y2="' + y + '"/>'; }).join('') + '</g>' +
+      '<circle cx="60" cy="100" r="26" fill="#121A3A" stroke="#C9A24A" stroke-width="2"/><path d="M60 74a26 26 0 0 1 0 52a13 13 0 0 1 0-26a13 13 0 0 0 0-26z" fill="#C9A24A" fill-opacity=".85"/><circle cx="60" cy="87" r="4" fill="#121A3A"/><circle cx="60" cy="113" r="4" fill="#C9A24A"/></svg>';
+    return '<svg viewBox="0 0 120 200" width="' + w + '" role="img" aria-label="' + esc(TR().cards[i].k) + '">' + g + frame +
+      '<text x="60" y="32" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#E8D29A">' + TR_ROM[i] + '</text>' +
+      '<circle cx="60" cy="100" r="34" fill="none" stroke="#C9A24A" stroke-opacity=".7" stroke-width="1.5"/><circle cx="60" cy="100" r="28" fill="#F5ECD6" fill-opacity=".08"/>' +
+      '<text x="60" y="114" text-anchor="middle" font-family="\'Noto Serif KR\',\'Noto Serif CJK KR\',serif" font-size="40" font-weight="700" fill="#F5ECD6">' + TR_SYM[i] + '</text>' +
+      '<g fill="#C9A24A" fill-opacity=".8"><circle cx="60" cy="152" r="2"/><circle cx="48" cy="152" r="1.4"/><circle cx="72" cy="152" r="1.4"/></g></svg>';
+  }
+  function trStore(v) { try { if (v) localStorage.setItem('kf_tarot_v1', JSON.stringify(v)); else return JSON.parse(localStorage.getItem('kf_tarot_v1') || '{}'); } catch (e) { return {}; } }
+  function trChoices(p, t) { var seed = (p ? bkey(p) : 'x') + t.y + t.m + t.d, out = [];
+    for (var j = 0; out.length < 3 && j < 40; j++) { var c = KF.hash('tr' + seed + j) % 22; if (out.indexOf(c) < 0) out.push(c); } return out; }
+  function vTarot() {
+    var p = prof(), A = TR(), t = todayYMD(), locked = !plusOn(p), st = trStore(), key = (p ? bkey(p) : 'x') + '|' + t.y + '-' + t.m + '-' + t.d;
+    var pk = st.today && st.today[key], ch = trChoices(p, t), body = '';
+    if (pk == null) {
+      body = '<section class="card" style="display:flex;flex-direction:column;gap:12px;align-items:center"><h2 style="font-size:17px;align-self:flex-start">' + esc(trU('today')) + '</h2><p class="small" style="margin:0;align-self:flex-start">' + esc(trU('pick')) + '</p>' +
+        '<div class="trrow">' + ch.map(function (c, j) { return '<button type="button" class="trc" data-trpick="' + j + '" aria-label="' + (j + 1) + '">' + trSvg(null, 96) + '</button>'; }).join('') + '</div></section>';
+    } else {
+      var c = A.cards[pk], fm = /^[\s\S]*?[.!?。！？](\s|$)/.exec(c.m), first = fm ? fm[0].trim() : c.m;
+      body = '<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:17px">' + esc(trU('picked')) + '</h2><div class="trface">' + trSvg(pk, 128) +
+        '<div style="min-width:0;display:flex;flex-direction:column;gap:6px"><b style="font-size:19px;font-family:var(--serif)">' + esc(c.k) + '</b><span class="small">' + esc(trU('orig')) + ' · ' + esc(c.n) + '</span><div style="font-size:14px"><b style="color:var(--wood)">' + esc(trU('key')) + '</b> · ' + esc(c.key) + '</div></div></div>' +
+        '<p style="margin:0;font-size:15px;line-height:1.85">' + esc(locked ? first : c.m) + '</p>' +
+        (locked ? '' : '<div style="font-size:14.5px;line-height:1.75"><b style="color:var(--wood)">' + esc(trU('tip')) + '</b> · ' + esc(c.t) + '</div>') +
+        '<p class="small" style="margin:0">' + esc(trU('again')) + '</p></section>';
+    }
+    var sp = '';
+    if (locked) sp = '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(trU('lock')) + '</b>' + payBtn(p, U('subscribeAll')) + '</section>';
+    else {
+      var S3 = st.spread && st.spread.k === (p ? bkey(p) : 'x') ? st.spread.c : null;
+      sp = '<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:17px">' + esc(trU('spread')) + '</h2><p class="small" style="margin:0">' + esc(trU('spreadSub')) + '</p>';
+      if (S3) {
+        sp += '<div class="trrow">' + S3.map(function (c, j) { return '<div class="trmini">' + trSvg(c, 88) + '<small>' + esc(trU('pos')[j]) + '</small></div>'; }).join('') + '</div>' +
+          S3.map(function (c, j) { var cd = A.cards[c]; return '<div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:15px">' + esc(trU('pos')[j]) + ' · ' + esc(cd.k) + '</b><p style="margin:0;font-size:14.5px;line-height:1.8">' + esc(fill(trU('posLine')[j], { k: cd.k })) + ' ' + esc(cd.m) + '</p></div>'; }).join('') +
+          '<div style="font-size:14.5px;line-height:1.8;background:var(--soft);border-radius:12px;padding:12px 14px"><b>' + esc(trU('sum')) + '</b> · ' + esc(trU('sumLine', { a: A.cards[S3[0]].k, b: A.cards[S3[1]].k, c: A.cards[S3[2]].k })) + '</div>';
+      }
+      sp += '<button type="button" class="btn" data-trdraw="1">' + esc(S3 ? trU('redraw') : trU('draw')) + '</button></section>';
+    }
+    return bar(A.title, esc(A.sub)) + '<div class="wrap" style="padding-top:8px">' + body + sp +
+      '<section class="card"><p style="margin:0;font-size:13.5px;line-height:1.8">' + esc(trU('about')) + '</p></section><p class="note">' + esc(trU('note')) + '</p></div>' + tab('home');
+  }
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-trpick],[data-trdraw]'); if (!b) return;
+    var p = prof(), t = todayYMD(), st = trStore();
+    if (b.dataset.trpick != null) { var key = (p ? bkey(p) : 'x') + '|' + t.y + '-' + t.m + '-' + t.d; st.today = {}; st.today[key] = trChoices(p, t)[+b.dataset.trpick]; }
+    else { var a = [], r = new Uint32Array(12); try { crypto.getRandomValues(r); } catch (er) { for (var q = 0; q < 12; q++) r[q] = Math.floor(Math.random() * 1e9); }
+      for (var j = 0; a.length < 3 && j < 12; j++) { var c = r[j] % 22; if (a.indexOf(c) < 0) a.push(c); } st.spread = { k: p ? bkey(p) : 'x', c: a }; }
+    trStore(st); render();
+  });
+
   /* ── 라우터 ── */
   var R = { q: '' };
   function render() {
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -1165,7 +1312,7 @@
     if (h === 'dream') drFilter();
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
-    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1, dir: 1 };
+    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1, dir: 1, star: 1, tarot: 1 };
     var w = RES[h] && app.querySelector('.wrap');
     if (w) { var d = document.createElement('div'); d.className = 'two noprint'; d.innerHTML = '<button class="btn ghost" data-print="1">🖨 ' + esc(U('print')) + '</button><button class="btn ghost" data-share="1">↗ ' + esc(U('share')) + '</button>'; w.appendChild(d); }
   }
@@ -1241,7 +1388,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir', 'ddi2', 'star', 'tarot'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }

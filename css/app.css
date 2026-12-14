@@ -221,3 +221,18 @@ body{min-height:0!important}
 .dirt{width:100%;border-collapse:collapse;font-size:13.5px}
 .dirt th,.dirt td{padding:6px 4px;border-top:1px solid var(--line);text-align:left}
 .dirt th{color:var(--mute);font-weight:500;font-size:12px}
+/* 띠별 이번 주 막대 */
+.wkbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px}
+.wkbar>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+.wkbar i{display:block;width:70%;border-radius:6px 6px 2px 2px;background:var(--line2)}
+.wkbar .b i{background:var(--wood)}.wkbar .c i{background:var(--red)}
+.wkbar b{font-size:12px}.wkbar small{font-size:11px;color:var(--mute)}
+.sgg{font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols","DejaVu Sans",sans-serif;font-style:normal}
+/* 타로 */
+.trrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.trc{border:0;background:none;padding:0;cursor:pointer;border-radius:12px;transition:transform .15s}
+.trc:active{transform:translateY(-6px) scale(1.03)}
+.trc svg,.trface svg,.trmini svg{display:block;filter:drop-shadow(0 4px 10px rgba(18,26,58,.28))}
+.trface{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.trmini{display:flex;flex-direction:column;align-items:center;gap:4px}
+.trmini small{font-size:12px;color:var(--mute)}
