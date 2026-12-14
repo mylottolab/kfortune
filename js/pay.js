@@ -119,9 +119,9 @@
   });
 
   // 가격 표시
-  var PRICES = ls('kf_prices'); if (PRICES && !PRICES.move) PRICES = null;   // 새 상품이 없는 옛 가격표는 다시 받기
+  var PRICES = ls('kf_prices'); if (PRICES && !PRICES.jdg) PRICES = null;   // 새 상품이 없는 옛 가격표는 다시 받기
   // ── 앱(구글 플레이) 안에서: 결제는 구글 플레이로만 ──
-  var GP = { sub: 'kf_year', saju: 'kf_saju', toj: 'kf_toj' }, NPRICE = {}, SEEN = {};
+  var GP = { sub: 'kf_year', saju: 'kf_saju', toj: 'kf_toj', jdg: 'kf_jdg', jdgx: 'kf_jdgx' }, NPRICE = {}, SEEN = {};
   var NATIVE = window.KFNative || null;
   // 앱 안인지: 결제 창구(KFNative)가 늦게 붙어도 Capacitor 로 알 수 있습니다 (맥에서 돌리는 아이폰 앱 포함)
   var CAPP = (function () { var C = window.Capacitor; try { return C && C.isNativePlatform && C.isNativePlatform() ? C.getPlatform() : ''; } catch (e) { return ''; } })();
@@ -180,15 +180,15 @@
   // ── 결제 시트 ──
   var sheet = null;
   function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } }
-  function buy(kind, p, year, game) {
+  function buy(kind, p, year, game, topic) {
     if (!NATIVE && window.KFNative) { NATIVE = window.KFNative; try { NATIVE.ready(); } catch (e) {} }   // 창구가 뒤늦게 붙은 경우
-    if (NATIVE) { if (!GP[kind]) return; return nativeBuy(kind, p, year); }   // 이사 · 행운의 번호 묶음은 웹 결제만
+    if (NATIVE) { if (!GP[kind]) return; return nativeBuy(kind, p, year, topic); }   // 이사 · 행운의 번호 묶음은 웹 결제만
     if (APP) { toast(APP_WAIT[A.lang()] || APP_WAIT.en); return; }          // 앱인데 창구가 아직 없음 → 웹 결제로 넘기지 않음
     if (!p && kind !== 'sub') { location.hash = '#start'; return; }
     closeSheet();
     var KR = A.lang() === 'ko';
-    var U = A.U, label = kind === 'sub' ? U('payYear') : kind === 'saju' ? U('paySaju') : kind === 'move' ? U('payMove', { y: year }) : /^lot/.test(kind) ? U('payLot', { n: kind.slice(3), game: (window.KF_LOTTO && KF_LOTTO.name(game)) || '' }) : U('payToj', { y: year });
-    var PK = PRICES && PRICES[kind]; if (!PK) loadPrices().then(function () { if (sheet && PRICES && PRICES[kind]) { closeSheet(); buy(kind, p, year, game); } });
+    var U = A.U, label = kind === 'sub' ? U('payYear') : kind === 'saju' ? U('paySaju') : kind === 'move' ? U('payMove', { y: year }) : /^jdg/.test(kind) ? A.jgLabel(kind, year, topic) : /^lot/.test(kind) ? U('payLot', { n: kind.slice(3), game: (window.KF_LOTTO && KF_LOTTO.name(game)) || '' }) : U('payToj', { y: year });
+    var PK = PRICES && PRICES[kind]; if (!PK) loadPrices().then(function () { if (sheet && PRICES && PRICES[kind]) { closeSheet(); buy(kind, p, year, game, topic); } });
     var who = kind === 'sub' ? '' : '<div class="small">' + esc(t('forWho', { name: p.name })) + '</div>';
     sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
     sheet.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px">' +
@@ -209,7 +209,7 @@
       var em = sheet.querySelector('#pe').value.trim();
       if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(em)) { msg(t('emailErr')); sheet.querySelector('#pe').focus(); return null; }
       ls('kf_email', em);
-      return { uid: uid, product: kind, bkey: p ? A.bkey(p) : null, year: kind === 'toj' || kind === 'move' ? year : null, game: /^lot/.test(kind) ? game : null, email: em, name: p ? p.name : '', lang: A.lang() };
+      return { uid: uid, product: kind, bkey: p ? A.bkey(p) : null, year: kind === 'toj' || kind === 'move' || /^jdg/.test(kind) ? year : null, topic: /^jdg/.test(kind) ? topic : null, game: /^lot/.test(kind) ? game : null, email: em, name: p ? p.name : '', lang: A.lang() };
     };
     function msg(s) { var m = sheet && sheet.querySelector('#pm'); if (m) { m.textContent = s; m.hidden = !s; } }
     sheet.querySelector('#pcard').onclick = function () {
@@ -250,7 +250,7 @@
   function vPaid(q) {
     var P = {}; String(q || '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) P[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     var ok = P.ok === '1', last = ls('kf_last') || {};
-    var go = last.kind === 'saju' ? '#saju' : last.kind === 'toj' ? '#tojeong' : last.kind === 'move' ? '#move' : /^lot/.test(last.kind || '') ? '#lotto' : '#home';
+    var go = /^jdg/.test(last.kind || '') ? (ls('kf_jgo') || '#judge') : last.kind === 'saju' ? '#saju' : last.kind === 'toj' ? '#tojeong' : last.kind === 'move' ? '#move' : /^lot/.test(last.kind || '') ? '#lotto' : '#home';
     if (ok) sync();
     return '<div class="wrap" style="padding-top:48px;display:flex;flex-direction:column;gap:14px;text-align:center">' +
       '<div class="serif" style="font-size:44px;font-weight:900;color:' + (ok ? 'var(--indigo)' : 'var(--red)') + '">' + (ok ? '○' : '✕') + '</div>' +
@@ -268,9 +268,9 @@
       '<div class="small" id="rm" hidden></div><button class="btn" type="submit">' + esc(t('rBtn')) + '</button></form></div>';
   }
 
-  function nativeBuy(kind, p, year) {
+  function nativeBuy(kind, p, year, topic) {
     if (!p && kind !== 'sub') { location.hash = '#start'; return; }
-    var pend = { kind: kind, productId: GP[kind], bkey: p ? A.bkey(p) : null, year: kind === 'toj' ? year : null };
+    var pend = { kind: kind, productId: GP[kind], bkey: p ? A.bkey(p) : null, year: kind === 'toj' || /^jdg/.test(kind) ? year : null, topic: /^jdg/.test(kind) ? topic : null };
     ls('kf_pending', pend);
     try { NATIVE.buy(GP[kind], uid); } catch (e) { toast(t('fail')); }
   }
@@ -283,8 +283,8 @@
     if (pend.productId && pend.productId !== r.productId) pend = {};
     toast(t('wait'));
     var ios = r.platform === 'ios' || /^apple:/.test(r.purchaseToken || '');
-    (ios ? api('/apple/verify', { uid: uid, productId: r.productId, transactionId: r.purchaseToken, bkey: pend.bkey || null, year: pend.year || null, lang: A.lang() })
-         : api('/google/verify', { uid: uid, productId: r.productId, purchaseToken: r.purchaseToken, bkey: pend.bkey || null, year: pend.year || null, lang: A.lang() }))
+    (ios ? api('/apple/verify', { uid: uid, productId: r.productId, transactionId: r.purchaseToken, bkey: pend.bkey || null, year: pend.year || null, topic: pend.topic || null, lang: A.lang() })
+         : api('/google/verify', { uid: uid, productId: r.productId, purchaseToken: r.purchaseToken, bkey: pend.bkey || null, year: pend.year || null, topic: pend.topic || null, lang: A.lang() }))
       .then(function () {
         try { NATIVE.consume(r.purchaseToken); } catch (e) {}
         ls('kf_pending', null); ls('kf_last', { kind: pend.kind || 'sub', oid: r.orderId });
@@ -303,7 +303,7 @@
   function after(h) {
     if (h === 'pay' && APP) { var nt = document.querySelector('.wrap .item'); if (nt) nt.textContent = IOS ? (IOS_T[A.lang()] || IOS_T.en)[0] : t('appNote'); }
     if (h === 'restore' && IOS) { var gg = document.querySelector('#rf p.small'); if (gg) gg.textContent = (IOS_T[A.lang()] || IOS_T.en)[1]; }
-    if (h === 'pay' || h === 'move' || h === 'lotto') { fillPrices(); if (!PRICES) loadPrices(); }
+    if (h === 'pay' || h === 'move' || h === 'lotto' || h === 'judge') { fillPrices(); if (!PRICES) loadPrices(); }
     if (h === 'restore') {
       var f = document.getElementById('rf'); if (!f) return;
       f.addEventListener('submit', function (e) {

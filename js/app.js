@@ -238,6 +238,7 @@
       tile('#gung', '宮合', U('mGung'), U('mGungS2')) + tile('#about', '文', U('mAbout'), U('mAboutS'), 2) +
       '</section>' +
       '<div class="two">' + xcard('#dir', '方', DI().title, DI().sub) + xcard('#move', '移', X('tMove'), X('tMoveS')) + '</div>' +
+      '<div class="two" style="grid-template-columns:1fr">' + xcard('#judge', '判', JG().title, JG().sub) + '</div>' +
       '<div class="two">' + xcard('#star', '星', ST().title, ST().sub) + xcard('#tarot', '牌', TR().title, TR().sub) + '</div>' +
       (lottoOn() ? '<div class="two" style="grid-template-columns:1fr">' + xcard('#lotto', '福', X('tLotto'), X('tLottoS')) + '</div>' : '') +
       '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + xcard('#dream', '夢', DR().title, DR().sub) + '</div>' +
@@ -1300,7 +1301,7 @@
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -1312,7 +1313,7 @@
     if (h === 'dream') drFilter();
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
-    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1, dir: 1, star: 1, tarot: 1 };
+    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1, dir: 1, star: 1, tarot: 1, judge: 1 };
     var w = RES[h] && app.querySelector('.wrap');
     if (w) { var d = document.createElement('div'); d.className = 'two noprint'; d.innerHTML = '<button class="btn ghost" data-print="1">🖨 ' + esc(U('print')) + '</button><button class="btn ghost" data-share="1">↗ ' + esc(U('share')) + '</button>'; w.appendChild(d); }
   }
@@ -1356,7 +1357,148 @@
     if (!el) { el = document.createElement('div'); el.id = 'kftoast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:420px;width:calc(100% - 32px);background:#221C16;color:#F4EEE3;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.25)'; document.body.appendChild(el); }
     el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; }, 4200);
   }
+  /* ── 종합판단운세 ── 날짜 · 사안을 정하면 가진 운세를 모두 모아 점수 · 가부 · 난이도 (기본형 · 상세형, 한 번 사면 같은 사람 · 날짜 · 사안은 계속 열림) */
+  function JG() { return TX().judge || (window.KF_TXT.en || {}).judge || window.KF_TXT.ko.judge; }
+  var JG_T = ['move', 'contract', 'open', 'exam', 'wedding', 'date', 'travel', 'invest', 'health'];
+  var JG_AW = { move: PK_W.move, contract: PK_W.contract, open: PK_W.open, exam: PK_W.exam, wedding: PK_W.wedding, date: PK_W.date, travel: PK_W.travel, invest: { money: .6, total: .4 }, health: { health: .7, total: .3 } };
+  var JG_MAIN = { move: 'family', contract: 'money', open: 'business', exam: 'exam', wedding: 'love', date: 'love', travel: 'health', invest: 'money', health: 'health' };
+  var JG_DIR = { move: 1, travel: 1, open: 1 }, JG_PART = { wedding: 1, date: 1, contract: 1, open: 1, invest: 1 };
+  var TR_V = [72, 82, 66, 84, 78, 74, 80, 82, 78, 64, 80, 70, 58, 56, 72, 52, 50, 84, 58, 90, 74, 86];   // 타로 22장 · 그 카드가 주는 기운(점수)
+  var JG_ANIM = {};   // 이번에 연 화면에서 "작업 중" 연출을 이미 보였는지
+  function dnum(o) { return o.y * 10000 + o.m * 100 + o.d; }
+  function dobj(n) { return { y: Math.floor(n / 10000), m: Math.floor(n / 100) % 100, d: n % 100 }; }
+  function jgOwn(p, n, tp) { if (PRO) return 2; var k = bkey(p), best = 0; ((S.ent || {}).jdg || []).forEach(function (x) { if (x.bkey === k && +x.d === n && x.t === tp) best = Math.max(best, x.x ? 2 : 1); }); return best; }
+  function jgDate(o) { return fill(JG().dateFmt, { y: o.y, m: o.m, d: o.d }) + ' (' + U('wdFull')[(new Date(Date.UTC(o.y, o.m - 1, o.d)).getUTCDay() + 6) % 7] + ')'; }
+  function jgCalc(p, c, o, tp, q) {
+    var r = KF.daily(c, o.y, o.m, o.d), w = JG_AW[tp], area = 0;
+    Object.keys(w).forEach(function (a) { area += r.scores[a] * w[a]; }); area = Math.round(area);
+    var db = c.pillars.day.b, yb = c.pillars.year.b, b = r.pillar.b, why = [], pk = 70, rel = KF.branchRel(db, b);
+    if (rel === 'hap') { pk += 12; why.push('hap'); } else if (rel === 'samhap') { pk += 9; why.push('samhap'); }
+    if (((b - db) % 12 + 12) % 12 === 6) { pk -= 18; why.push('chung'); }
+    if (((b - yb) % 12 + 12) % 12 === 6) { pk -= 10; why.push('ychung'); }
+    var lu = null; try { lu = KF.solarToLunar(o.y, o.m, o.d); } catch (e) {}
+    var son = !!lu && [9, 10, 19, 20, 29, 30].indexOf(lu.d) >= 0;
+    if (tp === 'move') { pk += son ? 10 : -6; if (son) why.push('son'); }
+    pk = Math.max(40, Math.min(98, pk + (KF.hash('jp' + dnum(o) + tp) % 7) - 3));
+    var dd = ddDay(yb, o), si = signOf(c.solar.m, c.solar.d), st = stDay(si, o), card = KF.hash('jg' + bkey(p) + dnum(o) + tp) % 22;
+    var comps = [{ k: 'area', v: area, w: .24, tx: A6().ten[JG_MAIN[tp]][r.tenS] }, { k: 'pick', v: pk, w: .2, why: why }, { k: 'day', v: r.scores.total, w: .14 },
+      { k: 'ddi', v: dd.v, w: .1, tx: dd.txt, b: yb }, { k: 'star', v: st.v, w: .08, tx: st.txt, si: si }, { k: 'tarot', v: TR_V[card], w: .07, card: card }];
+    try { var bl = KF.solarToLunar(c.solar.y, c.solar.m, c.solar.d), g = KF.tojeong(bl, lu.y), tt = (TX().toj || window.KF_TXT.ko.toj || {})[g.code];
+      if (tt && tt.m) comps.push({ k: 'toj', v: tt.m[lu.m - 1].s, w: .1, t: tt.m[lu.m - 1].t, m: lu.m }); } catch (e) {}
+    if (JG_DIR[tp]) { var dir = dirsOf(p, c, o.y, o.m, o.d), dv = tp === 'move' ? (son ? 88 : 58) : 72 + (dir.main ? 6 : 0) - (dir.bad.length > 1 ? 4 : 0); comps.push({ k: 'dir', v: dv, w: .07, dir: dir, son: son }); }
+    if (q) comps.push({ k: 'gung', v: KF.gunghap(c, chartOf(q)).scores.total, w: .12, n: q.name });
+    var sw = 0, sv = 0; comps.forEach(function (x) { sw += x.w; sv += x.v * x.w; });
+    var tot = Math.round(sv / sw), chung = why.indexOf('chung') >= 0;
+    if (chung) tot = Math.min(tot, 74);
+    var mn = comps.reduce(function (a, x) { return x.v < a.v ? x : a; }, comps[0]), mx = comps.reduce(function (a, x) { return x.v > a.v ? x : a; }, comps[0]);
+    return { o: o, r: r, tot: tot, vd: tot >= 76 ? 0 : tot >= 62 ? 1 : 2, df: (tot >= 78 && mn.v >= 64 && !chung) ? 0 : (tot < 64 || mn.v < 52 || chung) ? 2 : 1, comps: comps, best: mx, worst: mn, chung: chung, why: why };
+  }
+  function jgAlts(p, c, o, tp, q, base, n) {   // 앞 열흘 ~ 뒤 한 달 안에서 더 좋은 날
+    var t = todayYMD(), s = addDay(o, -10), end = dnum(addDay(o, 30)), out = [];
+    if (dnum(s) < dnum(t)) s = { y: t.y, m: t.m, d: t.d };
+    for (var i = 0; i < 45; i++) { var x = addDay(s, i); if (dnum(x) > end) break; if (dnum(x) === dnum(o)) continue; out.push(jgCalc(p, c, x, tp, q)); }
+    return out.filter(function (x) { return x.tot > base; }).sort(function (a, b) { return b.tot - a.tot || dnum(a.o) - dnum(b.o); }).slice(0, n);
+  }
+  function jgName(x, tp) {
+    var J = JG(), cp = J.comp;
+    if (x.k === 'area') return fill(cp.area, { t: A6().names[JG_MAIN[tp]] });
+    if (x.k === 'ddi') return fill(cp.ddi, { a: DD().animals[x.b] });
+    if (x.k === 'star') return fill(cp.star, { a: ST().signs[x.si] });
+    if (x.k === 'toj') return fill(cp.toj, { m: U('monthNames')[x.m - 1] });
+    if (x.k === 'gung') return fill(cp.gung, { n: x.n });
+    return cp[x.k];
+  }
+  function jgLine(p, c, res, x, full) {   // 운세 하나 · 한 줄(기본형) 또는 풀이(상세형)
+    var J = JG(), h = '', b = '';
+    if (x.k === 'area') { h = x.tx.h; b = x.tx.b; }
+    else if (x.k === 'pick') { h = (x.why.length ? x.why : ['plain']).map(function (k) { return J.pickWhy[k]; }).join(' '); }
+    else if (x.k === 'day') { var dt = dailyText(p, c, res.r); h = dt.head; b = dt.paras.join(' ').replace(/<[^>]+>/g, ''); }
+    else if (x.k === 'ddi' || x.k === 'star') { h = x.tx.h; b = x.tx.b; }
+    else if (x.k === 'tarot') { var cd = TR().cards[x.card]; h = cd.k + ' · ' + cd.n; b = cd.m; }
+    else if (x.k === 'toj') { h = x.t; }
+    else if (x.k === 'dir') { var DN = DI().names, d = x.dir; h = (d.main ? fill(J.dirGood, { d: DN[d.main.d] }) : '') + (d.bad.length ? ' · ' + fill(J.dirBad, { d: d.bad.map(function (y) { return DN[y.d]; }).join(', ') }) : '') + (x.son != null ? ' · ' + (x.son ? J.dirSon : J.dirNoSon) : ''); }
+    else if (x.k === 'gung') { h = (GT() && GT().total) ? GT().total[band(x.v)] || '' : ''; }
+    var col = x.v >= 78 ? 'var(--wood)' : x.v >= 64 ? 'var(--ink)' : 'var(--red)';
+    return '<div class="item" style="display:flex;flex-direction:column;gap:4px"><div class="row" style="justify-content:space-between;gap:8px;align-items:baseline"><b>' + esc(jgName(x, res.tp)) + '</b><b class="serif" style="font-size:18px;color:' + col + '">' + x.v + '</b></div>' +
+      '<div class="jgbar"><i style="width:' + Math.max(4, Math.min(100, x.v)) + '%"></i></div>' + (h ? '<div style="font-size:14px;line-height:1.7">' + esc(h) + '</div>' : '') + (full && b ? '<div class="small" style="line-height:1.75">' + esc(b) + '</div>' : '') + '</div>';
+  }
+  function GT() { var g = TX().gung || (window.KF_TXT.ko || {}).gung; return g && g.band ? { total: g.band } : null; }
+  function jgMemo(k, v) { var m = ls('kf_jmemo') || {}; if (v === undefined) return m[k] || ''; if (v) m[k] = String(v).slice(0, 120); else delete m[k]; ls('kf_jmemo', m); }
+  function vJudge() {
+    var J = JG(), p = prof(), t = todayYMD();
+    if (!p) return bar(J.title, '') + '<div class="wrap" style="padding-top:8px"><section class="card"><p>' + esc(J.needPerson) + '</p><a class="btn" href="#start">' + esc(U('start')) + '</a></section></div>' + tab('home');
+    var c = chartOf(p), dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(qv('d') || ''), o = dm ? { y: +dm[1], m: +dm[2], d: +dm[3] } : { y: t.y, m: t.m, d: t.d };
+    var tp = JG_T.indexOf(qv('t')) >= 0 ? qv('t') : 'move', wid = qv('w'), q = wid ? S.profiles.filter(function (x) { return x.id === wid && x.id !== p.id; })[0] || null : null;
+    var n = dnum(o), own = jgOwn(p, n, tp), key = bkey(p) + '|' + n + '|' + tp, href = '#judge?d=' + ymdStr(o) + '&t=' + tp + (q ? '&w=' + q.id : '');
+    var sub = jgDate(o) + ' · ' + esc(J.topics[tp]) + ' · ' + esc(p.name);
+    if (own && qv('r') === '1') {
+      var seen = ls('kf_jseen') || {};
+      if (!seen[key] && !JG_ANIM[key]) {   // 처음 여는 결과 · "작업 중" 단계를 보인 뒤 발표
+        JG_ANIM[key] = 1;
+        setTimeout(function step(i) { i = i || 0; var el = document.getElementById('jgw'); if (!el) return;
+          var li = el.querySelectorAll('li'); if (i > 0 && li[i - 1]) li[i - 1].className = 'done'; if (li[i]) li[i].className = 'on';
+          if (i < li.length) setTimeout(function () { step(i + 1); }, 1100); else { var s2 = ls('kf_jseen') || {}; s2[key] = 1; ls('kf_jseen', s2); render(); } }, 60);
+        return bar(J.title, sub) + '<div class="wrap" style="padding-top:24px"><section class="card jgwork" id="jgw"><div class="serif jgspin" aria-hidden="true">判</div><b style="font-size:17px">' + esc(J.working) + '</b>' +
+          '<ol>' + J.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></section></div>' + tab('home');
+      }
+      var res = jgCalc(p, c, o, tp, q); res.tp = tp; var full = own >= 2, vcol = ['#F2D27A', '#F2D27A', '#F0907E'][res.vd];
+      var head = '<section class="dark" style="display:flex;gap:16px;align-items:center"><div class="a6s"><span class="serif" style="color:' + vcol + ';font-size:30px;font-weight:900">' + J.mark[res.vd] + '</span><b>' + res.tot + '</b><small>' + esc(J.score) + '</small></div>' +
+        '<div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">' + esc(J.resultT + ' · ' + J.kind[full ? 'jdgx' : 'jdg']) + '</div><div class="lead" style="font-size:18px">' + esc(J.verdict[res.vd]) + '</div>' +
+        '<div style="margin-top:6px;font-size:13px;opacity:.9">' + esc(J.diffL) + ' · <b>' + esc(J.diff[res.df]) + '</b></div></div></section>';
+      var why = '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14.5px;line-height:1.7">✓ ' + esc(fill(J.best, { a: jgName(res.best, tp) })) + ' (' + res.best.v + ')</div><div style="font-size:14.5px;line-height:1.7">! ' + esc(fill(J.worst, { a: jgName(res.worst, tp) })) + ' (' + res.worst.v + ')</div>' +
+        (jgMemo(key) ? '<div class="small">' + esc(J.memoL) + ' · ' + esc(jgMemo(key)) + '</div>' : '') + '</section>';
+      var alts = jgAlts(p, c, o, tp, q, res.tot, full ? 3 : 1);
+      var altS = '<section class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px">' + esc(J.altT) + '</h2>' + (alts.length ? alts.map(function (a) { return '<div class="item row" style="justify-content:space-between"><span>' + esc(jgDate(a.o)) + '</span><b>' + J.mark[a.vd] + ' ' + a.tot + '</b></div>'; }).join('') : '<div class="small">' + esc(J.altNone) + '</div>') + '</section>';
+      var comps = '<section class="list"><h2 style="font-size:16px;margin:0 4px">' + esc(J.compT) + '</h2>' + res.comps.map(function (x) { return jgLine(p, c, res, x, full); }).join('') + (full && ymdStr(o) !== todayStr() ? '<div class="small" style="padding:0 4px">※ ' + esc(J.dayNote) + '</div>' : '') + '</section>';
+      var extra = '';
+      if (full) {
+        var sl = res.r.slots, bi = sl.reduce(function (a, s, i) { return s.score > sl[a].score ? i : a; }, 0), dn = D().slotName;
+        var dos = [], donts = [];
+        res.comps.forEach(function (x) { if (x.tx && x.tx.t && dos.indexOf(x.tx.t) < 0 && dos.length < 4) dos.push(x.tx.t); });
+        var cd = TR().cards[res.comps.filter(function (x) { return x.k === 'tarot'; })[0].card]; if (cd.t && dos.length < 5) dos.push(cd.t);
+        if (res.chung || res.why.indexOf('ychung') >= 0) donts.push(J.chungTip);
+        res.comps.forEach(function (x) { if (x.v < 64) donts.push(fill(J.lowTip, { a: jgName(x, tp) })); });
+        var tj = res.comps.filter(function (x) { return x.k === 'toj'; })[0]; if (tj && tj.v < 66) donts.push(tj.t);
+        var dr = res.comps.filter(function (x) { return x.k === 'dir'; })[0]; if (dr && dr.dir.bad.length) donts.push(fill(J.dirBad, { d: dr.dir.bad.map(function (y) { return DI().names[y.d]; }).join(', ') }));
+        extra = '<section class="card" style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:16px">' + esc(J.timeT) + '</h2><div class="three">' + sl.map(function (s, i) { return '<div class="' + (i === bi ? 'best' : '') + '"><span class="mut">' + esc(dn[i]) + '</span><b>' + s.score + '</b></div>'; }).join('') + '</div><div class="small">' + esc(fill(J.timeBest, { s: dn[bi] })) + '</div></section>' +
+          '<section class="two"><div class="item hl"><b style="color:var(--wood)">' + esc(J.doT) + '</b>' + dos.map(function (s) { return '<div style="font-size:14px;line-height:1.7;margin-top:4px">· ' + esc(s) + '</div>'; }).join('') + '</div>' +
+          '<div class="item low"><b style="color:var(--red)">' + esc(J.dontT) + '</b>' + (donts.length ? donts : [J.noWatch]).map(function (s) { return '<div style="font-size:14px;line-height:1.7;margin-top:4px">· ' + esc(s) + '</div>'; }).join('') + '</div></section>';
+      } else extra = '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(J.lockT) + '</b><button class="btn" data-jgbuy="jdgx">' + esc(J.upgrade) + ' · <span data-price="jdgx">—</span></button></section>';
+      return bar(J.title, sub) + '<div class="wrap" style="padding-top:8px">' + head + why + (full ? '' : altS) + comps + (full ? altS : '') + extra +
+        (tp === 'health' ? '<p class="small">' + esc(J.healthNote) + '</p>' : '') + '<p class="note">' + esc(J.note) + '</p></div>' + tab('home');
+    }
+    // 입력 화면
+    var opts = JG_T.map(function (k) { return '<option value="' + k + '"' + (k === tp ? ' selected' : '') + '>' + esc(J.topics[k]) + '</option>'; }).join('');
+    var others = S.profiles.filter(function (x) { return x.id !== p.id; });
+    var part = JG_PART[tp] && others.length ? '<label class="jgf"><span>' + esc(J.partner) + '</span><select id="jgw2"><option value="">' + esc(J.partnerNone) + '</option>' + others.map(function (x) { return '<option value="' + esc(x.id) + '"' + (q && q.id === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><small>' + esc(J.partnerNote) + '</small></label>' : '';
+    var form = '<section class="card" style="display:flex;flex-direction:column;gap:12px"><p style="margin:0;font-size:14.5px;line-height:1.75">' + esc(J.intro) + '</p>' +
+      '<label class="jgf"><span>' + esc(J.who) + '</span><b>' + esc(p.name) + '</b></label>' +
+      '<label class="jgf"><span>' + esc(J.day) + '</span><input type="date" id="jgd" value="' + ymdStr(o) + '" min="' + ymdStr(t) + '" max="2100-12-31"></label>' +
+      '<label class="jgf"><span>' + esc(J.topic) + '</span><select id="jgt">' + opts + '</select></label>' + part +
+      '<label class="jgf"><span>' + esc(J.memo) + '</span><input id="jgm" maxlength="120" placeholder="' + esc(J.memoPh) + '" value="' + esc(jgMemo(key)) + '"><small>' + esc(J.memoNote) + '</small></label></section>';
+    var buys = own ? '<a class="btn" href="' + href + '&r=1">' + esc(J.open) + '</a>' + (own < 2 ? '<button class="btn line" data-jgbuy="jdgx">' + esc(J.upgrade) + ' · <span data-price="jdgx">—</span></button>' : '') :
+      '<button class="tile" data-jgbuy="jdg" style="border-color:var(--line2)"><span class="h">判</span><b>' + esc(J.basicT) + '</b><small>' + esc(J.basicS) + '</small><b data-price="jdg">—</b></button>' +
+      '<button class="tile" data-jgbuy="jdgx" style="border-color:var(--gold)"><span class="h">判</span><b>' + esc(J.detailT) + '</b><small>' + esc(J.detailS) + '</small><b data-price="jdgx">—</b></button>';
+    var mine = ((S.ent || {}).jdg || []).filter(function (x) { return x.bkey === bkey(p); }).sort(function (a, b) { return b.d - a.d; });
+    var hist = '<section class="list"><h2 style="font-size:16px;margin:0 4px">' + esc(J.history) + '</h2>' + (mine.length ? mine.slice(0, 20).map(function (x) { var od = dobj(+x.d); return '<a class="item row" style="justify-content:space-between;color:var(--ink)" href="#judge?d=' + ymdStr(od) + '&t=' + esc(x.t) + '&r=1"><span>' + esc(jgDate(od)) + ' · ' + esc(J.topics[x.t] || x.t) + '</span><b>' + esc(J.kind[x.x ? 'jdgx' : 'jdg']) + ' ›</b></a>'; }).join('') : '<div class="small" style="padding:0 4px">' + esc(J.historyNone) + '</div>') + '</section>';
+    return bar(J.title, esc(J.sub)) + '<div class="wrap" style="padding-top:8px">' + form + (own ? '<div class="small" style="padding:0 4px">✓ ' + esc(J.owned) + '</div>' : '') +
+      '<section class="' + (own ? '' : 'two') + '" style="' + (own ? 'display:flex;flex-direction:column;gap:10px' : '') + '">' + buys + '</section><p class="small">' + esc(J.appNote) + '</p>' + hist + '<p class="note">' + esc(J.note) + '</p></div>' + tab('home');
+  }
+  function jgState() { var d = (document.getElementById('jgd') || {}).value, tp = (document.getElementById('jgt') || {}).value, w = (document.getElementById('jgw2') || {}).value;
+    return { d: /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : qv('d') || ymdStr(todayYMD()), t: JG_T.indexOf(tp) >= 0 ? tp : (qv('t') || 'move'), w: w != null ? w : (qv('w') || '') }; }
+  function jgHash(s, r) { return 'judge?d=' + s.d + '&t=' + s.t + (s.w && JG_PART[s.t] ? '&w=' + s.w : '') + (r ? '&r=1' : ''); }
+  document.addEventListener('change', function (e) { var id = e.target && e.target.id; if (id !== 'jgd' && id !== 'jgt' && id !== 'jgw2') return; location.hash = jgHash(jgState()); });
+  document.addEventListener('input', function (e) { if (!e.target || e.target.id !== 'jgm') return; var p = prof(), s = jgState(); if (p) jgMemo(bkey(p) + '|' + s.d.replace(/-/g, '') + '|' + s.t, e.target.value.trim()); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-jgbuy]'); if (!b) return; e.preventDefault();
+    var p = prof(); if (!p) { location.hash = '#start'; return; }
+    var s = jgState(), n = +s.d.replace(/-/g, '');
+    if (PRO) { location.hash = jgHash(s, true); return; }
+    ls('kf_jgo', '#' + jgHash(s, true));
+    if (window.KF_PAY) window.KF_PAY.buy(b.getAttribute('data-jgbuy'), p, n, null, s.t);
+  });
   window.KF_APP = { U: U, esc: esc, bkey: bkey, render: render, lang: function () { return S.lang; }, prof: prof,
+    jgLabel: function (kind, n, tp) { var J = JG(); return fill(J.payLabel, { k: J.kind[kind] || '', d: jgDate(dobj(+n)), t: J.topics[tp] || '' }); },
     setEnt: function (e) { if (PRO) return; e = e || {}; if (JSON.stringify(e) === JSON.stringify(S.ent)) return; S.ent = e; ls('kf_ent', S.ent); var h = (location.hash || '').slice(1).split('?')[0]; if (h !== 'start' && h !== 'restore') render(); } };
   app.addEventListener('click', function (e) {
     var sn = e.target.closest('[data-seen]'); if (sn) ls('kf_seen', 1);
@@ -1388,7 +1530,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir', 'ddi2', 'star', 'tarot'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir', 'ddi2', 'star', 'tarot', 'judge'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }

@@ -236,3 +236,20 @@ body{min-height:0!important}
 .trface{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
 .trmini{display:flex;flex-direction:column;align-items:center;gap:4px}
 .trmini small{font-size:12px;color:var(--mute)}
+/* 종합판단운세 */
+.jgf{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.jgf>span{color:var(--mute)}
+.jgf input,.jgf select{height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:16px var(--sans);padding:0 12px;min-width:0}
+.jgf small{font-weight:400;color:var(--mute);line-height:1.6}
+.jgf b{font-size:16px}
+.jgbar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.jgbar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.jgwork{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:28px 18px}
+.jgwork ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;max-width:340px}
+.jgwork li{font-size:14.5px;color:var(--mute);opacity:.45;transition:opacity .3s}
+.jgwork li.on{opacity:1;color:var(--ink);font-weight:700}
+.jgwork li.done{opacity:1;color:var(--wood)}
+.jgwork li.done::before{content:'✓ '}
+.jgspin{font-size:52px;font-weight:900;color:var(--red);animation:jgp 1.4s ease-in-out infinite}
+@keyframes jgp{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}
+@media (prefers-reduced-motion:reduce){.jgspin{animation:none}}
