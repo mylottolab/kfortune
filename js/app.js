@@ -238,6 +238,7 @@
       tile('#gung', '宮合', U('mGung'), U('mGungS2')) + tile('#about', '文', U('mAbout'), U('mAboutS'), 2) +
       '</section>' +
       '<div class="two">' + xcard('#dir', '方', DI().title, DI().sub) + xcard('#move', '移', X('tMove'), X('tMoveS')) + '</div>' +
+      '<a class="card row csc hl" href="#consult" style="gap:14px;color:var(--ink);border:2px solid var(--gold)"><span class="csav big" aria-hidden="true">相</span><span style="flex:1;min-width:0"><b style="font-size:15.5px">' + esc(CSX().title) + '</b> <span class="csbadge">' + esc(CSX().aiBadge) + '</span><br><span class="small">' + esc(CSX().homeSub) + '</span></span></a>' +
       '<div class="two" style="grid-template-columns:1fr">' + xcard('#judge', '判', JG().title, JG().sub) + '</div>' +
       '<div class="two">' + xcard('#star', '星', ST().title, ST().sub) + xcard('#tarot', '牌', TR().title, TR().sub) + '</div>' +
       (lottoOn() ? '<div class="two" style="grid-template-columns:1fr">' + xcard('#lotto', '福', X('tLotto'), X('tLottoS')) + '</div>' : '') +
@@ -1301,7 +1302,7 @@
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge, consult: vConsult }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -1311,6 +1312,7 @@
     var yon = app.querySelector('.yrs .on'); if (yon && yon.parentNode.scrollTo) yon.parentNode.scrollLeft = yon.offsetLeft - 60;
     var f = document.getElementById('f'); if (f) f.addEventListener('submit', submitStart);
     if (h === 'dream') drFilter();
+    if (h === 'consult') csAfter();
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
     var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1, dir: 1, star: 1, tarot: 1, judge: 1 };
@@ -1463,7 +1465,7 @@
         extra = '<section class="card" style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:16px">' + esc(J.timeT) + '</h2><div class="three">' + sl.map(function (s, i) { return '<div class="' + (i === bi ? 'best' : '') + '"><span class="mut">' + esc(dn[i]) + '</span><b>' + s.score + '</b></div>'; }).join('') + '</div><div class="small">' + esc(fill(J.timeBest, { s: dn[bi] })) + '</div></section>' +
           '<section class="two"><div class="item hl"><b style="color:var(--wood)">' + esc(J.doT) + '</b>' + dos.map(function (s) { return '<div style="font-size:14px;line-height:1.7;margin-top:4px">· ' + esc(s) + '</div>'; }).join('') + '</div>' +
           '<div class="item low"><b style="color:var(--red)">' + esc(J.dontT) + '</b>' + (donts.length ? donts : [J.noWatch]).map(function (s) { return '<div style="font-size:14px;line-height:1.7;margin-top:4px">· ' + esc(s) + '</div>'; }).join('') + '</div></section>';
-      } else extra = '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(J.lockT) + '</b><button class="btn" data-jgbuy="jdgx">' + esc(J.upgrade) + ' · <span data-price="jdgx">—</span></button></section>';
+      } else extra = '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(J.lockT) + '</b><button class="btn" data-jgbuy="jdgx">' + '<span>' + esc(J.upgrade) + ' · <span data-price="jdgx">—</span></span></button></section>';
       return bar(J.title, sub) + '<div class="wrap" style="padding-top:8px">' + head + why + (full ? '' : altS) + comps + (full ? altS : '') + extra +
         (tp === 'health' ? '<p class="small">' + esc(J.healthNote) + '</p>' : '') + '<p class="note">' + esc(J.note) + '</p></div>' + tab('home');
     }
@@ -1476,7 +1478,7 @@
       '<label class="jgf"><span>' + esc(J.day) + '</span><input type="date" id="jgd" value="' + ymdStr(o) + '" min="' + ymdStr(t) + '" max="2100-12-31"></label>' +
       '<label class="jgf"><span>' + esc(J.topic) + '</span><select id="jgt">' + opts + '</select></label>' + part +
       '<label class="jgf"><span>' + esc(J.memo) + '</span><input id="jgm" maxlength="120" placeholder="' + esc(J.memoPh) + '" value="' + esc(jgMemo(key)) + '"><small>' + esc(J.memoNote) + '</small></label></section>';
-    var buys = own ? '<a class="btn" href="' + href + '&r=1">' + esc(J.open) + '</a>' + (own < 2 ? '<button class="btn line" data-jgbuy="jdgx">' + esc(J.upgrade) + ' · <span data-price="jdgx">—</span></button>' : '') :
+    var buys = own ? '<a class="btn" href="' + href + '&r=1">' + esc(J.open) + '</a>' + (own < 2 ? '<button class="btn line" data-jgbuy="jdgx">' + '<span>' + esc(J.upgrade) + ' · <span data-price="jdgx">—</span></span></button>' : '') :
       '<button class="tile" data-jgbuy="jdg" style="border-color:var(--line2)"><span class="h">判</span><b>' + esc(J.basicT) + '</b><small>' + esc(J.basicS) + '</small><b data-price="jdg">—</b></button>' +
       '<button class="tile" data-jgbuy="jdgx" style="border-color:var(--gold)"><span class="h">判</span><b>' + esc(J.detailT) + '</b><small>' + esc(J.detailS) + '</small><b data-price="jdgx">—</b></button>';
     var mine = ((S.ent || {}).jdg || []).filter(function (x) { return x.bkey === bkey(p); }).sort(function (a, b) { return b.d - a.d; });
@@ -1497,7 +1499,242 @@
     ls('kf_jgo', '#' + jgHash(s, true));
     if (window.KF_PAY) window.KF_PAY.buy(b.getAttribute('data-jgbuy'), p, n, null, s.t);
   });
+  /* ── AI 역술가 상담 (#consult) ── 상담 자체는 Supabase 함수 kf-consult, 결제는 KF_PAY ── */
+  function CSX() { return TX().consult || (window.KF_TXT.en || {}).consult || window.KF_TXT.ko.consult; }
+  var CS_URL = window.KF_CS_URL || 'https://lgwzueyhtxiywoqwshxy.supabase.co/functions/v1/kf-consult';
+  var CS_GEN = ['cheongun', 'maehwa', 'baekrok', 'dallae', 'sodam'], CS_SPEC = ['yeonbun', 'geumgang', 'munchang', 'gilji', 'junghwa'];
+  var CS_HAN = { cheongun: '雲', maehwa: '梅', baekrok: '鹿', dallae: '福', sodam: '談', yeonbun: '緣', geumgang: '金', munchang: '文', gilji: '吉', junghwa: '和' };
+  var CS_F = { maehwa: 1, dallae: 1, sodam: 1, yeonbun: 1, junghwa: 1 };
+  var CS_MODES = ['tt', 'tv', 'vt', 'vv'];
+  var CS = { oid: null, st: null, err: '', busy: '', draft: '', agree: false, typing: false, partner: '', pick: { m: 'tt', t: 1 }, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: null, endAsk: false };
+  function csIsKind(k) { return /^c(tt|tv|vt|vv)[12]$/.test(k || ''); }
+  function csAv(k, big) { return '<span class="csav' + (CS_F[k] ? ' f' : '') + (big ? ' big' : '') + '" aria-hidden="true">' + CS_HAN[k] + '</span>'; }
+  function csKindTxt(kind) { var C = CSX(); return C.modes[kind.slice(1, 3)] + ' · ' + C.tiers[kind.slice(3)]; }
+  function csSt(oid, v) { var m = ls('kf_csst') || {}; if (v === undefined) return m[oid] || 'ready'; m[oid] = v; ls('kf_csst', m); }
+  function csMine(a) { return ((S.ent || {}).cs || []).filter(function (x) { return !a || x.a === a; }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); }); }
+  function csWho(x) { var k = x && x.bkey; return S.profiles.filter(function (p) { return bkey(p) === k; })[0] || prof(); }
+  function csApi(act, body) {
+    body = body || {}; body.act = act; body.uid = ls('kf_uid') || ''; body.oid = body.oid || CS.oid;
+    return fetch(CS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }); }, function () { return { ok: false, error: 'net' }; });
+  }
+  function csErr(code) { var C = CSX(); return code === 'agree' ? C.needAgree : (C.err[code] || C.err.server); }
+  // 역술가에게 넘길 운세 자료 — 앱의 계산 결과만(글 풀이는 역술가가 직접)
+  function csCtx(p, q) {
+    var c = chartOf(p), t = todayYMD(), o = { name: String(p.name || '').slice(0, 40), gender: p.gender === 'M' ? 'male' : 'female', today: ymdStr(t), appLanguage: S.lang };
+    var gz = function (x) { return x ? KF.STEMS[x.s] + KF.BRANCHES[x.b] + '(' + KF.STEMS_KO[x.s] + KF.BRANCHES_KO[x.b] + ')' : 'unknown'; };
+    var tg = function (i) { return KF.TEN[i] + '/' + KF.TEN_KEY[i]; };
+    var sc = function (s) { return { total: s.total, money: s.money, work: s.work, people: s.people, love: s.love, health: s.health, business: s.business, exam: s.exam, family: s.family }; };
+    var EN = KF.ELEM, ANI = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+    var SIGN = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+    try {
+      var P = c.pillars;
+      o.birth = { solar: ymdStr(c.solar), time: p.hh == null ? 'unknown' : ('0' + p.hh).slice(-2) + ':' + ('0' + (p.mm || 0)).slice(-2), enteredAs: p.cal === 'lunar' ? 'lunar calendar' : 'solar calendar' };
+      o.pillars = { year: gz(P.year), month: gz(P.month), day: gz(P.day), hour: gz(P.hour) };
+      o.dayMaster = KF.STEMS[c.dayMaster] + ' ' + EN[c.dayMasterEl];
+      o.elementCount = {}; EN.forEach(function (e, i) { o.elementCount[e] = c.elements[i]; });
+      o.missingElements = (c.missing || []).map(function (i) { return EN[i]; });
+      o.dayMasterStrength = (c.strong ? 'strong' : 'weak') + ' (' + c.strength + '/100)';
+      o.helpfulElements = EN.filter(function (e, i) { return c.fav[i] > 0.3; }); o.burdenElements = EN.filter(function (e, i) { return c.fav[i] < -0.3; });
+      var age = t.y - c.solar.y, du = c.daeun.list, ni = -1; du.forEach(function (x, i) { if (age >= x.age) ni = i; });
+      o.age = age;
+      o.tenYearLuck = du.slice(Math.max(0, ni - 1), ni + 3).map(function (x) { return { fromAge: x.age, pillar: x.pillar.txt, score: x.score, current: x === du[ni] }; });
+      [t.y, t.y + 1].forEach(function (Y, i) { var yr = KF.yearly(c, Y); o[i ? 'nextYear' : 'thisYear'] = { year: Y, pillar: gz(yr.pillar), tenGod: tg(yr.tenS), scores: sc(yr.scores) }; });
+      o.thisYearMonthScores = { note: 'by lunar month 1-12 (month 1 starts around Feb 4)', scores: monthScores(c, t.y) };
+      var r = KF.daily(c, t.y, t.m, t.d);
+      o.todayLuck = { dayPillar: gz(r.pillar), tenGod: tg(r.tenS), scores: sc(r.scores), clashWithBirthDay: !!r.chung, harmonyWithBirthDay: !!r.hap,
+        bestTime: { morning: r.slots[0].score, afternoon: r.slots[1].score, evening: r.slots[2].score }, lucky: { color: r.lucky.color, numbers: r.lucky.nums, direction: r.lucky.dir } };
+      var days = []; for (var i = 1; i <= 30; i++) { var od = addDay(t, i), dr = KF.daily(c, od.y, od.m, od.d); days.push({ date: ymdStr(od), score: dr.scores.total }); }
+      days.sort(function (a, b) { return b.score - a.score; }); o.next30Days = { best: days.slice(0, 4), weakest: days.slice(-3) };
+      o.zodiacAnimal = KF.BRANCHES[P.year.b] + ' ' + ANI[P.year.b]; o.westernSign = SIGN[signOf(c.solar.m, c.solar.d)];
+      var sj = KF_MOVE.samjae(P.year.b, t.y); o.samjae = sj < 0 ? 'not this year' : ['entering year (들삼재)', 'middle year (눌삼재)', 'leaving year (날삼재)'][sj];
+    } catch (e) {}
+    try { var bl = KF.solarToLunar(c.solar.y, c.solar.m, c.solar.d), lu = KF.solarToLunar(t.y, t.m, t.d), g = KF.tojeong(bl, lu.y), tt = (TX().toj || window.KF_TXT.ko.toj || {})[g.code];
+      if (tt && tt.m) o.tojeong = { lunarYear: lu.y, thisLunarMonth: lu.m, monthScores: tt.m.map(function (x) { return x.s; }), thisMonth: String(tt.m[lu.m - 1].t || '').slice(0, 240) }; } catch (e) {}
+    try { var mv = KF_MOVE.year(KF_MOVE.ipchunYear(t.y, t.m, t.d), moveCtx(p).me);
+      o.movingDirectionsThisYear = { good: KF_MOVE.DIRS.filter(function (d) { return mv.dirs[d].level === 0; }), avoid: KF_MOVE.DIRS.filter(function (d) { return mv.dirs[d].level === 2; }) }; } catch (e) {}
+    if (q) try { var c2 = chartOf(q), gg = KF.gunghap(c, c2), Q2 = c2.pillars;
+      o.partner = { name: String(q.name || '').slice(0, 40), gender: q.gender === 'M' ? 'male' : 'female', pillars: { year: gz(Q2.year), month: gz(Q2.month), day: gz(Q2.day), hour: gz(Q2.hour) }, dayMaster: KF.STEMS[c2.dayMaster] + ' ' + EN[c2.dayMasterEl], compatibilityScores: gg.scores }; } catch (e) {}
+    return o;
+  }
+  function vConsult() {
+    var C = CSX(), p = prof();
+    if (!p) return bar(C.title, '') + '<div class="wrap" style="padding-top:8px"><section class="card"><p>' + esc(C.needPerson) + '</p><a class="btn" href="#start">' + esc(U('start')) + '</a></section></div>' + tab('home');
+    var oid = qv('o'), a = qv('a');
+    if (oid) return csRoom(oid);
+    if (a && C.adv[a]) return csAdv(a);
+    var card = function (k) { var x = C.adv[k]; return '<a class="card row csc" href="#consult?a=' + k + '">' + csAv(k) + '<span style="flex:1;min-width:0"><b>' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><br><span class="cst">' + esc(x.t) + '</span><br><span class="small">' + esc(x.s) + '</span></span></a>'; };
+    var mine = csMine();
+    var mineH = '<section class="list"><h2 style="font-size:16px;margin:0 4px">' + esc(C.mine) + '</h2>' + (mine.length ? mine.slice(0, 20).map(function (x) {
+      var st = csSt(x.oid), w = csWho(x); return '<a class="item row" style="justify-content:space-between;gap:8px;color:var(--ink)" href="#consult?o=' + encodeURIComponent(x.oid) + '"><span style="min-width:0">' + esc((C.adv[x.a] || {}).n || x.a) + ' · ' + esc(csKindTxt(x.p)) + '<br><span class="small">' + esc(w ? w.name : '') + ' · ' + esc(String(x.at || '').slice(0, 10)) + '</span></span><b class="csst ' + st + '">' + esc(C.st[st]) + ' ›</b></a>'; }).join('')
+      : '<div class="small" style="padding:0 4px">' + esc(C.mineNone) + '</div>') + '</section>';
+    return bar(C.title, esc(C.sub)) + '<div class="wrap" style="padding-top:8px"><section class="card" style="display:flex;flex-direction:column;gap:8px"><p style="margin:0;font-size:14.5px;line-height:1.75">' + esc(C.intro) + '</p><div class="small">' + esc(C.limit) + '</div></section>' +
+      (mine.length ? mineH : '') +
+      '<h2 style="font-size:17px;margin:6px 4px 0">' + esc(C.genT) + ' <span class="small">' + esc(C.genS) + '</span></h2><section class="list">' + CS_GEN.map(card).join('') + '</section>' +
+      '<h2 style="font-size:17px;margin:6px 4px 0">' + esc(C.specT) + ' <span class="small">' + esc(C.specS) + '</span></h2><section class="list">' + CS_SPEC.map(card).join('') + '</section>' +
+      (mine.length ? '' : mineH) + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
+  }
+  function csNotice(open) { var C = CSX(); return '<section class="card csnote"><b style="font-size:15px">' + esc(C.noticeT) + '</b><ol>' + C.notice.slice(0, open ? 99 : 4).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+    (open ? '' : '<details><summary class="small">' + esc(C.noticeMore) + '</summary><ol start="5">' + C.notice.slice(4).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></details>') + '</section>'; }
+  function csAdv(k) {
+    var C = CSX(), x = C.adv[k], p = prof(), m = CS.pick.m, t = CS.pick.t, kind = 'c' + m + t;
+    var own = csMine(k).filter(function (o) { return csSt(o.oid) !== 'over'; });
+    var modes = CS_MODES.map(function (md) { return '<button class="csopt' + (md === m ? ' on' : '') + '" data-csm="' + md + '" aria-pressed="' + (md === m) + '"><b>' + esc(C.modes[md]) + '</b><small>' + esc(C.modeS[md]) + '</small></button>'; }).join('');
+    var tiers = [1, 2].map(function (tt) { return '<button class="csopt' + (tt === t ? ' on' : '') + '" data-cst="' + tt + '" aria-pressed="' + (tt === t) + '"><b>' + esc(C.tiers[tt]) + ' · <span data-price="c' + m + tt + '">—</span></b><small>' + esc(C.tierS[tt]) + '</small></button>'; }).join('');
+    return bar(x.n, esc(x.t), 'consult') + '<div class="wrap" style="padding-top:8px">' +
+      '<section class="card" style="display:flex;gap:14px;align-items:center">' + csAv(k, 1) + '<div style="flex:1;min-width:0"><b style="font-size:19px" class="serif">' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><div class="cst" style="margin-top:4px">' + esc(x.t) + '</div><div style="font-size:14px;line-height:1.7;margin-top:6px">' + esc(x.s) + '</div></div></section>' +
+      (own.length ? '<section class="list"><div class="small" style="padding:0 4px">✓ ' + esc(C.owned) + '</div>' + own.map(function (o) { var w = csWho(o); return '<a class="btn" href="#consult?o=' + encodeURIComponent(o.oid) + '">' + esc(C.st[csSt(o.oid)]) + ' · ' + esc(csKindTxt(o.p)) + (w ? ' · ' + esc(w.name) : '') + ' ›</a>'; }).join('') + '</section>' : '') +
+      '<section class="card" style="display:flex;flex-direction:column;gap:12px"><label class="jgf"><span>' + esc(C.who) + '</span><span class="row" style="justify-content:space-between;gap:8px"><b>' + esc(p.name) + '</b>' + (S.profiles.length > 1 ? '<button class="pill" data-whosheet="1">' + esc(X('whoBtn')) + '</button>' : '') + '</span></label>' +
+      '<div class="jgf"><span>' + esc(C.modeT) + '</span><div class="csopts">' + modes + '</div></div>' +
+      '<div class="jgf"><span>' + esc(C.tierT) + '</span><div class="csopts two1">' + tiers + '</div></div>' +
+      '<div class="small">' + esc(C.limit) + '<br>' + esc(C.prep) + '</div>' +
+      '<button class="btn" data-csbuy="' + kind + '"><span>' + esc(C.buy) + ' · <span data-price="' + kind + '">—</span></span></button></section>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">' + esc(C.examples) + '</b>' + x.q.map(function (s) { return '<div class="item" style="font-size:14px">“' + esc(s) + '”</div>'; }).join('') + '</section>' +
+      csNotice(false) + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
+  }
+  function csLoad(oid) {
+    CS = { oid: oid, st: null, err: '', busy: 'load', draft: '', agree: false, typing: false, partner: '', pick: CS.pick, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: CS.au, endAsk: false };
+    csApi('state', { oid: oid }).then(function (r) { if (CS.oid !== oid) return; CS.busy = ''; if (r.ok) { CS.st = r; csMark(); } else CS.err = r.error || 'server'; if (/^consult/.test((location.hash || '').slice(1))) render(); });
+  }
+  function csMark() { var s = CS.st; if (s) csSt(CS.oid, !s.started ? 'ready' : s.over ? 'over' : 'live'); }
+  function csRoom(oid) {
+    var C = CSX(), ent = csMine().filter(function (x) { return x.oid === oid; })[0];
+    if (CS.oid !== oid) csLoad(oid);
+    var a = (CS.st && CS.st.advisor) || (ent && ent.a) || 'cheongun', x = C.adv[a] || C.adv.cheongun, kind = CS.st ? 'c' + CS.st.mode + CS.st.tier : ent ? ent.p : 'ctt1';
+    var head = bar(x.n, esc(csKindTxt(kind)), 'consult?a=' + a);
+    if (CS.busy === 'load') return head + '<div class="wrap" style="padding-top:40px;text-align:center"><div class="serif jgspin" style="font-size:40px;color:var(--red)">' + CS_HAN[a] + '</div><p class="small">' + esc(C.loading) + '</p></div>' + tab('home');
+    if (!CS.st) return head + '<div class="wrap" style="padding-top:16px"><section class="card"><p style="margin:0 0 10px">' + esc(csErr(CS.err)) + '</p><button class="btn ghost" data-csreload="1">↻</button></section></div>' + tab('home');
+    var s = CS.st, w = csWho(ent);
+    if (!s.started) {
+      var others = S.profiles.filter(function (q) { return !w || q.id !== w.id; });
+      return head + '<div class="wrap" style="padding-top:8px"><section class="card" style="display:flex;gap:14px;align-items:center">' + csAv(a, 1) + '<div style="flex:1;min-width:0"><b class="serif" style="font-size:18px">' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><div class="small">' + esc(C.who) + ' · ' + esc(w ? w.name : '') + '</div><div class="small">' + esc(C.limit) + '</div></div></section>' +
+        csNotice(true) +
+        (others.length ? '<section class="card"><label class="jgf"><span>' + esc(C.partner) + '</span><select id="cspart"><option value="">' + esc(C.partnerNone) + '</option>' + others.map(function (q) { return '<option value="' + esc(q.id) + '"' + (CS.partner === q.id ? ' selected' : '') + '>' + esc(q.name) + '</option>'; }).join('') + '</select><small>' + esc(C.partnerNote) + '</small></label></section>' : '') +
+        '<label class="card row csagree" style="gap:10px;cursor:pointer"><input type="checkbox" id="csagree"' + (CS.agree ? ' checked' : '') + '><b style="font-size:14.5px">' + esc(C.agree) + '</b></label>' +
+        (CS.err ? '<div class="small" role="alert" style="color:var(--red)">' + esc(csErr(CS.err)) + '</div>' : '') +
+        '<button class="btn" data-csstart="1"' + (CS.busy ? ' disabled' : '') + '>' + esc(CS.busy === 'start' ? C.loading : C.startBtn) + '</button><div class="small" style="text-align:center">' + esc(C.prep) + '</div></div>' + tab('home');
+    }
+    var vOut = s.mode === 'tv' || s.mode === 'vv', vIn = s.mode === 'vt' || s.mode === 'vv';
+    var msgs = '<div class="csb a">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b><div>' + esc(fill(C.hello, { n: x.n, p: w ? w.name : '' })) + '</div></div></div>';
+    (s.msgs || []).forEach(function (m, i) {
+      if (m.r === 'u') { msgs += '<div class="csb u"><div class="csm" dir="auto">' + (m.v ? '<span class="small">🎤 ' + esc(C.heardL) + '</span><br>' : '') + esc(m.t) + '</div></div>'; return; }
+      var show = !vOut || CS.txt[i];
+      msgs += '<div class="csb a" id="csm' + i + '">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b>' +
+        (vOut ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin:4px 0"><button class="pill csplay" data-csplay="' + i + '">' + (CS.vbusy === i ? esc(C.speaking) : CS.playing === i ? '■ ' + esc(C.stop) : '▶ ' + esc(CS.audio[i] ? C.replay : C.play)) + '</button><button class="pill" data-cstxt="' + i + '">' + esc(show ? C.hideText : C.showText) + '</button><span class="cstag">' + esc(C.voiceTag) + '</span></div>' : '') +
+        (show ? '<div class="cstx" dir="auto">' + esc(m.t).replace(/\n/g, '<br>') + '</div>' : '') + '<span class="cstag">' + esc(C.aiTag) + '</span></div></div>';
+    });
+    if (CS.pending) msgs += '<div class="csb u"><div class="csm">' + esc(CS.pending) + '</div></div>';
+    if (CS.busy === 'ask' || CS.busy === 'listen') msgs += '<div class="csb a">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b><div class="csdots" role="status">' + esc(CS.busy === 'listen' ? C.listening : C.thinking) + '<i></i><i></i><i></i></div></div></div>';
+    var left = s.q_max - s.q_used, over = s.over;
+    var stat = '<div class="csstat" role="status"><span>' + esc(fill(C.qLeft, { n: Math.max(0, left) })) + '</span><span id="cstime">' + esc(fill(C.tLeft, { t: csClock(s) })) + '</span></div>';
+    var input = '';
+    if (over) input = '<section class="card" style="display:flex;flex-direction:column;gap:6px;text-align:center"><b>' + esc(left <= 0 ? C.qUp : csLeftSec(s) <= 0 ? C.timeUp : C.ended) + '</b><span class="small">' + esc(C.ended) + '</span>' + (s.purged ? '<span class="small">' + esc(C.purged) + '</span>' : '') + '<a class="btn ghost" href="#consult">' + esc(C.title) + '</a></section>';
+    else {
+      var typing = !vIn || CS.typing;
+      if (typing) input = '<div class="csin"><textarea id="csq" maxlength="500" rows="2" placeholder="' + esc(C.ph) + '"' + (CS.busy ? ' disabled' : '') + '>' + esc(CS.draft) + '</textarea><button class="btn" data-cssend="1"' + (CS.busy ? ' disabled' : '') + '>' + esc(C.send) + '</button></div>';
+      else input = '<div class="csmicw"><button class="csmic' + (CS.rec ? ' on' : '') + '" data-csrec="1"' + (CS.busy ? ' disabled' : '') + ' aria-label="' + esc(CS.rec ? C.recStop : C.rec) + '"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' + (CS.rec ? '<rect x="7" y="7" width="10" height="10" rx="2"/>' : '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>') + '</svg></button><b>' + esc(CS.rec ? C.recStop : C.rec) + '</b><span class="small" id="csrect">' + esc(CS.rec ? '0:00 / 1:00' : C.recHint) + '</span></div>';
+      if (vIn) input += '<button class="pill" style="align-self:center" data-cstype="1">' + esc(typing ? C.voiceInstead : C.typeInstead) + '</button>';
+      if (!(s.msgs || []).length && typing) input += '<div class="csex"><span class="small">' + esc(C.examples) + '</span>' + x.q.map(function (q, i) { return '<button class="pill" data-csex="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+      if (CS.err) input += '<div class="small" role="alert" style="color:var(--red);text-align:center">' + esc(csErr(CS.err)) + '</div>';
+      input += CS.endAsk ? '<section class="card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:14.5px">' + esc(C.endAsk) + '</b><div class="two"><button class="btn ghost" data-csendno="1">' + esc(C.endNo) + '</button><button class="btn line" data-csendyes="1">' + esc(C.endYes) + '</button></div></section>'
+        : '<button class="small csend" data-csend="1">' + esc(C.endBtn) + '</button>';
+    }
+    return head + '<div class="wrap csroom" style="padding-top:8px">' + stat + '<div class="cschat" id="cschat">' + msgs + '</div>' + input + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
+  }
+  function csLeftSec(s) { return Math.max(0, Math.round((new Date(s.ends_at).getTime() - Date.now()) / 1000)); }
+  function csClock(s) { var n = csLeftSec(s); return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2); }
+  var CS_TICK = null;
+  function csAfter() {
+    clearInterval(CS_TICK); CS_TICK = null;
+    var ch = document.getElementById('cschat');
+    var ky = CS.keepY; CS.keepY = null;
+    if (ky != null) window.scrollTo(0, ky); else if (ch && ch.lastElementChild) setTimeout(function () { ch.lastElementChild.scrollIntoView({ block: 'end' }); }, 30);
+    var s = CS.st; if (!s || !s.started || s.over || !document.getElementById('cstime')) return;
+    CS_TICK = setInterval(function () {
+      var el = document.getElementById('cstime'); if (!el || !CS.st) { clearInterval(CS_TICK); return; }
+      el.textContent = fill(CSX().tLeft, { t: csClock(CS.st) });
+      if (csLeftSec(CS.st) <= 0 && !CS.busy) { CS.st.over = true; csMark(); csRecStop(true); render(); }
+    }, 1000);
+  }
+  function csUnlock() {   // 아이폰: 누를 때 소리 길을 한 번 열어 두어야 나중에 답 목소리가 나옵니다
+    try { if (!CS.au) { CS.au = new Audio(); CS.au.addEventListener('ended', function () { CS.playing = -1; csPlayUI(); }); }
+      if (CS.playing < 0) { var n = 160, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = function (o, s) { for (var i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+        CS.au.src = 'data:audio/wav;base64,' + btoa(String.fromCharCode.apply(null, b)); var pr = CS.au.play(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {}
+  }
+  function csPlayUI() { var C = CSX(); document.querySelectorAll('[data-csplay]').forEach(function (b) { var i = +b.getAttribute('data-csplay'); b.textContent = CS.vbusy === i ? C.speaking : CS.playing === i ? '■ ' + C.stop : '▶ ' + (CS.audio[i] ? C.replay : C.play); }); }
+  function csPlay(i) {
+    if (CS.playing === i && CS.au) { CS.au.pause(); CS.playing = -1; csPlayUI(); return; }
+    if (CS.au) CS.au.pause();
+    if (!CS.audio[i]) { if (CS.vbusy >= 0) return; CS.vbusy = i; csPlayUI(); var oid = CS.oid;
+      csApi('voice', { mid: i }).then(function (r) { if (CS.oid !== oid) return; CS.vbusy = -1; if (r.ok && r.audio) { CS.audio[i] = 'data:audio/mpeg;base64,' + r.audio; csPlay(i); } else { CS.err = r.error || 'server'; render(); } });
+      return; }
+    try { CS.au = CS.au || new Audio(); CS.au.src = CS.audio[i]; CS.playing = i; var pr = CS.au.play(); if (pr && pr.catch) pr.catch(function () { CS.playing = -1; csPlayUI(); }); } catch (e) { CS.playing = -1; }
+    csPlayUI();
+  }
+  function csAsk(text, audio, mime) {
+    if (CS.busy || !CS.st) return;
+    var s = CS.st, oid = CS.oid; CS.err = ''; CS.busy = audio ? 'listen' : 'ask'; CS.pending = text || ''; render();
+    csApi('ask', audio ? { audio: audio, mime: mime } : { text: text }).then(function (r) {
+      if (CS.oid !== oid) return; CS.busy = ''; CS.pending = '';
+      if (r.ok) { CS.st = r; CS.draft = ''; csMark(); render(); if ((r.mode === 'tv' || r.mode === 'vv') && r.mid != null) csPlay(r.mid); return; }
+      if (!audio && text) CS.draft = text;
+      CS.err = r.error || 'server'; if (r.started) { CS.st = r; csMark(); }
+      render();
+    });
+    if (audio) setTimeout(function () { if (CS.oid === oid && CS.busy === 'listen') { CS.busy = 'ask'; render(); } }, 2500);
+    void s;
+  }
+  function csRecStop(drop) { if (!CS.rec) return; CS.rec._drop = !!drop; try { CS.rec.stop(); } catch (e) {} }
+  function csRec() {
+    if (CS.rec) { csRecStop(false); return; }
+    var md = navigator.mediaDevices; if (!md || !md.getUserMedia || !window.MediaRecorder) { CS.err = 'mic'; render(); return; }
+    md.getUserMedia({ audio: true }).then(function (stream) {
+      var mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (m) { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } })[0] || '';
+      var mr, chunks = [], t0 = Date.now();
+      try { mr = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: 32000 } : undefined); } catch (e) { mr = new MediaRecorder(stream); }
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () {
+        stream.getTracks().forEach(function (tr) { tr.stop(); }); clearTimeout(CS.recT); clearInterval(CS.recI); var drop = mr._drop; CS.rec = null;
+        var blob = new Blob(chunks, { type: mr.mimeType || mt || 'audio/webm' });
+        if (drop || Date.now() - t0 < 700 || blob.size < 800) { render(); return; }
+        var fr = new FileReader(); fr.onload = function () { csAsk('', String(fr.result).split(',')[1] || '', (blob.type || '').split(';')[0]); }; fr.readAsDataURL(blob);
+      };
+      mr.start(1000); CS.rec = mr; CS.err = ''; render();
+      CS.recT = setTimeout(function () { csRecStop(false); }, 60000);
+      CS.recI = setInterval(function () { var el = document.getElementById('csrect'), n = Math.floor((Date.now() - t0) / 1000); if (el) el.textContent = Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2) + ' / 1:00'; }, 500);
+    }, function () { CS.err = 'mic'; render(); });
+  }
+  function csStart() {
+    if (!CS.agree) { CS.err = 'agree'; render(); return; }
+    var ent = csMine().filter(function (x) { return x.oid === CS.oid; })[0], p = csWho(ent), q = CS.partner ? S.profiles.filter(function (x) { return x.id === CS.partner; })[0] : null, oid = CS.oid;
+    CS.busy = 'start'; CS.err = ''; render();
+    csApi('start', { lang: S.lang, ctx: csCtx(p, q) }).then(function (r) { if (CS.oid !== oid) return; CS.busy = ''; if (r.ok) { CS.st = r; csMark(); } else CS.err = r.error || 'server'; render(); });
+  }
+  window.addEventListener('hashchange', function () { if (!/^#consult\?o=/.test(location.hash || '')) { csRecStop(true); if (CS.au) { try { CS.au.pause(); } catch (e) {} CS.playing = -1; } } });
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'csq') CS.draft = e.target.value; });
+  document.addEventListener('change', function (e) { var id = e.target && e.target.id; if (id === 'csagree') { CS.agree = e.target.checked; if (CS.agree && CS.err === 'agree') { CS.err = ''; render(); } } else if (id === 'cspart') CS.partner = e.target.value; });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-csm],[data-cst],[data-csbuy],[data-csstart],[data-cssend],[data-csrec],[data-csplay],[data-cstxt],[data-cstype],[data-csex],[data-csend],[data-csendyes],[data-csendno],[data-csreload]'); if (!b) return;
+    var d = b.dataset;
+    if (d.csm) { CS.pick.m = d.csm; return render(); }
+    if (d.cst) { CS.pick.t = +d.cst; return render(); }
+    if (d.csbuy) { var p = prof(), a = qv('a'); if (!p) { location.hash = '#start'; return; } ls('kf_cso', '#consult?a=' + a); if (window.KF_PAY) window.KF_PAY.buy(d.csbuy, p, null, null, a); return; }
+    if (d.csstart) return csStart();
+    if (d.csreload) { CS.oid = null; return render(); }
+    if (d.cssend) { var q = document.getElementById('csq'), tx = q ? q.value.trim() : ''; if (!tx) { if (q) q.focus(); return; } csUnlock(); return csAsk(tx.slice(0, 500)); }
+    if (d.csrec) { csUnlock(); return csRec(); }
+    if (d.csplay) return csPlay(+d.csplay);
+    if (d.cstxt) { CS.txt[+d.cstxt] = !CS.txt[+d.cstxt]; CS.keepY = window.scrollY; return render(); }
+    if (d.cstype) { CS.typing = !CS.typing; return render(); }
+    if (d.csex) { var x = CSX().adv[CS.st && CS.st.advisor]; CS.draft = x ? x.q[+d.csex] : ''; render(); var el = document.getElementById('csq'); if (el) el.focus(); return; }
+    if (d.csend) { CS.endAsk = true; return render(); }
+    if (d.csendno) { CS.endAsk = false; return render(); }
+    if (d.csendyes) { CS.endAsk = false; var oid = CS.oid; csRecStop(true); csApi('end', {}).then(function (r) { if (CS.oid !== oid) return; if (r.ok) { CS.st = r; csMark(); } render(); }); return; }
+  });
   window.KF_APP = { U: U, esc: esc, bkey: bkey, render: render, lang: function () { return S.lang; }, prof: prof,
+    csLabel: function (kind, a) { var C = CSX(); return fill(C.payLabel, { a: (C.adv[a] || {}).n || '', m: C.modes[kind.slice(1, 3)] || '', t: C.tiers[kind.slice(3)] || '' }); },
+    appUpdate: function () { return CSX().appUpdate; },
     jgLabel: function (kind, n, tp) { var J = JG(); return fill(J.payLabel, { k: J.kind[kind] || '', d: jgDate(dobj(+n)), t: J.topics[tp] || '' }); },
     setEnt: function (e) { if (PRO) return; e = e || {}; if (JSON.stringify(e) === JSON.stringify(S.ent)) return; S.ent = e; ls('kf_ent', S.ent); var h = (location.hash || '').slice(1).split('?')[0]; if (h !== 'start' && h !== 'restore') render(); } };
   app.addEventListener('click', function (e) {
@@ -1530,7 +1767,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir', 'ddi2', 'star', 'tarot', 'judge'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir', 'ddi2', 'star', 'tarot', 'judge', 'consult'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }

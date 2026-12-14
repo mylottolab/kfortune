@@ -9,7 +9,7 @@ package com.weaveapp.kfortune;
      share({text}) · print()       결과 공유(공유 창) · 출력/PDF (2026-11-25 추가)
    결과는 이벤트 "native" · "prices" 로 넘깁니다(화면이 듣기 전이면 붙잡아 두었다가 넘김).
    🔴 여기서 이용권을 주지 않습니다. 판단은 서버(/api/fortune/google/verify)가 구글에 직접 물어보고 합니다.
-   상품(플레이 콘솔 → 한 번 사는 상품): kf_year · kf_saju · kf_toj
+   상품(플레이 콘솔 → 한 번 사는 상품): kf_year · kf_saju · kf_toj · kf_jdg · kf_jdgx · kf_c(tt|tv|vt|vv)(1|2) AI 역술가 상담
    ===================================================================== */
 
 import android.os.Handler;
@@ -43,7 +43,8 @@ import java.util.Map;
 @CapacitorPlugin(name = "KFBilling")
 public class KFBilling extends Plugin implements PurchasesUpdatedListener {
     private static final String TAG = "KFortune";
-    private static final List<String> SKUS = Arrays.asList("kf_year", "kf_saju", "kf_toj");
+    private static final List<String> SKUS = Arrays.asList("kf_year", "kf_saju", "kf_toj", "kf_jdg", "kf_jdgx",
+            "kf_ctt1", "kf_ctt2", "kf_ctv1", "kf_ctv2", "kf_cvt1", "kf_cvt2", "kf_cvv1", "kf_cvv2");
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private BillingClient client;

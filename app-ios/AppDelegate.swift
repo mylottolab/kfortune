@@ -8,7 +8,7 @@ import Capacitor
    KFortune(한국전통운세) iOS — 앱의 뿌리                              2026-11-25
 
    이 앱은 koreanfortune.kr 화면을 그대로 띄우는 껍데기입니다. 아이폰에서만 하는 일:
-   ① 애플 결제(StoreKit 2) — kf_year · kf_saju · kf_toj
+   ① 애플 결제(StoreKit 2) — kf_year · kf_saju · kf_toj · kf_jdg · kf_jdgx · kf_c(tt|tv|vt|vv)(1|2) AI 역술가 상담
    ② 왼쪽 끝에서 밀어 뒤로 가기, 좌우 흔들림 막기
 
    화면(웹, js/pay.js)과 주고받는 창구 — 안드로이드(KFBilling)와 같은 모양
@@ -149,7 +149,8 @@ final class KFBridge: NSObject, WKScriptMessageHandler {
    ===================================================================== */
 final class KFStore {
     static let shared = KFStore()
-    static let SKUS = ["kf_year", "kf_saju", "kf_toj"]
+    static let SKUS = ["kf_year", "kf_saju", "kf_toj", "kf_jdg", "kf_jdgx",
+            "kf_ctt1", "kf_ctt2", "kf_ctv1", "kf_ctv2", "kf_cvt1", "kf_cvt2", "kf_cvv1", "kf_cvv2"]
     private var updates: Task<Void, Never>?
     private var waiting: [String: Transaction] = [:]
     private var outbox: [String] = []

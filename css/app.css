@@ -253,3 +253,46 @@ body{min-height:0!important}
 .jgspin{font-size:52px;font-weight:900;color:var(--red);animation:jgp 1.4s ease-in-out infinite}
 @keyframes jgp{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}
 @media (prefers-reduced-motion:reduce){.jgspin{animation:none}}
+/* AI 역술가 상담 */
+.csc{gap:12px;color:var(--ink);align-items:flex-start;padding:14px}
+.csav{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 22px var(--serif);background:var(--indigo);color:#F4EEE3;border:2px solid var(--gold)}
+.csav.f{background:var(--red)}
+.csav.big{width:64px;height:64px;font-size:30px}
+.csbadge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.5px;padding:2px 7px;border-radius:9px;border:1px solid var(--line2);color:var(--mute);vertical-align:2px}
+.cst{font-size:13px;font-weight:700;color:var(--red)}
+.csst{font-size:12.5px;white-space:nowrap}.csst.live{color:var(--red)}.csst.over{color:var(--mute)}.csst.ready{color:var(--wood)}
+.csopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.csopt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:14px var(--sans);min-width:0}
+.csopt b{font-size:13.5px}.csopt small{font-size:11.5px;color:var(--mute);font-weight:400;line-height:1.5}
+.csopt.on{border:2px solid var(--red);padding:10px 11px;background:var(--soft)}
+.csnote ol{margin:8px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.65}
+.csnote details{margin-top:6px}.csnote summary{cursor:pointer;padding:6px 0}
+.csagree input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.csroom{gap:10px}
+.csstat{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;display:flex;justify-content:space-between;gap:8px;padding:9px 14px;border-radius:12px;background:var(--indigo);color:#F4EEE3;font:700 13px var(--sans)}
+.cschat{display:flex;flex-direction:column;gap:12px;padding:4px 0}
+.csb{display:flex;gap:8px;align-items:flex-start;max-width:100%}
+.csb.u{justify-content:flex-end}
+.csb .csav{width:36px;height:36px;font-size:17px;border-width:1.5px}
+.csm{min-width:0;max-width:84%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.75;word-break:break-word;overflow-wrap:anywhere}
+.csb.a .csm{background:var(--card);border:1px solid var(--line);border-start-start-radius:4px}
+.csb.u .csm{background:var(--indigo);color:#F4EEE3;border-start-end-radius:4px}
+.csb.u .csm .small{color:#C9D3E3}
+.csn{display:block;font-size:12px;color:var(--red);margin-bottom:2px}
+.cstag{display:inline-block;margin-top:4px;font-size:10.5px;color:var(--mute);border:1px dashed var(--line2);border-radius:8px;padding:0 6px}
+.csplay{font-weight:700}
+.csdots{color:var(--mute);font-size:14px}
+.csdots i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:var(--mute);animation:csd 1.2s infinite ease-in-out}
+.csdots i:nth-child(2){animation-delay:.2s}.csdots i:nth-child(3){animation-delay:.4s}
+@keyframes csd{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.csin{display:flex;flex-direction:column;gap:8px}
+.csin textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:16px/1.6 var(--sans);padding:10px 12px;resize:vertical;box-sizing:border-box}
+.csmicw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+.csmic{width:84px;height:84px;border-radius:50%;border:0;background:var(--red);color:#FBF8F2;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px var(--shadow)}
+.csmic.on{background:var(--indigo);animation:csr 1.4s infinite}
+.csmic:disabled,.csin button:disabled{opacity:.5}
+@keyframes csr{0%{box-shadow:0 0 0 0 rgba(169,50,42,.55)}70%{box-shadow:0 0 0 18px rgba(169,50,42,0)}100%{box-shadow:0 0 0 0 rgba(169,50,42,0)}}
+.csex{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.csex .pill{height:auto;min-height:36px;padding:8px 12px;text-align:left;line-height:1.5;white-space:normal}
+.csend{align-self:center;background:none;border:0;text-decoration:underline;padding:8px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.csdots i,.csmic.on{animation:none}}

@@ -16,7 +16,9 @@ p = A + 'Info.plist'
 d = plistlib.load(open(p, 'rb'))
 d['CFBundleDevelopmentRegion'] = 'en'
 d['CFBundleDisplayName'] = APP_NAME
-d['CFBundleLocalizations'] = ['en', 'ko', 'ja', 'zh-Hans', 'zh-Hant', 'es', 'de', 'fr', 'id', 'th', 'vi', 'ar', 'ru']
+d['CFBundleLocalizations'] = ['en', 'ko', 'ja', 'zh-Hans', 'zh-Hant', 'es', 'de', 'fr', 'id', 'th', 'vi', 'ar', 'ru', 'pt', 'it', 'hi']
+# AI 역술가 상담: 손님이 목소리로 물을 때만 마이크를 씁니다(애플 5.1.1 — 이유를 분명히)
+d['NSMicrophoneUsageDescription'] = 'AI 역술가에게 목소리로 물을 때만 마이크를 씁니다. / The microphone is used only when you ask the AI fortune-teller a question by voice.'
 d['UIRequiredDeviceCapabilities'] = ['arm64']
 d['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationPortrait']
 d.pop('UISupportedInterfaceOrientations~ipad', None)
