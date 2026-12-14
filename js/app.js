@@ -235,7 +235,8 @@
       tile('#week', '七日', U('mWeek'), '', 1) + tile('#year', '歲運', U('mYear'), U('mYearS'), 1) +
       tile('#gung', '宮合', U('mGung'), U('mGungS2')) + tile('#about', '文', U('mAbout'), U('mAboutS'), 2) +
       '</section>' +
-      '<div class="two"' + (lottoOn() ? '' : ' style="grid-template-columns:1fr"') + '>' + xcard('#move', '移', X('tMove'), X('tMoveS')) + (lottoOn() ? xcard('#lotto', '福', X('tLotto'), X('tLottoS')) : '') + '</div>' +
+      '<div class="two">' + xcard('#dir', '方', DI().title, DI().sub) + xcard('#move', '移', X('tMove'), X('tMoveS')) + '</div>' +
+      (lottoOn() ? '<div class="two" style="grid-template-columns:1fr">' + xcard('#lotto', '福', X('tLotto'), X('tLottoS')) + '</div>' : '') +
       '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + xcard('#dream', '夢', DR().title, DR().sub) + '</div>' +
       '<div class="two">' + xcard('#pick', '擇', PK().title, PK().sub) + xcard('#name', '名', NM().title, NM().sub) + '</div>' +
       '<a class="card row" href="#ask" style="gap:14px;color:var(--ink);border:2px solid var(--red)"><span class="serif" style="font-weight:900;font-size:30px;color:var(--red)">問</span><span style="flex:1"><b style="font-size:15px">' + esc(U('mAsk')) + '</b><br><span class="small">' + esc(U('mAskS')) + '</span></span><span style="color:var(--red);font-weight:700">›</span></a>' + storeRow() + '<p class="note">' + esc(d.note) + '</p></div>' + tab('home');
@@ -245,7 +246,7 @@
   function tojYear() { var t = todayYMD(); return t.m >= 11 ? t.y + 1 : t.y; }   // 11월부터 새해 것
 
   function vToday() {
-    var p = prof(), c = chartOf(p), t = todayYMD(), r = KF.daily(c, t.y, t.m, t.d), tx = dailyText(p, c, r), d = D(), L = r.lucky;
+    var p = prof(), c = chartOf(p), t = todayYMD(), r = KF.daily(c, t.y, t.m, t.d), tx = dailyText(p, c, r), d = D(), L = r.lucky; var TD = dirsOf(p, c, t.y, t.m, t.d);
     var bestSlot = r.slots.reduce(function (a, s, i) { return s.score > r.slots[a].score ? i : a; }, 0);
     var slots = r.slots.map(function (s, i) { return '<div class="' + (i === bestSlot ? 'best' : '') + '"><span class="mut"' + (i === bestSlot ? ' style="color:var(--red);font-weight:700"' : '') + '>' + esc(d.slotName[i]) + (i === bestSlot ? ' · ' + esc(U('bestSlot')) : '') + '</span><b>' + esc(d.slot[s.ten]) + '</b><span class="mut">' + s.score + '</span></div>'; }).join('');
     var colorHex = { green: '#2F6B3F', teal: '#2C7A78', red: '#A9322A', purple: '#6B3F7A', yellow: '#D8B23A', beige: '#D9C6A3', white: '#FFFFFF', silver: '#B9BCC0', navy: '#1E2E4A', black: '#16130F' }[L.color];
@@ -259,9 +260,10 @@
       '<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:17px">' + esc(U('lucky')) + '</h2><div class="three" style="text-align:center">' +
       '<div style="align-items:center;border:0;background:none"><span style="width:40px;height:40px;border-radius:20px;background:' + colorHex + ';border:1px solid var(--line2)"></span><span class="mut">' + esc(U('color')) + '</span><b>' + esc(d.colorName[L.color]) + '</b></div>' +
       '<div style="align-items:center;border:0;background:none"><span class="serif" style="font-weight:900;font-size:26px;color:var(--indigoT);height:40px;display:flex;align-items:center">' + L.nums.join(' · ') + '</span><span class="mut">' + esc(U('number')) + '</span><b>' + esc(d.elName[L.el]) + '</b></div>' +
-      '<div style="align-items:center;border:0;background:none"><span class="serif" style="font-weight:900;font-size:26px;color:var(--indigoT);height:40px;display:flex;align-items:center">' + { E: '東', S: '南', C: '中', W: '西', N: '北' }[L.dir] + '</span><span class="mut">' + esc(U('direction')) + '</span><b>' + esc(d.dirName[L.dir]) + '</b></div></div>' +
+      '<div style="align-items:center;border:0;background:none"><span class="serif" style="font-weight:900;font-size:26px;color:var(--indigoT);height:40px;display:flex;align-items:center">' + (TD.main ? { N: '北', NE: '東北', E: '東', SE: '東南', S: '南', SW: '西南', W: '西', NW: '西北' }[TD.main.d] : { E: '東', S: '南', C: '中', W: '西', N: '北' }[L.dir]) + '</span><span class="mut">' + esc(U('direction')) + '</span><b>' + esc(TD.main ? DI().names[TD.main.d] : d.dirName[L.dir]) + '</b></div></div>' +
       '<div style="font-size:14px;line-height:1.7"><b style="color:var(--wood)">' + esc(U('doIt')) + '</b> · ' + esc(tx.doo) + '<br><b style="color:var(--red)">' + esc(U('avoid')) + '</b> · ' + esc(tx.dont) + '</div>' +
       (IN_APP ? '' : '<a href="https://mylottolab.github.io/my-lotto-lab/main_page.html" target="_blank" rel="noopener" style="font-size:13px">' + esc(U('lotto')) + '</a>') + '</section>' +
+      dirCard(p, c, t) +
       '<section class="card' + (locked ? ' lock' : '') + '"><h2 style="font-size:17px;margin-bottom:10px">' + esc(U('areasTitle')) + '</h2><div class="' + (locked ? 'blur' : '') + '" ' + (locked ? 'aria-hidden="true"' : '') + '>' + areas + '</div>' +
       (locked ? '<div class="over">' + esc(U('areasLock')) + payBtn(p, U('subscribeAll')) + '</div><div style="height:60px"></div>' : '') + '</section>' +
       '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(A6().ui.allTitle) + '</h2><span class="small">' + esc(A6().ui.allMore) + '</span></div>' + a6grid(r, t, null) + '</section>' +
@@ -776,19 +778,19 @@
     var vars = function (j) { return { me: xs[me], st: xs[j.star], br: KF.BRANCHES[M.yb] + '·' + an[M.yb] }; };
     var picker = '<nav class="yrs noprint">' + [Y0, Y0 + 1].map(function (yy) { return '<a class="yr' + (yy === Y ? ' on' : '') + '" href="#move' + (yy === Y0 ? '' : '?y=' + yy) + '">' + yy + '</a>'; }).join('') + '</nav>';
     var common = KF_MOVE.DIRS.filter(function (dd) { return M.dirs[dd].bad.some(function (b) { return COMMON.indexOf(b) >= 0; }); }).map(function (dd) {
-      return '<div class="mvrow"><b class="mvd bad">' + esc(dn[dd]) + '</b><div>' + M.dirs[dd].bad.filter(function (b) { return COMMON.indexOf(b) >= 0; }).map(function (b) { return '<div>' + esc(fill(W[b], vars(M.dirs[dd]))) + '</div>'; }).join('') + '</div></div>'; }).join('');
+      return '<div class="mvrow"><b class="mvd bad">' + esc(dn[dd]) + '</b><div>' + M.dirs[dd].bad.filter(function (b) { return COMMON.indexOf(b) >= 0; }).map(function (b) { return '<div>' + esc(fill(W[b], vars(M.dirs[dd]))) + '</div>'; }).join('') + mvPlace(p, dd, false) + '</div></div>'; }).join('');
     var head = '<div class="phead"><b class="serif">' + esc(X('mvPrintH', { name: p.name, y: Y })) + '</b><span class="small">' + dateLine(t) + ' · KoreanFortune</span></div>';
     var top = '<div class="mvtop"><div class="svgwrap mvc">' + compass(M, function (dd) { return open ? M.dirs[dd].level : (M.dirs[dd].bad.some(function (b) { return COMMON.indexOf(b) >= 0; }) ? 2 : 1); }, dn, xs) + '</div>' +
       '<div class="mvme"><b>' + esc(X('mvMe', { name: p.name, star: xs[me] })) + '</b><p class="small" style="margin:4px 0 0;line-height:1.6">' + esc(X('mvMeWhy')) + '</p><p class="small" style="margin:4px 0 0">' + esc(X('mvYearS', { y: Y })) + '</p></div></div>';
     var body;
     if (!open) {
-      body = '<section class="card"><h2 style="font-size:16px">' + esc(X('mvCommon')) + '</h2><p class="small" style="margin:2px 0 8px">' + esc(X('mvCommonS')) + '</p>' + common + '</section>';
+      body = mvBase(p) + '<section class="card"><h2 style="font-size:16px">' + esc(X('mvCommon')) + '</h2><p class="small" style="margin:2px 0 8px">' + esc(X('mvCommonS')) + '</p>' + common + '</section>';
     } else {
       var order = KF_MOVE.DIRS.slice().sort(function (a, b) { var A = M.dirs[a], B = M.dirs[b]; return A.level - B.level || (B.good.indexOf('saenggi') >= 0) - (A.good.indexOf('saenggi') >= 0); });
       var rows = order.map(function (dd) { var j = M.dirs[dd], v = vars(j), rs = j.bad.map(function (b) { return W[b]; });
         if (!j.bad.length) rs = rs.concat(j.good.length ? j.good.map(function (g) { return W[g]; }) : [W.clash]);
         var eff = j.level === 0 ? '<div class="eff">→ ' + esc(X('starEff')[j.star]) + '</div>' : '';
-        return '<div class="mvrow"><b class="mvd ' + ['good', 'mid', 'bad'][j.level] + '">' + esc(dn[dd]) + '<small>' + esc(lvT[j.level]) + '</small></b><div>' + rs.map(function (r) { return '<div>' + esc(fill(r, v)) + '</div>'; }).join('') + eff + '</div></div>'; }).join('');
+        return '<div class="mvrow"><b class="mvd ' + ['good', 'mid', 'bad'][j.level] + '">' + esc(dn[dd]) + '<small>' + esc(lvT[j.level]) + '</small></b><div>' + rs.map(function (r) { return '<div>' + esc(fill(r, v)) + '</div>'; }).join('') + eff + mvPlace(p, dd, true) + '</div></div>'; }).join('');
       var best = order.filter(function (dd) { return M.dirs[dd].level === 0; });
       var ms = KF_MOVE.months(Y, me), mrow = ms.map(function (m) {
         var ok = KF_MOVE.DIRS.filter(function (dd) { var j = m.dirs[dd]; return j.good.length && !j.bad.length && !M.dirs[dd].bad.length; });
@@ -814,7 +816,7 @@
         var yy = KF_MOVE.ipchunYear(x.y, x.m, x.d), YM = KF_MOVE.year(yy, me), mo = KF_MOVE.months(yy, me)[((x.mb - 2) % 12 + 12) % 12];
         var ok = KF_MOVE.DIRS.filter(function (k) { var j = mo.dirs[k]; return j.good.length && !j.bad.length && !YM.dirs[k].bad.length; }).map(function (k) { return dn[k]; });
         return '<div class="dd"><b>' + dateLine({ y: x.y, m: x.m, d: x.d, wd: x.wd }) + '</b><span class="small">' + esc(X('mvLunar', { m: x.l.m, d: x.l.d })) + ' · ' + esc(X('mvSon')) + ' · ' + esc(X('mvScore', { s: x.s })) + '</span><span class="small">' + esc(X('mvDayDirs', { d: ok.length ? ok.join(' · ') : '—' })) + '</span></div>'; }).join('');
-      body = '<section class="card mvbest"><h2 style="font-size:16px">' + esc(X('mvBest')) + ' · <span style="color:var(--wood)">' + (best.length ? best.map(function (dd) { return esc(dn[dd]); }).join(' · ') : '—') + '</span></h2>' + (best.length ? '' : '<p class="small">' + esc(X('mvNone')) + '</p>') + '</section>' +
+      body = mvBase(p) + '<section class="card mvbest"><h2 style="font-size:16px">' + esc(X('mvBest')) + ' · <span style="color:var(--wood)">' + (best.length ? best.map(function (dd) { return esc(dn[dd]); }).join(' · ') : '—') + '</span></h2>' + (best.length ? '' : '<p class="small">' + esc(X('mvNone')) + '</p>') + '</section>' +
         '<section class="card"><h2 style="font-size:16px;margin-bottom:6px">' + esc(X('mvPersonal')) + '</h2>' + rows + '</section>' +
         '<section class="card"><h2 style="font-size:16px">' + esc(X('mvMonths')) + '</h2><p class="small" style="margin:2px 0 8px">' + esc(X('mvMonthsS')) + '</p><div class="mms">' + mrow + '</div></section>' +
         '<section class="card"><h2 style="font-size:16px">' + esc(X('mvDays')) + '</h2><p class="small" style="margin:2px 0 8px">' + esc(X('mvDaysS', { name: p.name })) + '</p><div class="dds">' + drow + '</div></section>';
@@ -1060,13 +1062,98 @@
   }
   document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'nmf') { e.preventDefault(); var v = (document.getElementById('nmi') || {}).value || ''; location.hash = 'name?n=' + encodeURIComponent(v.trim()); } });
 
+  /* ── 오늘의 방향 + 내 동네 지명 ── */
+  function DI() { return TX().dir || (window.KF_TXT.ko || {}).dir; }
+  var DS = { busy: false, list: null, msg: '', edit: false, want: {} };
+  function dirsOf(p, c, y, m, d) {
+    var r = KF.daily(c, y, m, d), l = null; try { l = KF.solarToLunar(y, m, d); } catch (e) {}
+    var o = KF_GEO.day(r.pillar.s, r.pillar.b, l ? l.d : 0), md = { E: 'E', S: 'S', W: 'W', N: 'N' }[r.lucky.dir];
+    var badD = o.bad.map(function (x) { return x.d; });
+    if (md) o.good.push({ k: 'mine', d: md, clash: badD.indexOf(md) >= 0 });
+    var grp = function (arr) { var out = []; arr.forEach(function (x) { var g = out.filter(function (y) { return y.d === x.d; })[0]; if (g) g.ks.push(x.k); else out.push({ d: x.d, ks: [x.k], clash: !!x.clash }); }); return out; };
+    o.good = grp(o.good); o.bad = grp(o.bad);
+    o.main = o.good.filter(function (g) { return !g.clash; })[0] || null;
+    o.pillar = r.pillar; o.lunar = l; return o;
+  }
+  function geoNames(p) {   // 지명 자료: 있으면 바로, 없으면 불러온 뒤 다시 그림
+    var b = p && p.base; if (!b || !window.KF_GEO) return null;
+    var a = KF_GEO.cached(b, S.lang); if (a) return a;
+    var k = b.la + ',' + b.lo + S.lang; if (!DS.want[k]) { DS.want[k] = 1; KF_GEO.around(b, S.lang).then(function () { render(); }).catch(function () {}); }
+    return null;
+  }
+  function brief(a, dd) { if (!a) return ''; var j = a[dd], x = (j.mid[0] || j.near[0] || j.far[0]); return x ? fill(DI().toward, { p: x.name }) : ''; }
+  function bands(a, dd) {
+    var u = DI(), j = a[dd]; if (!j) return '';
+    if (j.empty) return '<div class="small">' + esc(u.nothing) + '</div>';
+    var row = function (lab, arr) { return arr.length ? '<div class="dirb"><span>' + esc(lab) + '</span><b>' + arr.map(function (x) { return esc(x.name); }).join(' · ') + '</b></div>' : ''; };
+    return row(u.near, j.near) + row(u.mid, j.mid) + row(u.far, j.far) + (!j.mid.length && !j.far.length ? '<div class="small">' + esc(u.sea) + '</div>' : '');
+  }
+  function baseBox(p, compact) {
+    var u = DI(), b = p.base;
+    if (b && !DS.edit) return '<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="small">📍 ' + esc(fill(u.base, { n: b.n })) + '</span><button type="button" class="pill" data-dirchg="1">' + esc(u.change) + '</button></div>';
+    if (compact && !DS.edit) return '<a class="small" href="#dir" style="display:block">📍 ' + esc(u.noBase) + '</a>';
+    var lst = DS.list && DS.list.length ? '<div class="small">' + esc(u.pickOne) + '</div><div class="row" style="flex-wrap:wrap;gap:6px">' + DS.list.map(function (x, i) { return '<button type="button" class="pill" data-dirpick="' + i + '">' + esc(x.n) + '</button>'; }).join('') + '</div>' : '';
+    return '<form id="dirf" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">' + esc(u.setT) + '</b><p class="small" style="margin:0">' + esc(u.setS) + '</p>' +
+      '<div class="row" style="gap:6px"><input id="diri" autocomplete="off" placeholder="' + esc(u.setPh) + '" style="flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:16px var(--sans);padding:0 12px"><button class="btn" style="width:auto;min-height:46px;padding:0 16px"' + (DS.busy ? ' disabled' : '') + '>' + esc(DS.busy ? u.searching : u.find) + '</button></div>' +
+      (DS.msg ? '<div class="small plbad">' + esc(DS.msg) + '</div>' : '') + lst + '<div class="small">🔒 ' + esc(u.priv) + '</div></form>';
+  }
+  function dirCard(p, c, t) {   // 오늘 화면 · 간단히
+    var u = DI(), o = dirsOf(p, c, t.y, t.m, t.d), a = geoNames(p), n = u.names;
+    var g = o.main ? '<div class="dirl good"><b>' + esc(n[o.main.d]) + '</b><span>' + o.main.ks.map(function (k) { return esc(fill(u.why[k], { name: p.name })); }).join('<br>') + (a ? ' · <em>' + esc(brief(a, o.main.d)) + '</em>' : '') + '</span></div>' : '';
+    var bd = o.bad.map(function (x) { return '<div class="dirl bad"><b>' + esc(n[x.d]) + '</b><span>' + x.ks.map(function (k) { return esc(u.why[k]); }).join('<br>') + (a ? ' · <em>' + esc(brief(a, x.d)) + '</em>' : '') + '</span></div>'; }).join('');
+    return '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:17px">' + esc(u.title) + '</h2><a class="small" href="#dir">' + esc(u.more) + ' ›</a></div>' +
+      '<div class="small" style="color:var(--wood);font-weight:700">' + esc(u.good) + '</div>' + g + '<div class="small" style="color:var(--red);font-weight:700">' + esc(u.bad) + '</div>' + bd +
+      (o.sonFree ? '<div class="small">✓ ' + esc(u.sonFree) + '</div>' : '') + (p.base ? '' : baseBox(p, true)) + '</section>';
+  }
+  function vDir() {
+    var p = prof(), c = chartOf(p), t = todayYMD(), u = DI(), n = u.names, o = dirsOf(p, c, t.y, t.m, t.d), a = geoNames(p), locked = !subOn(p);
+    var item = function (x, cls, full) {
+      var w = x.ks.map(function (k) { return esc(fill(u.why[k], { name: p.name })); }).join('<br>') + (x.clash ? ' <span class="small">(' + esc(u.clash) + ')</span>' : '');
+      var pl = a && !x.clash ? (full ? '<div class="dirbs">' + bands(a, x.d) + '</div>' : '<div class="small"><em>' + esc(brief(a, x.d)) + '</em></div>') : '';
+      return '<div class="dirl ' + cls + (x.clash ? ' off' : '') + '"><b>' + esc(n[x.d]) + '</b><span>' + w + pl + '</span></div>';
+    };
+    var goods = locked ? (o.main ? [o.main] : []) : o.good, body;
+    body = '<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px;color:var(--wood)">' + esc(u.good) + '</h2>' + goods.map(function (x) { return item(x, 'good', !locked); }).join('') + '</section>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px;color:var(--red)">' + esc(u.bad) + '</h2>' + o.bad.map(function (x) { return item(x, 'bad', !locked); }).join('') +
+      (o.sonFree ? '<div class="small">✓ ' + esc(u.sonFree) + '</div>' : '') + '</section>';
+    if (locked) body += '<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold)"><b style="font-size:14.5px;line-height:1.6">' + esc(u.lock) + '</b>' + payBtn(p, U('subscribeAll')) + '</section>';
+    else {
+      var base = Date.UTC(t.y, t.m - 1, t.d), rows = '';
+      for (var i = 0; i < 7; i++) { var dt = new Date(base + i * 864e5), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, dd = dt.getUTCDate(), w = dirsOf(p, c, y, m, dd);
+        rows += '<tr><td>' + (i ? esc(X('md', { m: m, d: dd })) + ' ' + esc(/^(ko|ja|zh)/.test(S.lang) ? U('wdFull')[(dt.getUTCDay() + 6) % 7].slice(0, 1) : U('wdFull')[(dt.getUTCDay() + 6) % 7]) : '<b>' + esc(u.today) + '</b>') + '</td><td style="color:var(--wood)">' + (w.main ? esc(n[w.main.d]) : '—') + '</td><td style="color:var(--red)">' + w.bad.map(function (x) { return esc(n[x.d]); }).join(' · ') + (w.sonFree ? ' <span class="small">★</span>' : '') + '</td></tr>'; }
+      body += '<section class="card"><h2 style="font-size:16px;margin-bottom:8px">' + esc(u.week) + '</h2><table class="dirt"><thead><tr><th></th><th>' + esc(u.good) + '</th><th>' + esc(u.bad) + '</th></tr></thead><tbody>' + rows + '</tbody></table><div class="small" style="margin-top:6px">★ ' + esc(u.sonStar) + '</div></section>';
+    }
+    return bar(u.title, dateLine(t) + ' · <span class="serif">' + o.pillar.txt + '</span> · ' + esc(p.name)) + '<div class="wrap" style="padding-top:8px">' +
+      '<section class="card">' + baseBox(p) + '</section>' + body +
+      '<p class="note">' + esc(u.note) + '<br>' + esc(u.credit) + '</p></div>' + tab('home');
+  }
+  function mvBase(p) { return '<section class="card" style="padding:10px 14px">' + (p.base ? '<div class="row" style="justify-content:space-between;gap:8px"><span class="small">📍 ' + esc(fill(DI().mvPlace, { n: p.base.n })) + '</span><a class="small" href="#dir">' + esc(DI().change) + '</a></div>' : '<a class="small" href="#dir">📍 ' + esc(DI().mvNoBase) + '</a>') + '</section>'; }
+  function mvPlace(p, dd, full) {   // 이사 방위 화면 · 방향마다 지명
+    var a = geoNames(p); if (!a) return '';
+    return full ? '<div class="dirbs" style="margin-top:4px">' + bands(a, dd) + '</div>' : '<div class="small"><em>' + esc(brief(a, dd)) + '</em></div>';
+  }
+  document.addEventListener('submit', function (e) {
+    if (!e.target || e.target.id !== 'dirf') return; e.preventDefault();
+    var q = ((document.getElementById('diri') || {}).value || '').trim(); if (!q || DS.busy) return;
+    DS.busy = true; DS.msg = ''; DS.list = null; DS.q = q; render();
+    KF_GEO.search(q, S.lang).then(function (r) { DS.busy = false; DS.list = r; DS.msg = r.length ? '' : DI().none; render(); var el = document.getElementById('diri'); if (el) el.value = q; })
+      .catch(function () { DS.busy = false; DS.msg = DI().err; render(); var el = document.getElementById('diri'); if (el) el.value = q; });
+  });
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-dirpick],[data-dirchg]'); if (!t) return;
+    if (t.dataset.dirchg) { DS.edit = true; DS.list = null; DS.msg = ''; return render(); }
+    var x = DS.list && DS.list[+t.dataset.dirpick]; if (!x) return;
+    var p = prof(); p.base = { n: x.n, la: x.la, lo: x.lo, kr: x.kr ? 1 : 0, cc: x.cc || (x.kr ? 'KR' : '') };
+    DS.edit = false; DS.list = null; save(); render();
+  });
+
   /* ── 라우터 ── */
   var R = { q: '' };
   function render() {
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -1078,7 +1165,7 @@
     if (h === 'dream') drFilter();
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
-    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1 };
+    var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1, dir: 1 };
     var w = RES[h] && app.querySelector('.wrap');
     if (w) { var d = document.createElement('div'); d.className = 'two noprint'; d.innerHTML = '<button class="btn ghost" data-print="1">🖨 ' + esc(U('print')) + '</button><button class="btn ghost" data-share="1">↗ ' + esc(U('share')) + '</button>'; w.appendChild(d); }
   }
@@ -1154,7 +1241,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir'], n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }

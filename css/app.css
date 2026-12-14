@@ -208,3 +208,16 @@ body{min-height:0!important}
 .seg a{flex:1;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--mute);font:500 13px var(--sans)}
 .seg a.on{background:var(--indigo);color:var(--on);font-weight:700}
 [dir=rtl] .a6d>a{transform:scaleX(-1)}
+/* 오늘의 방향 + 지명 */
+.dirl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;line-height:1.6}
+.dirl>b{font:900 15px var(--serif);text-align:center;border-radius:10px;padding:6px 0}
+.dirl.good>b{background:var(--wood-bg);color:var(--wood)}
+.dirl.bad>b{background:var(--fire-bg);color:var(--red)}
+.dirl.off{opacity:.55}
+.dirl em{font-style:normal;font-weight:700;color:var(--ink)}
+.dirbs{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.dirb{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px;font-size:13px}
+.dirb>span{color:var(--mute)}
+.dirt{width:100%;border-collapse:collapse;font-size:13.5px}
+.dirt th,.dirt td{padding:6px 4px;border-top:1px solid var(--line);text-align:left}
+.dirt th{color:var(--mute);font-weight:500;font-size:12px}
