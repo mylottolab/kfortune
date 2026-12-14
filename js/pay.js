@@ -67,6 +67,11 @@
       okT: 'Pagamento completato', okS: 'È già aperto. Conserva il numero d’ordine per ripristinare su un altro dispositivo.', order: 'Numero d’ordine',
       failT: 'Il pagamento non è andato a buon fine', failS: 'Non ti è stato addebitato nulla. Riprova.', home: 'Home', retry: 'Riprova',
       rT: 'Ripristina acquisti', rL: 'Inserisci l’email usata per il pagamento e il numero d’ordine della ricevuta per aprire su questo dispositivo.', rBtn: 'Ripristina', rOk: 'Ripristinato.', rNo: 'Nessun acquisto corrispondente trovato. Controlla email e numero d’ordine.' },
+    hi: { appNote: 'ऐप में ख़रीद Google Play से होती है। koreanfortune.kr पर ख़रीदी चीज़ें यहाँ “ख़रीद बहाल करें” से खोली जा सकती हैं।', refund: 'भुगतान के तुरंत बाद खुलता है। न खोला हो तो 7 दिनों में पूरा रिफ़ंड; देखने के बाद रिफ़ंड सीमित हो सकता है।', open: 'खोलें', title: 'भुगतान', email: 'ईमेल (रसीद और दूसरे डिवाइस पर बहाली के लिए)', emailErr: 'कृपया ईमेल जाँचें।', card: 'कार्ड · KG Inicis (वॉन)', paypal: 'PayPal (डॉलर)', or: 'या',
+      wait: 'भुगतान तैयार हो रहा है… पहली बार लगभग 30 सेकंड लग सकते हैं।', fail: 'भुगतान शुरू नहीं हो सका। थोड़ी देर में फिर कोशिश करें।', close: 'बंद करें', forWho: '{name} का साजू',
+      okT: 'भुगतान पूरा हुआ', okS: 'खुल गया है। दूसरे डिवाइस पर बहाली के लिए ऑर्डर नंबर सँभालकर रखें।', order: 'ऑर्डर नंबर',
+      failT: 'भुगतान पूरा नहीं हुआ', failS: 'कोई राशि नहीं कटी। कृपया फिर कोशिश करें।', home: 'होम', retry: 'फिर कोशिश करें',
+      rT: 'ख़रीद बहाल करें', rL: 'इस डिवाइस पर खोलने के लिए भुगतान में इस्तेमाल ईमेल और रसीद का ऑर्डर नंबर डालें।', rBtn: 'बहाल करें', rOk: 'बहाल हो गया।', rNo: 'मेल खाती ख़रीद नहीं मिली। ईमेल और ऑर्डर नंबर जाँचें।' },
     ru: { appNote: 'В приложении покупки проходят через Google Play. Купленное на koreanfortune.kr можно открыть здесь через «Восстановить покупки».', refund: 'Открывается сразу после оплаты. Полный возврат в течение 7 дней, если ещё не открыто; после просмотра возврат может быть ограничен.', open: 'Открыть', title: 'Оплата', email: 'Email (для чека и восстановления на других устройствах)', emailErr: 'Проверьте, пожалуйста, email.', card: 'Карта · KG Inicis (воны)', paypal: 'PayPal (доллары)', or: 'или',
       wait: 'Готовим оплату… в первый раз это может занять около 30 секунд.', fail: 'Не удалось начать оплату. Попробуйте чуть позже.', close: 'Закрыть', forWho: 'Саджу: {name}',
       okT: 'Оплата прошла', okS: 'Уже открыто. Сохраните номер заказа, чтобы восстановить покупку на другом устройстве.', order: 'Номер заказа',
@@ -139,6 +144,7 @@
     ar: ['داخل التطبيق يتم الدفع عبر App Store.', 'اشتريت داخل تطبيق iPhone؟ لا حاجة للبريد — أدخل فقط رقم الطلب من رسالة إيصال Apple (يبدأ بـ M).'],
     pt: ['No app, as compras são feitas pela App Store.', 'Comprou no app do iPhone? Não precisa de e-mail — digite só o ID do pedido do e-mail de recibo da Apple (começa com M).'],
     it: ['Nell’app gli acquisti passano dall’App Store.', 'Hai acquistato nell’app per iPhone? Niente email — inserisci solo l’ID ordine dell’email di ricevuta di Apple (inizia con M).'],
+    hi: ['ऐप में ख़रीद App Store से होती है।', 'iPhone ऐप में ख़रीदा? ईमेल की ज़रूरत नहीं — बस Apple की रसीद ईमेल का ऑर्डर ID डालें (M से शुरू होता है)।'],
     ru: ['В приложении оплата идёт через App Store.', 'Купили в приложении на iPhone? Email не нужен — введите только номер заказа из письма-чека Apple (начинается с M).']
   };
   (function () {   // 안드로이드 앱(Capacitor) — 플러그인 KFBilling
@@ -168,6 +174,7 @@
     ar: 'خارج كوريا يُرجى الدفع عبر PayPal (بالدولار) — بحساب PayPal أو بمعظم البطاقات عبر PayPal. خيار KG Inicis أدناه مخصص للبطاقات الصادرة في كوريا.',
     pt: 'Fora da Coreia, pague com PayPal (USD) — com uma conta PayPal ou com a maioria dos cartões pelo PayPal. A opção KG Inicis abaixo é para cartões emitidos na Coreia.',
     it: 'Fuori dalla Corea paga con PayPal (USD) — con un account PayPal o con la maggior parte delle carte tramite PayPal. L’opzione KG Inicis qui sotto è per le carte emesse in Corea.',
+    hi: 'कोरिया के बाहर कृपया PayPal (USD) से भुगतान करें — PayPal खाते से या PayPal के ज़रिए ज़्यादातर कार्डों से। नीचे का KG Inicis विकल्प कोरिया में जारी कार्डों के लिए है।',
     ru: 'За пределами Кореи оплачивайте через PayPal (USD) — аккаунтом PayPal или большинством карт через PayPal. Вариант KG Inicis ниже — для карт, выпущенных в Корее.'
   };
   // ── 결제 시트 ──

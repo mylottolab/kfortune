@@ -2,7 +2,7 @@
 :root{--paper:#F4EEE3;--card:#FBF8F2;--line:#E2D7C5;--line2:#CDBFA9;--ink:#221C16;--mute:#6E6458;--red:#A9322A;--indigo:#23406A;--indigo2:#2E4F7D;--gold:#E7C27A;--soft:#EFE7DA;--on:#F4EEE3;--inkbg:#221C16;--indigoT:#23406A;--shadow:rgba(34,28,22,.45);
 --wood:#2F6B3F;--fire:#A9322A;--earth:#8A6A1F;--metal:#5B5E63;--water:#23406A;
 --wood-bg:#DDEBDF;--fire-bg:#F6DCD7;--earth-bg:#EADFCB;--metal-bg:#E6E6E3;--water-bg:#DCE3EE;
---serif:'Noto Serif KR','Noto Serif JP','Noto Serif SC',serif;--sans:'Noto Sans KR','Noto Sans JP','Noto Sans SC',system-ui,sans-serif}
+--serif:'Noto Serif KR','Noto Serif JP','Noto Serif SC','Noto Serif Devanagari','Kohinoor Devanagari',serif;--sans:'Noto Sans KR','Noto Sans JP','Noto Sans SC',system-ui,'Noto Sans Devanagari','Kohinoor Devanagari',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
 body{min-height:100vh}
