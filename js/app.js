@@ -3,7 +3,7 @@
   'use strict';
   var KF = window.KF;
   var LANGS = [['ko', '한국어', 1], ['en', 'English', 1], ['ja', '日本語', 1], ['zh-Hans', '简体中文', 1], ['zh-Hant', '繁體中文', 1], ['es', 'Español', 1],
-    ['vi', 'Tiếng Việt', 1], ['th', 'ไทย', 1], ['id', 'Bahasa Indonesia', 1], ['de', 'Deutsch', 1], ['fr', 'Français', 1], ['ar', 'العربية', 1], ['ru', 'Русский', 1]];
+    ['vi', 'Tiếng Việt', 1], ['th', 'ไทย', 1], ['id', 'Bahasa Indonesia', 1], ['de', 'Deutsch', 1], ['fr', 'Français', 1], ['ar', 'العربية', 1], ['ru', 'Русский', 1], ['pt', 'Português', 1]];
   // 태어난 곳: [id, 한국어, English, IANA 시간대, 경도]
   // 시각은 그날 그곳에서 실제로 쓰던 시계(서머타임 · 옛 표준시 포함)로 계산 — 브라우저의 세계 시간대 자료(Intl)
   // 한국은 어느 도시나 같은 시간대라 「대한민국」 하나(서울 경도 기준)
@@ -60,7 +60,7 @@
   S.theme = ls('kf_theme') || 'auto';
   function save() { ls('kf_lang', S.lang); ls('kf_profiles', S.profiles); ls('kf_active', S.active); }
   function pickLang() { var n = (navigator.language || 'ko').toLowerCase(); if (n.indexOf('ko') === 0) return 'ko'; if (n.indexOf('ja') === 0) return 'ja';
-    if (n.indexOf('zh') === 0) return /tw|hk|hant|mo/.test(n) ? 'zh-Hant' : 'zh-Hans'; var two = n.slice(0, 2); if (['es', 'de', 'fr', 'id', 'th', 'vi', 'ar', 'ru'].indexOf(two) >= 0) return two; if (two === 'in') return 'id'; return 'en'; }
+    if (n.indexOf('zh') === 0) return /tw|hk|hant|mo/.test(n) ? 'zh-Hant' : 'zh-Hans'; var two = n.slice(0, 2); if (['es', 'de', 'fr', 'id', 'th', 'vi', 'ar', 'ru', 'pt'].indexOf(two) >= 0) return two; if (two === 'in') return 'id'; return 'en'; }
   function TX() { return (window.KF_TXT && (window.KF_TXT[S.lang] || window.KF_TXT.ko)) || {}; }
   function U(k, vars) { var t = TX().ui || {}, v = t[k]; if (v == null) v = (TX().extra || {})[k]; if (v == null) v = ((window.KF_TXT.ko || {}).ui || {})[k]; if (v == null) v = ((window.KF_TXT.ko || {}).extra || {})[k]; if (v == null) return k; return fill(v, vars); }
   function D() { return TX().daily || window.KF_TXT.ko.daily; }
