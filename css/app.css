@@ -296,3 +296,12 @@ body{min-height:0!important}
 .csex .pill{height:auto;min-height:36px;padding:8px 12px;text-align:left;line-height:1.5;white-space:normal}
 .csend{align-self:center;background:none;border:0;text-decoration:underline;padding:8px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.csdots i,.csmic.on{animation:none}}
+
+/* PDF 저장 — 화면 밖에서 밝은 종이 모양으로 그린 뒤 찍어서 PDF로 (밤 모드여도 밝게) */
+.pdfmode{--paper:#F4EEE3;--card:#FBF8F2;--line:#E2D7C5;--line2:#CDBFA9;--ink:#221C16;--mute:#6E6458;--red:#A9322A;--indigo:#23406A;--indigo2:#2E4F7D;--gold:#E7C27A;--soft:#EFE7DA;--on:#F4EEE3;--inkbg:#221C16;--indigoT:#23406A;--shadow:rgba(34,28,22,.45);--wood:#2F6B3F;--fire:#A9322A;--earth:#8A6A1F;--metal:#5B5E63;--water:#23406A;--wood-bg:#DDEBDF;--fire-bg:#F6DCD7;--earth-bg:#EADFCB;--metal-bg:#E6E6E3;--water-bg:#DCE3EE;--serif:'Noto Serif KR','Noto Serif JP','Noto Serif SC','Noto Serif Devanagari','Kohinoor Devanagari',serif;--sans:'Noto Sans KR','Noto Sans JP','Noto Sans SC',system-ui,'Noto Sans Devanagari','Kohinoor Devanagari',sans-serif;--paper:#fff;--card:#fff;--line:#ddd;--line2:#ccc;--ink:#111;--mute:#555;--soft:#f4f4f4;color-scheme:light;position:fixed!important;left:-10000px;top:0;width:720px!important;max-width:none!important;min-height:0!important;padding:20px 24px 24px!important;box-sizing:border-box;background:#fff;color:var(--ink)}
+.pdfmode .tab,.pdfmode .acts,.pdfmode .back,.pdfmode .noprint,.pdfmode .btn,.pdfmode .sheet,.pdfmode .lock .over,.pdfmode .blur{display:none!important}
+.pdfmode .bar{position:static!important;background:none!important;box-shadow:none!important}
+.pdfmode .card,.pdfmode .item{box-shadow:none}
+.pdfmode.hasp1 .wrap>:not(.p1),.pdfmode.hasp1 .bar{display:none!important}
+.pdfmode .phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:6px}
+.pdfmode .pfoot{display:block;text-align:center;font-size:11px;color:#777;margin-top:18px}

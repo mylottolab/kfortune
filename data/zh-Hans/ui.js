@@ -55,3 +55,4 @@ Object.assign(window.KF_TXT["zh-Hans"].ui, {"shop": "购买", "print": "打印·
 Object.assign(window.KF_TXT["zh-Hans"].ui, {"tojPick": "查看其他年份的土亭秘诀", "tojBuyY": "解锁 {y} 年土亭秘诀", "tojFutureNote": "未来年份需单独解锁当年的土亭秘诀。一年使用券包含今年的土亭秘诀。"});
 
 Object.assign(window.KF_TXT["zh-Hans"].ui, { getApp: "下载应用" });
+Object.assign(window.KF_TXT["zh-Hans"].ui, {"pdfSave": "保存为PDF", "pdfSaveApp": "把这个页面做成PDF文件，直接保存到手机（安卓: 下载文件夹 · iPhone: “存储到文件”）。", "pdfSaveWeb": "把这个页面做成PDF文件并直接下载。", "printNow": "打印", "printNowS": "会打开设备的打印界面。可以选择打印机，也可以选择“另存为PDF”。", "pdfMaking": "正在生成PDF… 请稍候。", "pdfSaved": "PDF已保存到下载文件夹: {f}", "pdfDone": "PDF已下载。", "pdfFail": "未能生成PDF，请稍后再试。", "pdfViaPrint": "在打印界面中选择“另存为PDF”代替打印机，即可保存为文件。把应用更新到最新版本即可直接保存。", "appOld": "把应用更新到最新版本即可直接打印和保存。", "shareMaking": "正在生成分享链接…", "shareView": "分享的运势 · 仅供查看", "shareLinkL": "👉 查看页面:"});

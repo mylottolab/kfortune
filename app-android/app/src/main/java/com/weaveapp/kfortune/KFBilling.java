@@ -7,6 +7,7 @@ package com.weaveapp.kfortune;
      buy({sku, accountId})         결제창 (obfuscatedAccountId = 기기번호 → 서버가 주인 확인)
      consume({token})              서버가 확인한 뒤 "소비" → 같은 상품을 또 살 수 있음
      share({text}) · print()       결과 공유(공유 창) · 출력/PDF (2026-11-25 추가)
+     saveFile({name,mime,data})    PDF 바로 저장 (2026-12-15 추가)
    결과는 이벤트 "native" · "prices" 로 넘깁니다(화면이 듣기 전이면 붙잡아 두었다가 넘김).
    🔴 여기서 이용권을 주지 않습니다. 판단은 서버(/api/fortune/google/verify)가 구글에 직접 물어보고 합니다.
    상품(플레이 콘솔 → 한 번 사는 상품): kf_year · kf_saju · kf_toj · kf_jdg · kf_jdgx · kf_c(tt|tv|vt|vv)(1|2) AI 역술가 상담
@@ -169,6 +170,52 @@ public class KFBilling extends Plugin implements PurchasesUpdatedListener {
                 call.resolve();
             } catch (Exception e) { call.reject("print"); }
         });
+    }
+
+    /* PDF 바로 저장 (2026-12-15) — 화면이 만든 PDF(base64)를 받아
+         안드로이드 10 이상: 「다운로드」 폴더에 바로 저장(권한 필요 없음) → {where:"downloads"}
+         그 아래: 공유 창(드라이브 · 파일 · 카카오톡 · 인쇄 앱)으로 넘김 → {where:"share"} */
+    @PluginMethod public void saveFile(PluginCall call) {
+        final String raw = call.getString("name", "KoreanFortune.pdf");
+        final String name = (raw == null || raw.isEmpty() ? "KoreanFortune.pdf" : raw).replaceAll("[\\\\/:*?\"<>|]", "_");
+        final String mime = call.getString("mime", "application/pdf");
+        final String b64 = call.getString("data", "");
+        new Thread(() -> {
+            try {
+                byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                android.content.Context ctx = getContext();
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                    v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                    android.net.Uri uri = ctx.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (uri == null) throw new Exception("insert");
+                    java.io.OutputStream os = ctx.getContentResolver().openOutputStream(uri);
+                    if (os == null) throw new Exception("open");
+                    try { os.write(bytes); } finally { os.close(); }
+                    JSObject r = new JSObject(); r.put("where", "downloads"); call.resolve(r);
+                } else {
+                    java.io.File f = new java.io.File(ctx.getCacheDir(), name);
+                    java.io.FileOutputStream os = new java.io.FileOutputStream(f);
+                    try { os.write(bytes); } finally { os.close(); }
+                    final android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
+                    main.post(() -> {
+                        try {
+                            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                            i.setType(mime);
+                            i.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+                            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            android.content.Intent c = android.content.Intent.createChooser(i, null);
+                            c.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                            c.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            getActivity().startActivity(c);
+                        } catch (Exception e) { /* 공유 창을 못 열면 조용히 */ }
+                    });
+                    JSObject r = new JSObject(); r.put("where", "share"); call.resolve(r);
+                }
+            } catch (Exception e) { call.reject("save"); }
+        }).start();
     }
 
     @PluginMethod public void consume(PluginCall call) {
