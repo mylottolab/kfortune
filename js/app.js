@@ -1693,6 +1693,7 @@
   // 역술가에게 넘길 운세 자료 — 앱의 계산 결과만(글 풀이는 역술가가 직접)
   function csCtx(p, q) {
     var c = chartOf(p), t = todayYMD(), o = { name: String(p.name || '').slice(0, 40), gender: p.gender === 'M' ? 'male' : 'female', today: ymdStr(t), appLanguage: S.lang };
+    if (DOSA) o.appSite = 'askdosa';
     var gz = function (x) { return x ? KF.STEMS[x.s] + KF.BRANCHES[x.b] + '(' + KF.STEMS_KO[x.s] + KF.BRANCHES_KO[x.b] + ')' : 'unknown'; };
     var tg = function (i) { return KF.TEN[i] + '/' + KF.TEN_KEY[i]; };
     var sc = function (s) { return { total: s.total, money: s.money, work: s.work, people: s.people, love: s.love, health: s.health, business: s.business, exam: s.exam, family: s.family }; };

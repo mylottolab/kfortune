@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>공유받은 상담 · 도사님께 물어봐 Ask Dosa</title>
+<meta name="description" content="도사님께 물어봐에서 공유한 상담 화면 (보기 전용) · A shared Ask Dosa reading (view only)">
+<meta property="og:title" content="공유받은 상담 · 도사님께 물어봐">
+<meta property="og:description" content="보기 전용 상담 화면 · Shared Ask Dosa reading (view only)">
+<meta property="og:image" content="https://askdosa.com/img/adv/cheongun.svg">
+<meta name="theme-color" content="#F4EEE3">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  공유 링크 보기 화면 (2026-12-15)
+  · koreanfortune.kr/s.html?id=…  → 서버(/api/fortune/share/:id)에서 화면 글을 받아 「보기 전용」으로 보여 줍니다.
+  · 받은 글은 서버가 이미 스크립트 · 링크 · 입력칸을 모두 지웠고, 여기서도 스크립트가 꺼진 칸(sandbox iframe)에 그립니다.
+  · 사람 등록 · 추가 · 결제 · 메뉴는 없습니다. 위아래로 넘겨 보기만 합니다.
+-->
+<style>
+:root{--paper:#F4EEE3;--card:#FBF8F2;--ink:#221C16;--mute:#6E6458;--line:#E2D7C5;--red:#A9322A;--indigo:#23406A;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#16130F;--card:#211C17;--ink:#EDE4D6;--mute:#A99C8A;--line:#3A3229;--red:#E07A6E;--indigo:#8FB0DB;color-scheme:dark}}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--card)}
+.brand{font:900 17px 'Noto Serif KR',serif;color:var(--red);letter-spacing:.5px}
+.note{font-size:12px;font-weight:700;color:var(--indigo);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ttl{flex-basis:100%;font-size:13px;color:var(--mute);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;display:flex;min-height:0}
+iframe{flex:1;width:100%;height:100%;border:0;background:var(--paper)}
+.msg{margin:48px auto;max-width:420px;padding:0 16px;text-align:center;line-height:1.8;color:var(--mute);font-size:15px}
+footer{padding:6px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><span class="brand">도사님께 물어봐 · Ask Dosa</span><span class="note" id="note">공유받은 상담 · 보기 전용</span><span class="ttl" id="ttl"></span></header>
+<main id="main"><p class="msg" id="msg">운세를 불러오는 중… · Loading…</p></main>
+<footer>Ask Dosa · 도사님께 물어봐 · askdosa.com</footer>
+<script>
+(function () {
+  var API = 'https://my-lotto-lab-api.onrender.com/api/fortune/share/';
+  var id = new URLSearchParams(location.search).get('id') || (location.hash || '').replace(/^#/, '');
+  var msg = document.getElementById('msg');
+  function fail() { msg.textContent = '이 링크는 기간이 지났거나 없는 링크입니다. · This shared link has expired or does not exist.'; }
+  if (!/^[A-Za-z0-9_-]{8,24}$/.test(id || '')) { fail(); return; }
+  var css = new URL('css/app.css?v=20261215t', location.href).href;
+  fetch(API + encodeURIComponent(id)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.ok || typeof j.html !== 'string') { fail(); return; }
+    var lang = String(j.lang || 'ko').replace(/[^A-Za-z-]/g, '') || 'ko';
+    var cls = String(j.cls || 'app').replace(/[^a-z0-9 _-]/gi, '') || 'app';
+    document.documentElement.lang = lang;
+    if (j.note) document.getElementById('note').textContent = String(j.note);
+    if (j.title) { document.getElementById('ttl').textContent = String(j.title); document.title = String(j.title) + ' · Ask Dosa'; }
+    var rtl = /^ar/.test(lang);
+    var doc = '<!doctype html><html lang="' + lang + '"' + (rtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">' +
+      '<link rel="stylesheet" href="' + css + '"><style>html,body{margin:0;background:var(--paper)}.app{padding-bottom:24px!important;min-height:0!important}.pfoot{text-align:center;font-size:11px;color:var(--mute);margin:18px 0 8px}</style></head>' +
+      '<body><div class="' + cls + '">' + j.html + '</div></body></html>';
+    var f = document.createElement('iframe');
+    f.setAttribute('sandbox', '');            // 스크립트 · 양식 · 링크 이동 모두 꺼짐
+    f.setAttribute('referrerpolicy', 'no-referrer');
+    f.setAttribute('title', j.title ? String(j.title) : 'Ask Dosa');
+    f.srcdoc = doc;
+    var main = document.getElementById('main'); main.innerHTML = ''; main.appendChild(f);
+  }, fail);
+})();
+</script>
+</body>
+</html>

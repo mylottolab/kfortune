@@ -5,7 +5,8 @@ set -e
 SRC=$(cd "$(dirname "$0")/.." && pwd); OUT=${1:-$SRC/../askdosa}
 mkdir -p "$OUT"
 find "$OUT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-(cd "$SRC" && git ls-files) | grep -Ev '^(node_modules|app-android|app-ios|intro|test|tools)/|^(index\.html|CNAME|codemagic\.yaml|package(-lock)?\.json)$|^icons/android_' | while read f; do mkdir -p "$OUT/$(dirname "$f")"; cp "$SRC/$f" "$OUT/$f"; done
+(cd "$SRC" && git ls-files) | grep -Ev '^(node_modules|app-android|app-ios|intro|test|tools)/|^(index\.html|CNAME|codemagic\.yaml|package(-lock)?\.json)$|^icons/android_|^dosa/' | while read f; do mkdir -p "$OUT/$(dirname "$f")"; cp "$SRC/$f" "$OUT/$f"; done
 mv "$OUT/dosa.html" "$OUT/index.html"
+cp "$SRC/dosa/privacy.html" "$SRC/dosa/terms.html" "$SRC/dosa/s.html" "$OUT/"   # 도사님께 물어봐 이름의 개인정보처리방침 · 이용약관
 echo askdosa.com > "$OUT/CNAME"
 du -sh "$OUT" | cut -f1

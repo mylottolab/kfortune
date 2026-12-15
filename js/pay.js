@@ -213,7 +213,7 @@
       var em = sheet.querySelector('#pe').value.trim();
       if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(em)) { msg(t('emailErr')); sheet.querySelector('#pe').focus(); return null; }
       ls('kf_email', em);
-      return { uid: uid, product: kind, bkey: p ? A.bkey(p) : null, year: kind === 'toj' || kind === 'move' || /^jdg/.test(kind) ? year : null, topic: /^jdg/.test(kind) || isCs(kind) ? topic : null, game: /^lot/.test(kind) ? game : null, email: em, name: p ? p.name : '', lang: A.lang() };
+      return { uid: uid, product: kind, bkey: p ? A.bkey(p) : null, year: kind === 'toj' || kind === 'move' || /^jdg/.test(kind) ? year : null, topic: /^jdg/.test(kind) || isCs(kind) ? topic : null, game: /^lot/.test(kind) ? game : null, email: em, name: p ? p.name : '', lang: A.lang(), site: window.KF_MODE === 'dosa' ? 'dosa' : undefined };
     };
     function msg(s) { var m = sheet && sheet.querySelector('#pm'); if (m) { m.textContent = s; m.hidden = !s; } }
     sheet.querySelector('#pcard').onclick = function () {
