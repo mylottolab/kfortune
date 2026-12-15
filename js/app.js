@@ -55,6 +55,7 @@
   var READY = LANGS.filter(function (l) { return l[2]; }).map(function (l) { return l[0]; });
   var S = { lang: ls('kf_lang') || pickLang(), profiles: ls('kf_profiles') || [], active: ls('kf_active'), ent: ls('kf_ent') || {} };
   if (READY.indexOf(S.lang) < 0) S.lang = 'en';
+  var DOSA = window.KF_MODE === 'dosa';   // 도사님께 물어봐 (askdosa.com) — 같은 엔진 · 상담만 보이는 집
   var PRO = /[?&]pro=1/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // 시험용(내 컴퓨터에서만)
   if (PRO) S.ent = { sub: '2099-12-31' };
   S.theme = ls('kf_theme') || 'auto';
@@ -176,6 +177,8 @@
   /* ── 화면 ── */
   var app = document.getElementById('app');
   function tab(on) {
+    if (DOSA) { if (on === 'home' && /^#consult/.test(location.hash || '')) on = 'consult'; var dt = [['home', '門', 'tabHome'], ['consult', '相', 'tabPick'], ['mine', '券', 'tabMine'], ['me', '我', 'tabMe']];
+      return '<div class="tab"><nav aria-label="menu" class="n4">' + dt.map(function (x) { return '<a href="#' + x[0] + '" class="' + (on === x[0] ? 'on' : '') + '"><i>' + x[1] + '</i>' + esc(x[2] === 'tabMe' ? U('tabMe') : DT()[x[2]]) + '</a>'; }).join('') + '</nav></div>'; }
     var t = [['home', '今', 'tabToday'], ['saju', '命', 'tabSaju'], ['tojeong', '卦', 'tabTojeong'], ['menu', '全', 'tabMenu'], ['me', '我', 'tabMe']];
     return '<div class="tab"><nav aria-label="menu">' + t.map(function (x) { return '<a href="#' + x[0] + '" class="' + (on === x[0] ? 'on' : '') + '"><i>' + x[1] + '</i>' + esc(U(x[2])) + '</a>'; }).join('') + '</nav></div>';
   }
@@ -195,7 +198,7 @@
     var pp = S.profiles.length ? prof() : null;
     return '<div class="acts">' + (pp ? (compact ? '<button class="ib" data-whosheet="1" aria-haspopup="dialog" aria-label="' + esc(X('whoBtn')) + '" title="' + esc(X('whoBtn')) + '">' + '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3"/></svg>' + '</button>' : '<button class="pill" data-whosheet="1" aria-haspopup="dialog" style="display:flex;align-items:center;gap:6px">' + '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3"/></svg>' + esc(X('whoBtn')) + '</button>') : '') + '<button class="ib" data-theme-toggle="1" aria-label="' + esc(U('themeL')) + '" title="' + esc(U('themeL') + ' · ' + U('themeN')[['auto', 'light', 'dark'].indexOf(S.theme || 'auto')]) + '">' + themeIcon() + '</button>' +
       '<button class="ib" data-langsheet="1" aria-haspopup="dialog" aria-label="' + esc(U('langTitle')) + '" title="' + esc(U('lang')) + '">' + GLOBE + '</button>' +
-      (h === 'pay' || h === 'paid' ? '' : '<a class="buy" href="#pay">' + esc(U('shopAll')) + '</a>') + '</div>';   // 이용권 구매 — 어느 화면에서나 (2026-12-15)
+      (DOSA || h === 'pay' || h === 'paid' ? '' : '<a class="buy" href="#pay">' + esc(U('shopAll')) + '</a>') + '</div>';   // 이용권 구매 — 어느 화면에서나 (2026-12-15)
   }
   function applyTheme() {
     var t = S.theme || 'auto', r = document.documentElement;
@@ -726,8 +729,8 @@
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-plpick]'); if (b) { e.preventDefault(); plPick(+b.dataset.plpick); } });
 
   function vStart() {
-    return '<div class="wrap" style="padding-top:calc(24px + env(safe-area-inset-top,0px));gap:16px">' + (S.profiles.length ? '<a class="back" href="#home" aria-label="back" style="margin-left:-12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>' : '<div class="row" style="justify-content:space-between"><div class="brand"><div class="seal">運</div><b>' + esc(U('app')) + '</b></div>' + langPill() + '</div>') +
-      '<div><div style="font-size:12px;color:var(--red);font-weight:700;letter-spacing:1px">' + esc(U('startKicker')) + '</div><h1>' + esc(U('startTitle')) + '</h1><p class="small" style="font-size:13px;margin:6px 0 4px">' + esc(U('startLead')) + '</p><p style="margin:0;font-size:12.5px;line-height:1.6;color:var(--red);font-weight:700">' + esc(U('startTag')) + '</p></div>' +
+    return '<div class="wrap" style="padding-top:calc(24px + env(safe-area-inset-top,0px));gap:16px">' + (S.profiles.length || DOSA ? '<a class="back" href="#home" aria-label="back" style="margin-left:-12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>' : '<div class="row" style="justify-content:space-between"><div class="brand"><div class="seal">運</div><b>' + esc(U('app')) + '</b></div>' + langPill() + '</div>') +
+      '<div><div style="font-size:12px;color:var(--red);font-weight:700;letter-spacing:1px">' + esc(DOSA ? DT().startK : U('startKicker')) + '</div><h1>' + esc(DOSA ? DT().startT : U('startTitle')) + '</h1><p class="small" style="font-size:13px;margin:6px 0 4px">' + esc(DOSA ? DT().startL : U('startLead')) + '</p><p style="margin:0;font-size:12.5px;line-height:1.6;color:var(--red);font-weight:700">' + esc(DOSA ? '' : U('startTag')) + '</p></div>' +
       '<form id="f" style="display:flex;flex-direction:column;gap:14px" novalidate>' +
       '<label class="f">' + esc(U('name')) + '<input class="in" id="nm" maxlength="20" placeholder="' + esc(U('namePh')) + '" required></label>' +
       '<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="justify-content:space-between"><label for="bd" style="font-size:13px;font-weight:700">' + esc(U('birth')) + '</label><div class="seg" role="group">' +
@@ -741,7 +744,7 @@
       '<div id="plmsg" class="small" hidden></div><div id="plmany" class="plmany" hidden></div>' +
       '<select class="in" id="pllist" hidden><option value="">' + esc(X('plListPick')) + '</option>' + PLACES.map(function (x) { return '<option value="' + x[0] + '">' + esc(plLabel(x)) + '</option>'; }).join('') + '</select></div>' +
       '<div class="small" id="err" style="color:var(--red)" hidden>' + esc(U('errDate')) + '</div>' +
-      '<button class="btn" type="submit">' + esc(U('build')) + '</button><p class="note" style="padding:0">' + esc(U('privacy')) + '</p></form></div>';
+      '<button class="btn" type="submit">' + esc(DOSA ? DT().startBtn : U('build')) + '</button><p class="note" style="padding:0">' + esc(U('privacy')) + '</p></form></div>';
   }
   function submitStart(e) {
     e.preventDefault();
@@ -754,7 +757,8 @@
     if (!tu && bt) { var b = bt.split(':').map(Number); hh = b[0]; mm = b[1]; }
     var p = { id: 'p' + Date.now().toString(36), name: nm, y: a[0], m: a[1], d: a[2], hh: hh, mm: mm, cal: F.cal === 'solar' ? 'solar' : 'lunar', leap: F.leap, gender: F.gender, place: plv };
     try { chartOf(p); } catch (x) { err.hidden = false; return; }
-    S.profiles.push(p); if (R.q === 'gung' && S.active) { G.other = p.id; save(); location.hash = '#gung'; return; } S.active = p.id; save(); location.hash = '#home';
+    S.profiles.push(p); if (R.q === 'gung' && S.active) { G.other = p.id; save(); location.hash = '#gung'; return; } S.active = p.id; save();
+    var back = DOSA && ls('kf_dback'); if (back) { ls('kf_dback', ''); location.hash = back; return; } location.hash = '#home';
   }
 
   /* ── 행운의 번호 · 이사 방향 · 삼재 ── */
@@ -1352,8 +1356,9 @@
   function render() {
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
-    if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge, consult: vConsult, menu: vMenu }[h] || vHome;
+    if (DOSA) { if (!DS_OK[h]) h = 'home'; if (!S.profiles.length && !DS_FREE[h]) h = 'start'; }
+    else if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
+    var v = DOSA ? { home: vDosaHome, mine: vDosaMine, consult: vConsult, me: vMe, start: vStart, about: vAbout, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vDosaHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vDosaHome(); } }[h] : { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge, consult: vConsult, menu: vMenu }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
@@ -1405,7 +1410,7 @@
     c.querySelectorAll('.tab,.acts,.back,.noprint,.btn,button,.sheet,.blur,.lock .over,input,select,textarea,script,iframe,form,#kftoast,#psheet').forEach(function (el) { el.remove(); });
     c.querySelectorAll('nav').forEach(function (el) { var pv = el.previousElementSibling; if (pv && pv.classList.contains('small') && /margin-bottom:\s*-/.test(pv.getAttribute('style') || '')) pv.remove(); el.remove(); });   // 해 · 쪽 고르기 줄과 그 이름표
     if (asText) c.querySelectorAll('a').forEach(function (a) { var sp = document.createElement('span'); if (a.className) sp.className = a.className; if (a.getAttribute('style')) sp.setAttribute('style', a.getAttribute('style')); while (a.firstChild) sp.appendChild(a.firstChild); a.replaceWith(sp); });
-    var f = document.createElement('div'); f.className = 'pfoot'; f.textContent = 'KoreanFortune · 한국전통운세 · koreanfortune.kr'; c.appendChild(f);
+    var f = document.createElement('div'); f.className = 'pfoot'; f.textContent = DOSA ? 'Ask Dosa · 도사님께 물어봐 · askdosa.com' : 'KoreanFortune · 한국전통운세 · koreanfortune.kr'; c.appendChild(f);
     return c;
   }
   function pageTitle() { var bt = app.querySelector('.bar .t'), bs = app.querySelector('.bar .s'); return ((bt ? bt.textContent.trim() : 'KoreanFortune') + (bs ? ' · ' + bs.textContent.trim() : '')).replace(/\s+/g, ' ').slice(0, 100); }
@@ -1418,7 +1423,7 @@
   function savePdf() {
     if (PDF_BUSY) return; PDF_BUSY = true; toastA(U('pdfMaking'), 60000);
     var route = ((location.hash || '#home').slice(1).split('?')[0].replace(/[^a-z0-9-]/gi, '') || 'page').slice(0, 24);   // 파일 이름은 영문(모든 기기에서 안전)
-    var name = 'KoreanFortune-' + route + '-' + ymdStr(todayYMD()).replace(/-/g, '') + '.pdf';
+    var name = (DOSA ? 'AskDosa-' : 'KoreanFortune-') + route + '-' + ymdStr(todayYMD()).replace(/-/g, '') + '.pdf';
     loadJs('js/vendor/html2canvas.min.js').then(function () { return loadJs('js/vendor/jspdf.umd.min.js'); })
       .then(makePdf)
       .then(function (pdf) {
@@ -1483,7 +1488,7 @@
   }
   function shareText(url) {
     var bt = app.querySelector('.bar .t'), txt = shareLead();
-    return '[' + U('shareFrom') + '] ' + (bt ? bt.textContent.trim() : '') + (txt ? '\n' + txt : '') + '\n' + (url ? U('shareLinkL') + ' ' + url : 'https://koreanfortune.kr');
+    return '[' + (DOSA ? DT().brand : U('shareFrom')) + '] ' + (bt ? bt.textContent.trim() : '') + (txt ? '\n' + txt : '') + '\n' + (url ? U('shareLinkL') + ' ' + url : SITE);
   }
   function sendShare(text) {
     var N = window.KFNative, P = natP();
@@ -1662,7 +1667,10 @@
     if (window.KF_PAY) window.KF_PAY.buy(b.getAttribute('data-jgbuy'), p, n, null, s.t);
   });
   /* ── AI 역술가 상담 (#consult) ── 상담 자체는 Supabase 함수 kf-consult, 결제는 KF_PAY ── */
-  function CSX() { return TX().consult || (window.KF_TXT.en || {}).consult || window.KF_TXT.ko.consult; }
+  var CSX_D = {};
+  function CSX() { var c = TX().consult || (window.KF_TXT.en || {}).consult || window.KF_TXT.ko.consult; if (!DOSA) return c;
+    var k = S.lang + '|' + (TX().dosa ? 1 : 0); if (CSX_D[k] && CSX_D[k].src === c) return CSX_D[k].v;   // 도사님께 물어봐: 앱 이름을 바꿔 보임
+    var v = JSON.parse(JSON.stringify(c).replace(/한국전통운세|韓国伝統運勢|韩国传统运势|韓國傳統運勢|KoreanFortune/g, (S.lang === 'ko' ? '이곳' : 'Ask Dosa'))); CSX_D[k] = { src: c, v: v }; return v; }
   var CS_URL = window.KF_CS_URL || 'https://lgwzueyhtxiywoqwshxy.supabase.co/functions/v1/kf-consult';
   var CS_GEN = ['cheongun', 'maehwa', 'baekrok', 'dallae', 'sodam'], CS_SPEC = ['yeonbun', 'geumgang', 'munchang', 'gilji', 'junghwa'];
   var CS_HAN = { cheongun: '雲', maehwa: '梅', baekrok: '鹿', dallae: '福', sodam: '談', yeonbun: '緣', geumgang: '金', munchang: '文', gilji: '吉', junghwa: '和' };
@@ -1670,7 +1678,8 @@
   var CS_MODES = ['tt', 'tv', 'vt', 'vv'];
   var CS = { oid: null, st: null, err: '', busy: '', draft: '', agree: false, typing: false, partner: '', pick: { m: 'tt', t: 1 }, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: null, endAsk: false };
   function csIsKind(k) { return /^c(tt|tv|vt|vv)[12]$/.test(k || ''); }
-  function csAv(k, big) { return '<span class="csav' + (CS_F[k] ? ' f' : '') + (big ? ' big' : '') + '" aria-hidden="true">' + CS_HAN[k] + '</span>'; }
+  function csAv(k, big) { if (DOSA) return '<span class="csav pic' + (big ? ' big' : '') + '" aria-hidden="true"><img src="img/adv/' + k + '.svg" alt=""></span>';
+    return '<span class="csav' + (CS_F[k] ? ' f' : '') + (big ? ' big' : '') + '" aria-hidden="true">' + CS_HAN[k] + '</span>'; }
   function csKindTxt(kind) { var C = CSX(); return C.modes[kind.slice(1, 3)] + ' · ' + C.tiers[kind.slice(3)]; }
   function csSt(oid, v) { var m = ls('kf_csst') || {}; if (v === undefined) return m[oid] || 'ready'; m[oid] = v; ls('kf_csst', m); }
   function csMine(a) { return ((S.ent || {}).cs || []).filter(function (x) { return !a || x.a === a; }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); }); }
@@ -1721,8 +1730,9 @@
   }
   function vConsult() {
     var C = CSX(), p = prof();
-    if (!p) return bar(C.title, '') + '<div class="wrap" style="padding-top:8px"><section class="card"><p>' + esc(C.needPerson) + '</p><a class="btn" href="#start">' + esc(U('start')) + '</a></section></div>' + tab('home');
+    if (!p && !DOSA) return bar(C.title, '') + '<div class="wrap" style="padding-top:8px"><section class="card"><p>' + esc(C.needPerson) + '</p><a class="btn" href="#start">' + esc(U('start')) + '</a></section></div>' + tab('home');
     var oid = qv('o'), a = qv('a');
+    if (DOSA && !oid && !(a && C.adv[a])) return vDosaPick();
     if (oid) return csRoom(oid);
     if (a && C.adv[a]) return csAdv(a);
     var card = function (k) { var x = C.adv[k]; return '<a class="card row csc" href="#consult?a=' + k + '">' + csAv(k) + '<span style="flex:1;min-width:0"><b>' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><br><span class="cst">' + esc(x.t) + '</span><br><span class="small">' + esc(x.s) + '</span></span></a>'; };
@@ -1736,6 +1746,47 @@
       '<h2 style="font-size:17px;margin:6px 4px 0">' + esc(C.specT) + ' <span class="small">' + esc(C.specS) + '</span></h2><section class="list">' + CS_SPEC.map(card).join('') + '</section>' +
       (mine.length ? '' : mineH) + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
   }
+  /* ── 도사님께 물어봐 (DOSA) ── 대문 · 역술가 고르기(고민별 추천) · 내 상담 ── */
+  function DT() { return TX().dosa || (window.KF_TXT.en || {}).dosa || window.KF_TXT.ko.dosa || {}; }
+  var DS_OK = { home: 1, consult: 1, mine: 1, me: 1, start: 1, about: 1, paid: 1, restore: 1 }, DS_FREE = { home: 1, consult: 1, mine: 1, start: 1, about: 1 };
+  var DS_REC = { love: ['yeonbun', 'maehwa'], money: ['geumgang', 'sodam'], work: ['sodam', 'munchang'], move: ['gilji', 'cheongun'], exam: ['munchang', 'baekrok'], family: ['junghwa', 'dallae'], health: ['dallae', 'baekrok'], etc: ['cheongun', 'maehwa'] };
+  function dsLive() { return csMine().filter(function (o) { return csSt(o.oid) !== 'over'; }); }
+  function dsMineRow(x) { var C = CSX(), st = csSt(x.oid), w = csWho(x);
+    return '<a class="item row" style="justify-content:space-between;gap:10px;color:var(--ink)" href="#consult?o=' + encodeURIComponent(x.oid) + '">' + csAv(x.a) + '<span style="flex:1;min-width:0">' + esc((C.adv[x.a] || {}).n || x.a) + ' · ' + esc(csKindTxt(x.p)) + '<br><span class="small">' + esc(w ? w.name : '') + ' · ' + esc(String(x.at || '').slice(0, 10)) + '</span></span><b class="csst ' + st + '">' + esc(C.st[st]) + ' ›</b></a>'; }
+  function vDosaHome() {
+    var T = DT(), C = CSX(), live = dsLive(), all = CS_GEN.concat(CS_SPEC);
+    var faces = all.map(function (k) { return '<a class="dface" href="#consult?a=' + k + '">' + csAv(k) + '<span>' + esc(C.adv[k].n) + '</span></a>'; }).join('');
+    var steps = T.steps.map(function (x, i) { return '<li><b class="dnum">' + (i + 1) + '</b><span><b>' + esc(x.t) + '</b><br><span class="small">' + esc(x.s) + '</span></span></li>'; }).join('');
+    return '<div class="top"><div class="brand"><div class="seal">問</div><b>' + esc(T.brand) + '</b></div>' + acts(false) + '</div>' +
+      '<div class="wrap">' +
+      '<section class="dgate"><div class="dsign"><span class="serif">' + esc(T.brand) + '</span><small>ASK DOSA · ' + esc(T.tagline) + '</small></div>' +
+      '<p>' + esc(T.heroS) + '</p><a class="btn gold" href="#consult">' + esc(T.enter) + '</a><span class="dai">' + esc(T.aiNote) + '</span></section>' +
+      (live.length ? '<section class="list"><h2 style="font-size:16px;margin:0 4px">' + esc(T.liveT) + '</h2>' + live.slice(0, 3).map(dsMineRow).join('') + '</section>' : '') +
+      '<h2 style="font-size:17px;margin:6px 4px 0">' + esc(T.meetT) + '</h2><div class="dfaces">' + faces + '</div>' +
+      '<section class="card"><h2 style="font-size:16px;margin:0 0 10px">' + esc(T.stepsT) + '</h2><ol class="dsteps">' + steps + '</ol></section>' +
+      '<p class="note">' + esc(C.note) + '</p><p class="small" style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener">' + esc(U('privacyL') || 'Privacy') + '</a> · <a href="terms.html" target="_blank" rel="noopener">' + esc(U('terms')) + '</a></p></div>' + tab('home');
+  }
+  function vDosaPick() {
+    var T = DT(), C = CSX(), cat = CS_CATS.indexOf(ls('kf_dcat')) >= 0 ? ls('kf_dcat') : '', rec = cat ? DS_REC[cat] : [];
+    var card = function (k, r) { var x = C.adv[k]; return '<a class="card row csc' + (r ? ' hl' : '') + '" href="#consult?a=' + k + '"' + (r ? ' style="border:2px solid var(--gold)"' : '') + '>' + csAv(k) + '<span style="flex:1;min-width:0"><b>' + esc(x.n) + '</b> ' + (r ? '<span class="csbadge drec">' + esc(T.recB) + '</span> ' : '') + '<span class="csbadge">' + esc(C.aiBadge) + '</span><br><span class="cst">' + esc(x.t) + '</span><br><span class="small">' + esc(x.s) + '</span></span></a>'; };
+    var cats = '<div class="cwcats">' + CS_CATS.map(function (k) { return '<button class="pill' + (cat === k ? ' on' : '') + '" data-dcat="' + k + '" aria-pressed="' + (cat === k) + '">' + esc(C.w.cats[k]) + '</button>'; }).join('') + '</div>';
+    var rest = function (l) { return l.filter(function (k) { return rec.indexOf(k) < 0; }); };
+    return bar(T.pickT, esc(T.pickS)) + '<div class="wrap" style="padding-top:8px"><section class="card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:15.5px">' + esc(T.catQ) + '</b>' + cats + '<span class="small">' + esc(T.catHint) + '</span></section>' +
+      (rec.length ? '<h2 style="font-size:17px;margin:6px 4px 0">' + esc(T.recT) + '</h2><section class="list">' + rec.map(function (k) { return card(k, 1); }).join('') + '</section>' : '') +
+      '<h2 style="font-size:17px;margin:6px 4px 0">' + esc(C.genT) + ' <span class="small">' + esc(C.genS) + '</span></h2><section class="list">' + rest(CS_GEN).map(function (k) { return card(k); }).join('') + '</section>' +
+      '<h2 style="font-size:17px;margin:6px 4px 0">' + esc(C.specT) + ' <span class="small">' + esc(C.specS) + '</span></h2><section class="list">' + rest(CS_SPEC).map(function (k) { return card(k); }).join('') + '</section>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:6px"><div class="small">' + esc(C.limit) + '</div></section><p class="note">' + esc(C.note) + '</p></div>' + tab('consult');
+  }
+  function vDosaMine() {
+    var T = DT(), C = CSX(), mine = csMine();
+    return bar(T.mineT, '') + '<div class="wrap" style="padding-top:8px">' + (mine.length ? '<section class="list">' + mine.slice(0, 40).map(dsMineRow).join('') + '</section><p class="small" style="padding:0 4px">' + esc(T.mineNote) + '</p>'
+      : '<section class="card" style="display:flex;flex-direction:column;gap:10px"><p style="margin:0">' + esc(C.mineNone) + '</p><a class="btn" href="#consult">' + esc(T.enter) + '</a></section>') +
+      '<a class="btn ghost" href="#restore">' + esc(T.restore) + '</a></div>' + tab('mine');
+  }
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-dcat]'); if (!b) return;
+    var k = b.getAttribute('data-dcat'); ls('kf_dcat', ls('kf_dcat') === k ? '' : k); render();
+  });
   function csNotice(open) { var C = CSX(); return '<section class="card csnote"><b style="font-size:15px">' + esc(C.noticeT) + '</b><ol>' + C.notice.slice(0, open ? 99 : 4).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
     (open ? '' : '<details><summary class="small">' + esc(C.noticeMore) + '</summary><ol start="5">' + C.notice.slice(4).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></details>') + '</section>'; }
   function csAdv(k) {
@@ -1743,14 +1794,14 @@
     var own = csMine(k).filter(function (o) { return csSt(o.oid) !== 'over'; });
     var modes = CS_MODES.map(function (md) { return '<button class="csopt' + (md === m ? ' on' : '') + '" data-csm="' + md + '" aria-pressed="' + (md === m) + '"><b>' + esc(C.modes[md]) + '</b><small>' + esc(C.modeS[md]) + '</small></button>'; }).join('');
     var tiers = [1, 2].map(function (tt) { return '<button class="csopt' + (tt === t ? ' on' : '') + '" data-cst="' + tt + '" aria-pressed="' + (tt === t) + '"><b>' + esc(C.tiers[tt]) + ' · <span data-price="c' + m + tt + '">—</span></b><small>' + esc(C.tierS[tt]) + '</small></button>'; }).join('');
-    return bar(x.n, esc(x.t), 'consult') + '<div class="wrap" style="padding-top:8px">' +
-      '<section class="card" style="display:flex;gap:14px;align-items:center">' + csAv(k, 1) + '<div style="flex:1;min-width:0"><b style="font-size:19px" class="serif">' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><div class="cst" style="margin-top:4px">' + esc(x.t) + '</div><div style="font-size:14px;line-height:1.7;margin-top:6px">' + esc(x.s) + '</div></div></section>' +
+    return bar(x.n, esc(x.t), 'consult') + '<div class="wrap" style="padding-top:8px">' + (DOSA ? '<div class="dosabig">' + csAv(k, 1) + '</div>' : '') +
+      '<section class="card" style="display:flex;gap:14px;align-items:center">' + (DOSA ? '' : csAv(k, 1)) + '<div style="flex:1;min-width:0"><b style="font-size:19px" class="serif">' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><div class="cst" style="margin-top:4px">' + esc(x.t) + '</div><div style="font-size:14px;line-height:1.7;margin-top:6px">' + esc(x.s) + '</div></div></section>' +
       (own.length ? '<section class="list"><div class="small" style="padding:0 4px">✓ ' + esc(C.owned) + '</div>' + own.map(function (o) { var w = csWho(o); return '<a class="btn" href="#consult?o=' + encodeURIComponent(o.oid) + '">' + esc(C.st[csSt(o.oid)]) + ' · ' + esc(csKindTxt(o.p)) + (w ? ' · ' + esc(w.name) : '') + ' ›</a>'; }).join('') + '</section>' : '') +
-      '<section class="card" style="display:flex;flex-direction:column;gap:12px"><label class="jgf"><span>' + esc(C.who) + '</span><span class="row" style="justify-content:space-between;gap:8px"><b>' + esc(p.name) + '</b>' + (S.profiles.length > 1 ? '<button class="pill" data-whosheet="1">' + esc(X('whoBtn')) + '</button>' : '') + '</span></label>' +
+      '<section class="card" style="display:flex;flex-direction:column;gap:12px"><label class="jgf"><span>' + esc(C.who) + '</span><span class="row" style="justify-content:space-between;gap:8px">' + (p ? '<b>' + esc(p.name) + '</b>' : '<span class="small">' + esc(DT().noWho) + '</span>') + (S.profiles.length > 1 ? '<button class="pill" data-whosheet="1">' + esc(X('whoBtn')) + '</button>' : '') + '</span></label>' +
       '<div class="jgf"><span>' + esc(C.modeT) + '</span><div class="csopts">' + modes + '</div></div>' +
       '<div class="jgf"><span>' + esc(C.tierT) + '</span><div class="csopts two1">' + tiers + '</div></div>' +
       '<div class="small">' + esc(C.limit) + '<br>' + esc(C.prep) + '</div>' +
-      '<button class="btn" data-csbuy="' + kind + '"><span>' + esc(C.buy) + ' · <span data-price="' + kind + '">—</span></span></button></section>' +
+      '<button class="btn" data-csbuy="' + kind + '"><span>' + esc(DOSA ? DT().buy : C.buy) + ' · <span data-price="' + kind + '">—</span></span></button></section>' +
       '<section class="card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">' + esc(C.examples) + '</b>' + x.q.map(function (s) { return '<div class="item" style="font-size:14px">“' + esc(s) + '”</div>'; }).join('') + '</section>' +
       csNotice(false) + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
   }
@@ -1799,7 +1850,7 @@
   /* ── 대기실: 번호표 · 접수지 · 문서 올리기 ── */
   var CW_BASE = 180, CW_MIN = 90, CW_ADD = 180, CW_ADDMAX = 4;   // 기본 3분 · 접수하면 최소 1분 30초 · 3분씩 최대 4번(모두 15분)
   var CS_CATS = ['love', 'money', 'work', 'move', 'exam', 'family', 'health', 'etc'];
-  function cwGet(oid) { var m = ls('kf_csw') || {}; return m[oid] || { place: '', cat: '', q: '', add: 0, sub: 0 }; }
+  function cwGet(oid) { var m = ls('kf_csw') || {}; return m[oid] || { place: '', cat: DOSA && CS_CATS.indexOf(ls('kf_dcat')) >= 0 ? ls('kf_dcat') : '', q: '', add: 0, sub: 0 }; }
   function cwSet(oid, w) { var m = ls('kf_csw') || {}; m[oid] = w; var k = Object.keys(m); if (k.length > 30) delete m[k[0]]; ls('kf_csw', m); }
   function cwEnd(st, w) {
     var t0 = Date.parse(st.ticket_at) || Date.now(), end = t0 + (CW_BASE + CW_ADD * (w.add || 0)) * 1000;
@@ -1988,7 +2039,7 @@
     var d = b.dataset;
     if (d.csm) { CS.pick.m = d.csm; return render(); }
     if (d.cst) { CS.pick.t = +d.cst; return render(); }
-    if (d.csbuy) { var p = prof(), a = qv('a'); if (!p) { location.hash = '#start'; return; } ls('kf_cso', '#consult?a=' + a); if (window.KF_PAY) window.KF_PAY.buy(d.csbuy, p, null, null, a); return; }
+    if (d.csbuy) { var p = prof(), a = qv('a'); if (!p) { if (DOSA) ls('kf_dback', '#consult?a=' + a); location.hash = '#start'; return; } ls('kf_cso', '#consult?a=' + a); if (window.KF_PAY) window.KF_PAY.buy(d.csbuy, p, null, null, a); return; }
     if (d.csstart) return csStart();
     if (d.csreload) { CS.oid = null; return render(); }
     if (d.cssend) { var q = document.getElementById('csq'), tx = q ? q.value.trim() : ''; if (!tx) { if (q) q.focus(); return; } csUnlock(); return csAsk(tx.slice(0, 500)); }
@@ -2036,7 +2087,7 @@
   function setLang(l) {
     S.lang = l; save();
     if (window.KF_TXT[l] || l === 'ko') return render();
-    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir', 'ddi2', 'star', 'tarot', 'judge', 'consult'], n = files.length;
+    var files = ['ui', 'daily', 'saju', 'ilju', 'toj', 'gung', 'extra', 'area6', 'ddi', 'dream', 'pick', 'name', 'dir', 'ddi2', 'star', 'tarot', 'judge', 'consult'].concat(DOSA ? ['dosa'] : []), n = files.length;
     window.KF_TXT[l] = window.KF_TXT[l] || {};
     files.forEach(function (f) { var s = document.createElement('script'); s.src = 'data/' + l + '/' + f + '.js?v=' + (window.KF_VER || 1); s.onload = s.onerror = function () { if (--n === 0) render(); }; document.head.appendChild(s); });
   }

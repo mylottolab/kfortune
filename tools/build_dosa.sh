@@ -1,0 +1,11 @@
+#!/bin/sh
+# 도사님께 물어봐 (askdosa.com) 배포용 폴더 만들기 — 한국전통운세 엔진 · 글 · 상담을 그대로 나눠 씀
+# 쓰는 법: sh tools/build_dosa.sh [../askdosa]
+set -e
+SRC=$(cd "$(dirname "$0")/.." && pwd); OUT=${1:-$SRC/../askdosa}
+mkdir -p "$OUT"
+find "$OUT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+(cd "$SRC" && git ls-files) | grep -Ev '^(node_modules|app-android|app-ios|intro|test|tools)/|^(index\.html|CNAME|codemagic\.yaml|package(-lock)?\.json)$|^icons/android_' | while read f; do mkdir -p "$OUT/$(dirname "$f")"; cp "$SRC/$f" "$OUT/$f"; done
+mv "$OUT/dosa.html" "$OUT/index.html"
+echo askdosa.com > "$OUT/CNAME"
+du -sh "$OUT" | cut -f1

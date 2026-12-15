@@ -1,0 +1,26 @@
+/* 도사님께 물어봐 (Ask Dosa) — 한국전통운세 화면 위에 얹는 점집 꾸밈 */
+.tab nav.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.csav.pic{background:none;padding:0;overflow:hidden;border:2px solid var(--gold)}
+.csav.pic img{width:100%;height:100%;display:block}
+.csb .csav.pic{border-width:1.5px}
+.dosabig{display:flex;justify-content:center;padding-top:4px}
+.dosabig .csav.big{width:132px;height:132px;border-width:3px}
+.dgate{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:22px 18px 18px;border-radius:20px;color:#F4EEE3;
+  background:linear-gradient(180deg,#3A2A1E 0%,#2A1E15 100%);box-shadow:inset 0 0 0 1px rgba(231,194,122,.35)}
+.dgate::before{content:"";position:absolute;inset:8px;border:1px solid rgba(231,194,122,.28);border-radius:14px;pointer-events:none}
+.dsign{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 22px;background:#1C140E;border:2px solid #C9A040;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.dsign span{font-size:28px;font-weight:900;letter-spacing:2px;color:#F2D27A;line-height:1.2}
+.dsign small{font-size:10.5px;letter-spacing:1.6px;color:#CDB78A}
+.dgate p{margin:0;font-size:14.5px;line-height:1.75;max-width:34em;text-wrap:balance}
+.dgate .btn{width:100%;max-width:340px;font-size:16.5px}
+.dai{font-size:11.5px;color:#CDB78A}
+.dfaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
+.dface{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font-size:11.5px;text-align:center;line-height:1.3}
+.dface .csav{width:58px;height:58px}
+.dsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.dsteps li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.55}
+.dnum{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#FBF8F2;display:flex;align-items:center;justify-content:center;font:700 13px var(--sans)}
+.csbadge.drec{background:var(--gold);color:#221C16}
+@media (max-width:360px){.dfaces{grid-template-columns:repeat(4,minmax(0,1fr))}.dsign span{font-size:24px}}
+@media print{.dgate{background:#fff;color:#111}}
+:lang(ko) .wrap,:lang(ko) .dgate{word-break:keep-all;overflow-wrap:anywhere}
