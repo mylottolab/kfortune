@@ -840,34 +840,144 @@
     var w = RES[h] && app.querySelector('.wrap');
     if (w) { var d = document.createElement('div'); d.className = 'two noprint'; d.innerHTML = '<button class="btn ghost" data-print="1">🖨 ' + esc(U('print')) + '</button><button class="btn ghost" data-share="1">↗ ' + esc(U('share')) + '</button>'; w.appendChild(d); }
   }
-  /* 출력 · PDF — 웹은 인쇄 창(→ PDF로 저장), 앱은 기기의 인쇄 기능 */
+  /* 출력 · PDF (2026-12-15 바꿈) — 누르면 고르는 창: 🖨 인쇄하기 / ⬇ PDF로 저장
+     · 인쇄: 웹은 인쇄 창, 앱은 기기 인쇄 창(프린터 · 「PDF로 저장」)
+     · PDF로 저장: 화면을 밝은 종이 모양으로 그려 PDF 파일을 만든 뒤
+         앱 — 안드로이드 10 이상은 「다운로드」에 바로 저장, 아이폰은 「파일에 저장 · 프린트 · 카카오톡」 창
+         웹 — 바로 내려받기
+       예전 앱(파일 저장 기능 없음)은 기기 인쇄 창으로 넘기며 「PDF로 저장」을 고르라고 알려 줍니다 */
+  function natP() { var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin ? C.registerPlugin('KFBilling') : null; }
+  function inApp() { return !!(window.KFNative || natP()); }
   function doPrint() {
+    var old = document.getElementById('psheet'); if (old) old.remove();
+    var d = document.createElement('div'); d.className = 'sheet'; d.id = 'psheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px"><b class="serif" style="font-size:18px">' + esc(U('print')) + '</b>' +
+      '<button class="choice" data-pp="pdf" style="text-align:left;padding:14px;display:flex;flex-direction:column;gap:4px"><b style="font-size:16px">⬇ ' + esc(U('pdfSave')) + '</b><span class="small">' + esc(U(inApp() ? 'pdfSaveApp' : 'pdfSaveWeb')) + '</span></button>' +
+      '<button class="choice" data-pp="print" style="text-align:left;padding:14px;display:flex;flex-direction:column;gap:4px"><b style="font-size:16px">🖨 ' + esc(U('printNow')) + '</b><span class="small">' + esc(U('printNowS')) + '</span></button>' +
+      '<button class="btn ghost" data-close="1">' + esc(U('close')) + '</button></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-pp]');
+      if (b) { d.remove(); if (b.dataset.pp === 'pdf') savePdf(); else runPrint(); return; }
+      if (ev.target === d || ev.target.closest('[data-close]')) d.remove();
+    });
+  }
+  function runPrint() {
     var N = window.KFNative;
     if (N && N.print) { N.print(); return; }
-    var C = window.Capacitor;
-    if (C && C.isNativePlatform && C.isNativePlatform()) {
-      var P = C.registerPlugin ? C.registerPlugin('KFBilling') : null;
-      if (P && P.print) { P.print().catch(function () { toastA(U('printApp')); }); return; }
-      toastA(U('printApp')); return;
-    }
+    var P = natP();
+    if (P) { P.print().catch(function () { toastA(U('appOld')); }); return; }
     window.print();
   }
-  /* 공유 — 휴대폰의 공유 창(카카오톡 · 부름누름 · 바로너 · 가림콜 · 단톡방 …), 안 되면 복사 */
-  function shareText() {
-    var bt = app.querySelector('.bar .t'), lead = app.querySelector('.lead') || app.querySelector('.story p') || app.querySelector('.ink .serif');
-    var txt = (lead ? lead.textContent.trim() : '').replace(/\s+/g, ' ');
-    if (txt.length > 160) txt = txt.slice(0, 158) + '…';
-    return '[' + U('shareFrom') + '] ' + (bt ? bt.textContent.trim() : '') + (txt ? '\n' + txt : '') + '\nhttps://koreanfortune.kr';
+  // 보이는 화면을 복사해 버튼 · 입력칸 · 잠긴(흐린) 글 · 메뉴를 뺀 것 — PDF와 공유 링크가 함께 씀
+  function cleanClone(asText) {
+    var c = app.cloneNode(true); c.removeAttribute('id');
+    c.querySelectorAll('.tab,.acts,.back,.noprint,.btn,button,.sheet,.blur,.lock .over,input,select,textarea,script,iframe,form,#kftoast,#psheet').forEach(function (el) { el.remove(); });
+    c.querySelectorAll('nav').forEach(function (el) { var pv = el.previousElementSibling; if (pv && pv.classList.contains('small') && /margin-bottom:\s*-/.test(pv.getAttribute('style') || '')) pv.remove(); el.remove(); });   // 해 · 쪽 고르기 줄과 그 이름표
+    if (asText) c.querySelectorAll('a').forEach(function (a) { var sp = document.createElement('span'); if (a.className) sp.className = a.className; if (a.getAttribute('style')) sp.setAttribute('style', a.getAttribute('style')); while (a.firstChild) sp.appendChild(a.firstChild); a.replaceWith(sp); });
+    var f = document.createElement('div'); f.className = 'pfoot'; f.textContent = 'KoreanFortune · 한국전통운세 · koreanfortune.kr'; c.appendChild(f);
+    return c;
   }
-  function doShare() {
-    var text = shareText(), N = window.KFNative, C = window.Capacitor;
+  function pageTitle() { var bt = app.querySelector('.bar .t'), bs = app.querySelector('.bar .s'); return ((bt ? bt.textContent.trim() : 'KoreanFortune') + (bs ? ' · ' + bs.textContent.trim() : '')).replace(/\s+/g, ' ').slice(0, 100); }
+  var JS_LOADED = {};
+  function loadJs(src) {
+    if (!JS_LOADED[src]) JS_LOADED[src] = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = function () { delete JS_LOADED[src]; no(new Error('load')); }; document.head.appendChild(sc); });
+    return JS_LOADED[src];
+  }
+  var PDF_BUSY = false;
+  function savePdf() {
+    if (PDF_BUSY) return; PDF_BUSY = true; toastA(U('pdfMaking'), 60000);
+    var route = ((location.hash || '#home').slice(1).split('?')[0].replace(/[^a-z0-9-]/gi, '') || 'page').slice(0, 24);   // 파일 이름은 영문(모든 기기에서 안전)
+    var name = 'KoreanFortune-' + route + '-' + (function (t) { return t.y + ('0' + t.m).slice(-2) + ('0' + t.d).slice(-2); })(todayYMD()) + '.pdf';
+    loadJs('js/vendor/html2canvas.min.js').then(function () { return loadJs('js/vendor/jspdf.umd.min.js'); })
+      .then(makePdf)
+      .then(function (pdf) {
+        PDF_BUSY = false;
+        var N = window.KFNative, P = natP();
+        if (N && N.saveFile) { N.saveFile(name, pdf.output('datauristring').split(',')[1]); hideToast(); return; }
+        if (N && N.print) { toastA(U('pdfViaPrint')); N.print(); return; }   // 예전 아이폰 앱
+        if (P) {
+          P.saveFile({ name: name, mime: 'application/pdf', data: pdf.output('datauristring').split(',')[1] })
+            .then(function (r) { if (r && r.where === 'downloads') toastA(fill(U('pdfSaved'), { f: name })); else hideToast(); },
+              function () { toastA(U('pdfViaPrint')); P.print().catch(function () { toastA(U('appOld')); }); });   // 예전 안드로이드 앱
+          return;
+        }
+        var url = URL.createObjectURL(pdf.output('blob')), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+        toastA(U('pdfDone'));
+      })
+      .catch(function () { PDF_BUSY = false; toastA(U('pdfFail')); });
+  }
+  function makePdf() {
+    var box = cleanClone(false); box.className = 'app pdfmode' + (app.classList.contains('hasp1') ? ' hasp1' : '');
+    box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box);
+    var done = function () { box.remove(); };
+    return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+      var W = box.offsetWidth, H = box.scrollHeight, top0 = box.getBoundingClientRect().top;
+      var scale = Math.max(1, Math.min(2, Math.sqrt(15e6 / (W * Math.max(H, 1)))));
+      // 쪽을 나눌 자리: 카드 · 문단이 끝나는 곳 (글줄 한가운데서 잘리지 않게)
+      var cuts = [];
+      box.querySelectorAll('.card,.item,section,article,p,h2,h3,li,.row,.story>*,.p1>*').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.height > 0) cuts.push(r.bottom - top0 + 4); });
+      cuts.sort(function (x, y) { return x - y; });
+      return window.html2canvas(box, { scale: scale, backgroundColor: '#ffffff', logging: false, useCORS: true, windowWidth: W }).then(function (cv) {
+        done();
+        var J = window.jspdf.jsPDF, pdf = new J({ unit: 'pt', format: 'a4', compress: true });
+        var pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight(), m = 24, iw = pw - 2 * m;
+        var k = iw / W, pageCss = (ph - 2 * m) / k, y = 0, first = true;
+        while (y < H - 2) {
+          var lim = y + pageCss, end = lim;
+          if (lim < H) { var best = 0; cuts.forEach(function (c) { if (c > y + pageCss * 0.45 && c <= lim) best = c; }); if (best) end = best; } else end = H;
+          var sc = document.createElement('canvas'), sh = Math.round((end - y) * scale);
+          sc.width = cv.width; sc.height = Math.max(1, sh);
+          var g = sc.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, sc.width, sc.height);
+          g.drawImage(cv, 0, Math.round(y * scale), cv.width, sh, 0, 0, cv.width, sh);
+          if (!first) pdf.addPage(); first = false;
+          pdf.addImage(sc.toDataURL('image/jpeg', 0.9), 'JPEG', m, m, iw, (end - y) * k);
+          y = end;
+        }
+        return pdf;
+      }, function (e) { done(); throw e; });
+    });
+  }
+  /* 공유 (2026-12-15 바꿈) — 보고 있는 화면을 그대로 「보기 전용」 링크로 (koreanfortune.kr/s.html?id=…)
+     받는 사람은 위아래로 넘겨 보기만 하고, 사람 등록 · 추가 · 결제 · 메뉴는 없습니다.
+     링크를 못 만들면 예전처럼 글 + 홈페이지 주소로 */
+  var SHARE_API = window.KF_SHARE_API || 'https://my-lotto-lab-api.onrender.com/api/fortune/share';
+  var SITE = window.KF_SITE || 'https://koreanfortune.kr';
+  var SHARED = {};
+  function shareLead() {
+    var lead = app.querySelector('.lead') || app.querySelector('.story p') || app.querySelector('.ink .serif');
+    var txt = (lead ? lead.textContent.trim() : '').replace(/\s+/g, ' ');
+    return txt.length > 160 ? txt.slice(0, 158) + '…' : txt;
+  }
+  function shareText(url) {
+    var bt = app.querySelector('.bar .t'), txt = shareLead();
+    return '[' + U('shareFrom') + '] ' + (bt ? bt.textContent.trim() : '') + (txt ? '\n' + txt : '') + '\n' + (url ? U('shareLinkL') + ' ' + url : 'https://koreanfortune.kr');
+  }
+  function sendShare(text) {
+    var N = window.KFNative, P = natP();
     if (N && N.share) { N.share(text); return; }
-    if (C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin) {
-      var P = C.registerPlugin('KFBilling');
-      P.share({ text: text }).catch(function () { copyText(text); }); return;
-    }
+    if (P) { P.share({ text: text }).catch(function () { copyText(text); }); return; }
     if (navigator.share) { navigator.share({ title: 'KoreanFortune', text: text }).catch(function () {}); return; }
     copyText(text);
+  }
+  function doShare() {
+    var c = cleanClone(true), html = c.innerHTML, key = S.lang + '|' + html.length + '|' + html.slice(0, 200) + html.slice(-400);
+    if (SHARED[key]) { sendShare(shareText(SHARED[key])); return; }
+    toastA(U('shareMaking'), 20000);
+    var cls = 'app' + (app.classList.contains('hasp1') ? ' hasp1' : '');
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    fetch(SHARE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ html: html, lang: S.lang, title: pageTitle(), note: U('shareView'), cls: cls, uid: ls('kf_uid') || '' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        clearTimeout(tm);
+        if (!j || !j.ok || !j.id) throw new Error('share');
+        var url = SITE + '/s.html?id=' + encodeURIComponent(j.id);
+        SHARED[key] = url; hideToast(); sendShare(shareText(url));
+      })
+      .catch(function () { clearTimeout(tm); hideToast(); sendShare(shareText('')); });
   }
   function copyText(text) {
     var ok = function () { toastA(U('copied')); };
@@ -875,10 +985,11 @@
     else { fallbackCopy(text); ok(); }
   }
   function fallbackCopy(text) { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
-  function toastA(msg) {
+  function hideToast() { var el = document.getElementById('kftoast'); if (el) { clearTimeout(el._t); el.hidden = true; } }
+  function toastA(msg, ms) {
     var el = document.getElementById('kftoast');
     if (!el) { el = document.createElement('div'); el.id = 'kftoast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:420px;width:calc(100% - 32px);background:#221C16;color:#F4EEE3;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.25)'; document.body.appendChild(el); }
-    el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; }, 4200);
+    el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; }, ms || 4200);
   }
   window.KF_APP = { U: U, esc: esc, bkey: bkey, render: render, lang: function () { return S.lang; }, prof: prof,
     setEnt: function (e) { if (PRO) return; e = e || {}; if (JSON.stringify(e) === JSON.stringify(S.ent)) return; S.ent = e; ls('kf_ent', S.ent); var h = (location.hash || '').slice(1).split('?')[0]; if (h !== 'start' && h !== 'restore') render(); } };

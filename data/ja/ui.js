@@ -55,3 +55,4 @@ Object.assign(window.KF_TXT["ja"].ui, {"shop": "購入", "print": "印刷・PDF"
 Object.assign(window.KF_TXT["ja"].ui, {"tojPick": "ほかの年の土亭秘訣を見る", "tojBuyY": "{y}年の土亭秘訣を開く", "tojFutureNote": "先の年は、その年の土亭秘訣を個別に開きます。1年利用券には今年の土亭秘訣が含まれます。"});
 
 Object.assign(window.KF_TXT["ja"].ui, { getApp: "アプリで使う" });
+Object.assign(window.KF_TXT["ja"].ui, {"pdfSave": "PDFで保存", "pdfSaveApp": "この画面をPDFファイルにしてスマホに保存します（Android: ダウンロードフォルダ · iPhone: 「ファイルに保存」）。", "pdfSaveWeb": "この画面をPDFファイルにしてすぐにダウンロードします。", "printNow": "印刷する", "printNowS": "端末の印刷画面が開きます。プリンターを選ぶか「PDFとして保存」を選べます。", "pdfMaking": "PDFを作成中です… 少々お待ちください。", "pdfSaved": "ダウンロードフォルダにPDFを保存しました: {f}", "pdfDone": "PDFをダウンロードしました。", "pdfFail": "PDFを作成できませんでした。少ししてからもう一度お試しください。", "pdfViaPrint": "印刷画面でプリンターの代わりに「PDFとして保存」を選ぶとファイルに保存できます。アプリを最新版に更新するとすぐに保存できます。", "appOld": "アプリを最新版に更新すると、すぐに印刷 · 保存できます。", "shareMaking": "共有リンクを作成中…", "shareView": "共有された運勢 · 閲覧のみ", "shareLinkL": "👉 画面を見る:"});

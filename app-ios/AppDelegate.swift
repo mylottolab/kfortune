@@ -70,6 +70,19 @@ final class KFBridge: NSObject, WKScriptMessageHandler {
         pc.printFormatter = wv.viewPrintFormatter()
         pc.present(animated: true, completionHandler: nil)
     }
+    /* PDF 바로 저장 (2026-12-15) — 화면이 만든 PDF를 파일로 만들어 공유 창에 띄웁니다
+       → 「파일에 저장」(바로 내려받기) · 「프린트」(바로 인쇄) · 카카오톡 등 */
+    func saveFile(name: String, base64: String) {
+        guard let top = topController(), let data = Data(base64Encoded: base64, options: .ignoreUnknownCharacters), !data.isEmpty else { return }
+        let bad = CharacterSet(charactersIn: "/\\:*?\"<>|")
+        var safe = name.components(separatedBy: bad).joined(separator: "_")
+        if safe.isEmpty { safe = "KoreanFortune.pdf" }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(safe)
+        do { try data.write(to: url, options: .atomic) } catch { return }
+        let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let pop = vc.popoverPresentationController { pop.sourceView = top.view; pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.maxY - 80, width: 1, height: 1) }
+        top.present(vc, animated: true)
+    }
     private weak var attachedWeb: WKWebView?
     private var xWatch: NSKeyValueObservation?
 
@@ -93,7 +106,8 @@ final class KFBridge: NSObject, WKScriptMessageHandler {
         buy: function(sku, account){ post({ act: 'buy', sku: String(sku || ''), account: String(account || '') }); },
         consume: function(token){ post({ act: 'finish', token: String(token || '') }); },
         share: function(text){ post({ act: 'share', text: String(text || '') }); },
-        print: function(){ post({ act: 'print' }); }
+        print: function(){ post({ act: 'print' }); },
+        saveFile: function(name, data){ post({ act: 'saveFile', name: String(name || ''), data: String(data || '') }); }
       };
       /* 우리 사이트 주소를 새 창으로 열면 사파리로 튀어 나가지 않게 같은 화면에서 엽니다 */
       var OWN = /^(https?:)?\/\/((www\.)?koreanfortune\.kr)(\/|$)/i;
@@ -139,6 +153,7 @@ final class KFBridge: NSObject, WKScriptMessageHandler {
         case "finish": KFStore.shared.finish(token: (m["token"] as? String) ?? "")
         case "share": DispatchQueue.main.async { self.share((m["text"] as? String) ?? "") }
         case "print": DispatchQueue.main.async { self.printPage() }
+        case "saveFile": DispatchQueue.main.async { self.saveFile(name: (m["name"] as? String) ?? "", base64: (m["data"] as? String) ?? "") }
         default: break
         }
     }

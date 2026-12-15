@@ -55,3 +55,4 @@ Object.assign(window.KF_TXT["zh-Hant"].ui, {"shop": "購買", "print": "列印·
 Object.assign(window.KF_TXT["zh-Hant"].ui, {"tojPick": "查看其他年份的土亭秘訣", "tojBuyY": "解鎖 {y} 年土亭秘訣", "tojFutureNote": "未來年份需單獨解鎖當年的土亭秘訣。一年使用券包含今年的土亭秘訣。"});
 
 Object.assign(window.KF_TXT["zh-Hant"].ui, { getApp: "下載 App" });
+Object.assign(window.KF_TXT["zh-Hant"].ui, {"pdfSave": "儲存為PDF", "pdfSaveApp": "把這個頁面做成PDF檔案，直接儲存到手機（安卓: 下載資料夾 · iPhone: “儲存到檔案”）。", "pdfSaveWeb": "把這個頁面做成PDF檔案並直接下載。", "printNow": "列印", "printNowS": "會開啟裝置的列印介面。可以選擇印表機，也可以選擇“另存為PDF”。", "pdfMaking": "正在生成PDF… 請稍候。", "pdfSaved": "PDF已儲存到下載資料夾: {f}", "pdfDone": "PDF已下載。", "pdfFail": "未能生成PDF，請稍後再試。", "pdfViaPrint": "在列印介面中選擇“另存為PDF”代替印表機，即可儲存為檔案。把應用更新到最新版本即可直接儲存。", "appOld": "把應用更新到最新版本即可直接列印和儲存。", "shareMaking": "正在生成分享連結…", "shareView": "分享的運勢 · 僅供檢視", "shareLinkL": "👉 檢視頁面:"});
