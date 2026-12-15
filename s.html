@@ -46,7 +46,7 @@ footer{padding:6px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
   var msg = document.getElementById('msg');
   function fail() { msg.textContent = '이 링크는 기간이 지났거나 없는 링크입니다. · This shared link has expired or does not exist.'; }
   if (!/^[A-Za-z0-9_-]{8,24}$/.test(id || '')) { fail(); return; }
-  var css = new URL('css/app.css?v=20261215s', location.href).href;
+  var css = new URL('css/app.css?v=20261215t', location.href).href;
   fetch(API + encodeURIComponent(id)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !j.ok || typeof j.html !== 'string') { fail(); return; }
     var lang = String(j.lang || 'ko').replace(/[^A-Za-z-]/g, '') || 'ko';

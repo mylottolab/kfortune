@@ -318,3 +318,21 @@ body{min-height:0!important}
 .newb{display:inline-block;font-size:10.5px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;vertical-align:2px;white-space:nowrap}
 .mrow{gap:12px;color:var(--ink);align-items:center}.mrow .mh{flex:none;width:44px;text-align:center;font-weight:900;font-size:22px;color:var(--red)}
 .mrow small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.45}
+
+/* 대기실 · 번호표 · 접수지 */
+.cwtk{background:var(--indigo);color:#F4EEE3;border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;border:2px solid var(--gold)}
+.cwtkl{font-size:12px;letter-spacing:.08em;opacity:.8}
+.cwtkn{font-size:34px;font-weight:900;line-height:1.1;color:var(--gold)}
+.cwtka{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.5;text-align:start}
+.cwtka .csdots{display:inline-flex;margin-inline-start:4px}
+.cwbar{width:100%;height:6px;border-radius:3px;background:rgba(244,238,227,.2);overflow:hidden}.cwbar i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.cwleft{font-size:15px;font-weight:700}
+.cwform{display:flex;flex-direction:column;gap:14px}
+.cwform textarea{width:100%;resize:vertical;font:inherit;font-size:16px;line-height:1.6;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink)}
+.cwcats{display:flex;flex-wrap:wrap;gap:6px}.cwcats .pill.on{background:var(--indigo);color:#F4EEE3;border-color:var(--indigo)}
+.cwdocs{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.cwdoc{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}.cwdoc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cwdoc b{flex:none;font-weight:600;color:var(--mute)}
+.cwdoc.bad{border-color:var(--red);flex-wrap:wrap}.cwdoc.bad b{color:var(--red);white-space:normal;flex:1 1 100%;min-width:0;font-size:12.5px}
+.cwpick{cursor:pointer;justify-content:center}
+.cwnote summary{cursor:pointer;list-style:none}.cwnote summary::-webkit-details-marker{display:none}
+.cwform input:disabled,.cwform textarea:disabled,.cwform select:disabled,.cwcats .pill:disabled{opacity:.7}

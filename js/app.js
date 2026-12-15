@@ -1363,7 +1363,7 @@
     var yon = app.querySelector('.yrs .on'); if (yon && yon.parentNode.scrollTo) yon.parentNode.scrollLeft = yon.offsetLeft - 60;
     var f = document.getElementById('f'); if (f) f.addEventListener('submit', submitStart);
     if (h === 'dream') drFilter();
-    if (h === 'consult') csAfter();
+    if (h === 'consult') { csAfter(); cwAfter(); }
     if (window.KF_PAY && KF_PAY.after) KF_PAY.after(h);
     // 결과 화면: 출력·PDF · 공유
     var RES = { today: 1, week: 1, saju: 1, year: 1, tojeong: 1, 'tojeong-last': 1, gung: !!G.other, ask: Q.shown, lotto: lottoOn(), move: 1, area: 1, ddi: 1, pick: 1, name: 1, dir: 1, star: 1, tarot: 1, judge: 1 };
@@ -1755,7 +1755,7 @@
       csNotice(false) + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
   }
   function csLoad(oid) {
-    CS = { oid: oid, st: null, err: '', busy: 'load', draft: '', agree: false, typing: false, partner: '', pick: CS.pick, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: CS.au, endAsk: false };
+    CS = { oid: oid, up: [], tkErr: '', st: null, err: '', busy: 'load', draft: '', agree: false, typing: false, partner: '', pick: CS.pick, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: CS.au, endAsk: false };
     csApi('state', { oid: oid }).then(function (r) { if (CS.oid !== oid) return; CS.busy = ''; if (r.ok) { CS.st = r; csMark(); } else CS.err = r.error || 'server'; if (/^consult/.test((location.hash || '').slice(1))) render(); });
   }
   function csMark() { var s = CS.st; if (s) csSt(CS.oid, !s.started ? 'ready' : s.over ? 'over' : 'live'); }
@@ -1767,17 +1767,9 @@
     if (CS.busy === 'load') return head + '<div class="wrap" style="padding-top:40px;text-align:center"><div class="serif jgspin" style="font-size:40px;color:var(--red)">' + CS_HAN[a] + '</div><p class="small">' + esc(C.loading) + '</p></div>' + tab('home');
     if (!CS.st) return head + '<div class="wrap" style="padding-top:16px"><section class="card"><p style="margin:0 0 10px">' + esc(csErr(CS.err)) + '</p><button class="btn ghost" data-csreload="1">↻</button></section></div>' + tab('home');
     var s = CS.st, w = csWho(ent);
-    if (!s.started) {
-      var others = S.profiles.filter(function (q) { return !w || q.id !== w.id; });
-      return head + '<div class="wrap" style="padding-top:8px"><section class="card" style="display:flex;gap:14px;align-items:center">' + csAv(a, 1) + '<div style="flex:1;min-width:0"><b class="serif" style="font-size:18px">' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><div class="small">' + esc(C.who) + ' · ' + esc(w ? w.name : '') + '</div><div class="small">' + esc(C.limit) + '</div></div></section>' +
-        csNotice(true) +
-        (others.length ? '<section class="card"><label class="jgf"><span>' + esc(C.partner) + '</span><select id="cspart"><option value="">' + esc(C.partnerNone) + '</option>' + others.map(function (q) { return '<option value="' + esc(q.id) + '"' + (CS.partner === q.id ? ' selected' : '') + '>' + esc(q.name) + '</option>'; }).join('') + '</select><small>' + esc(C.partnerNote) + '</small></label></section>' : '') +
-        '<label class="card row csagree" style="gap:10px;cursor:pointer"><input type="checkbox" id="csagree"' + (CS.agree ? ' checked' : '') + '><b style="font-size:14.5px">' + esc(C.agree) + '</b></label>' +
-        (CS.err ? '<div class="small" role="alert" style="color:var(--red)">' + esc(csErr(CS.err)) + '</div>' : '') +
-        '<button class="btn" data-csstart="1"' + (CS.busy ? ' disabled' : '') + '>' + esc(CS.busy === 'start' ? C.loading : C.startBtn) + '</button><div class="small" style="text-align:center">' + esc(C.prep) + '</div></div>' + tab('home');
-    }
+    if (!s.started) return head + csWait(a, x, ent, w) + tab('home');
     var vOut = s.mode === 'tv' || s.mode === 'vv', vIn = s.mode === 'vt' || s.mode === 'vv';
-    var msgs = '<div class="csb a">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b><div>' + esc(fill(C.hello, { n: x.n, p: w ? w.name : '' })) + '</div></div></div>';
+    var msgs = (s.msgs && s.msgs[0] && s.msgs[0].o) ? '' : '<div class="csb a">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b><div>' + esc(fill(C.hello, { n: x.n, p: w ? w.name : '' })) + '</div></div></div>';
     (s.msgs || []).forEach(function (m, i) {
       if (m.r === 'u') { msgs += '<div class="csb u"><div class="csm" dir="auto">' + (m.v ? '<span class="small">🎤 ' + esc(C.heardL) + '</span><br>' : '') + esc(m.t) + '</div></div>'; return; }
       var show = !vOut || CS.txt[i];
@@ -1803,6 +1795,121 @@
     }
     return head + '<div class="wrap csroom" style="padding-top:8px">' + stat + '<div class="cschat" id="cschat">' + msgs + '</div>' + input + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
   }
+
+  /* ── 대기실: 번호표 · 접수지 · 문서 올리기 ── */
+  var CW_BASE = 180, CW_MIN = 90, CW_ADD = 180, CW_ADDMAX = 4;   // 기본 3분 · 접수하면 최소 1분 30초 · 3분씩 최대 4번(모두 15분)
+  var CS_CATS = ['love', 'money', 'work', 'move', 'exam', 'family', 'health', 'etc'];
+  function cwGet(oid) { var m = ls('kf_csw') || {}; return m[oid] || { place: '', cat: '', q: '', add: 0, sub: 0 }; }
+  function cwSet(oid, w) { var m = ls('kf_csw') || {}; m[oid] = w; var k = Object.keys(m); if (k.length > 30) delete m[k[0]]; ls('kf_csw', m); }
+  function cwEnd(st, w) {
+    var t0 = Date.parse(st.ticket_at) || Date.now(), end = t0 + (CW_BASE + CW_ADD * (w.add || 0)) * 1000;
+    if (st.ready && w.sub) end = Math.min(end, Math.max(t0 + CW_MIN * 1000, w.sub));
+    return end;
+  }
+  function cwLeft(st, w) { return Math.max(0, Math.ceil((cwEnd(st, w) - Date.now()) / 1000)); }
+  function cwClock(n) { return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2); }
+  function csPlaceName(p) { try { var r = placeOf(p); return S.lang === 'ko' ? r[1] : (r[2] || r[1]); } catch (e) { return ''; } }
+  function csWait(a, x, ent, who) {
+    var C = CSX(), st = CS.st, oid = CS.oid;
+    if (!st.ticket && CS.busy !== 'ticket' && !CS.tkErr) { CS.busy = 'ticket'; csApi('ticket', {}).then(function (r) { if (CS.oid !== oid) return; CS.busy = ''; if (r.ok) { CS.st = r; if (r.started) csMark(); } else CS.tkErr = r.error || 'server'; render(); }); }
+    if (!st.ticket) return '<div class="wrap" style="padding-top:40px;text-align:center"><div class="serif jgspin" style="font-size:40px;color:var(--red)">' + CS_HAN[a] + '</div><p class="small">' + esc(CS.tkErr ? csErr(CS.tkErr) : C.loading) + '</p>' + (CS.tkErr ? '<button class="btn ghost" data-csreload="1">↻</button>' : '') + '</div>';
+    var w = cwGet(oid); if (!w.place && who) { w.place = csPlaceName(who); cwSet(oid, w); }
+    var left = cwLeft(st, w), ready = !!st.ready, sub = !!st.submitted, docs = st.docs || [], up = CS.up || [];
+    var others = S.profiles.filter(function (q) { return !who || q.id !== who.id; });
+    var bl = who ? who.y + '.' + who.m + '.' + who.d + ' (' + (who.cal === 'lunar' ? C.w.lunar : C.w.solar) + ') · ' + (who.hh == null ? C.w.timeUnknown : ('0' + who.hh).slice(-2) + ':' + ('0' + (who.mm || 0)).slice(-2)) + ' · ' + (who.gender === 'M' ? C.w.male : C.w.female) : '';
+    var lock = sub ? ' disabled' : '';
+    var ticket = '<section class="cwtk" role="status"><div class="cwtkl">' + esc(C.w.ticketL) + '</div><div class="cwtkn serif">' + esc(fill(C.w.ticketN, { n: st.ticket })) + '</div>' +
+      '<div class="cwtka">' + csAv(a) + '<span>' + esc(fill(ready ? C.w.prepDone : C.w.prep, { n: x.n })) + (ready ? '' : '<span class="csdots"><i></i><i></i><i></i></span>') + '</span></div>' +
+      '<div class="cwbar"><i id="cwbar" style="width:' + Math.round(100 * (1 - left / Math.max(1, (cwEnd(st, w) - (Date.parse(st.ticket_at) || Date.now())) / 1000))) + '%"></i></div>' +
+      '<div class="cwleft" id="cwleft">' + esc(left > 0 ? fill(C.w.left, { t: cwClock(left) }) : ready ? C.w.yourTurn : C.w.timeUp) + '</div></section>';
+    var form = '<section class="card cwform"><h2 style="font-size:17px;margin:0">' + esc(C.w.formT) + '</h2><p class="small" style="margin:0">' + esc(C.w.intro) + '</p>' +
+      '<div class="jgf"><span>' + esc(C.who) + '</span><div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><span><b>' + esc(who ? who.name : '') + '</b><br><span class="small">' + esc(bl) + '</span></span><a class="pill" href="#me">' + esc(C.w.fix) + '</a></div></div>' +
+      '<label class="jgf"><span>' + esc(C.w.placeL) + ' *</span><input id="cwplace" maxlength="80" value="' + esc(w.place) + '" placeholder="' + esc(C.w.placePh) + '"' + lock + '></label>' +
+      (others.length ? '<label class="jgf"><span>' + esc(C.partner) + '</span><select id="cspart"' + lock + '><option value="">' + esc(C.partnerNone) + '</option>' + others.map(function (q) { return '<option value="' + esc(q.id) + '"' + (CS.partner === q.id ? ' selected' : '') + '>' + esc(q.name) + '</option>'; }).join('') + '</select></label>' : '') +
+      '<div class="jgf"><span>' + esc(C.w.catL) + ' *</span><div class="cwcats">' + CS_CATS.map(function (k) { return '<button class="pill' + (w.cat === k ? ' on' : '') + '" data-cwcat="' + k + '" aria-pressed="' + (w.cat === k) + '"' + lock + '>' + esc(C.w.cats[k]) + '</button>'; }).join('') + '</div></div>' +
+      '<label class="jgf"><span>' + esc(C.w.qL) + '</span><textarea id="cwq" rows="5" maxlength="2000" placeholder="' + esc(C.w.qPh) + '"' + lock + '>' + esc(w.q) + '</textarea><small id="cwqn" dir="ltr" style="text-align:end">' + w.q.length + ' / 2000</small></label>' +
+      '<div class="jgf"><span>' + esc(C.w.docL) + '</span><small>' + esc(C.w.docS) + '</small>' +
+        '<div class="cwdocs">' + docs.map(function (d) { return '<div class="cwdoc"><span>📄 ' + esc(d.name) + '</span><b>' + esc(fill(C.w.docOk, { n: d.chars })) + '</b></div>'; }).join('') +
+        up.map(function (u) { return '<div class="cwdoc' + (u.err ? ' bad' : '') + '"><span>📄 ' + esc(u.name) + '</span><b>' + esc(u.err ? csErr(u.err) : C.w.docReading) + '</b></div>'; }).join('') + '</div>' +
+        (!sub && docs.length + up.filter(function (u) { return !u.err; }).length < 3 ? '<label class="btn line cwpick"><input type="file" id="cwfile" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.txt,application/pdf,image/*" multiple hidden>' + esc(C.w.docAdd) + '</label>' : '') + '</div>' +
+      '</section>';
+    var agree = '<details class="card csnote cwnote"><summary><b>' + esc(C.noticeT) + '</b> <span class="small">' + esc(C.noticeMore) + '</span></summary><ol>' + C.notice.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></details>' +
+      '<label class="card row csagree" style="gap:10px;cursor:pointer"><input type="checkbox" id="csagree"' + (CS.agree ? ' checked' : '') + '><b style="font-size:14.5px">' + esc(C.agree) + '</b></label>';
+    var act;
+    if (!sub) act = '<button class="btn" data-cwsub="1"' + (CS.busy ? ' disabled' : '') + '>' + esc(CS.busy === 'intake' ? C.w.submitting : C.w.submit) + '</button>' +
+      (left <= 60 && (w.add || 0) < CW_ADDMAX ? '<button class="btn ghost" data-cwmore="1">' + esc(C.w.more) + '</button>' : '') +
+      (left <= 0 ? '<div class="small" style="text-align:center">' + esc(C.w.timeUpForm) + '</div>' : '');
+    else act = '<div class="small" style="text-align:center">✓ ' + esc(ready ? C.w.submitted : C.w.submitting) + '</div>' +
+      '<button class="btn" data-csstart="1" id="cwenter"' + (!ready || left > 0 || CS.busy ? ' disabled' : '') + '>' + esc(CS.busy === 'start' ? C.loading : left > 0 ? fill(C.w.enterIn, { t: cwClock(left) }) : C.w.enter) + '</button>';
+    var err = CS.err ? '<div class="small" role="alert" style="color:var(--red)">' + esc(csErr(CS.err)) + '</div>' : '';
+    return '<div class="wrap cwwrap" style="padding-top:8px">' + ticket + form + agree + err + act + '<p class="note">' + esc(C.w.clockNote) + '</p></div>';
+  }
+  function cwSubmit() {
+    var C = CSX(), oid = CS.oid, w = cwGet(oid);
+    if (!CS.agree) { CS.err = 'agree'; return render(); }
+    if (!w.place.trim()) { CS.err = 'w_place'; return render(); }
+    if (!w.cat) { CS.err = 'w_cat'; return render(); }
+    if (!w.q.trim() && !(CS.st.docs || []).length) { CS.err = 'w_q'; return render(); }
+    var ent = csMine().filter(function (x) { return x.oid === oid; })[0], p = csWho(ent), q = CS.partner ? S.profiles.filter(function (x) { return x.id === CS.partner; })[0] : null;
+    CS.busy = 'intake'; CS.err = ''; render();
+    csApi('intake', { lang: S.lang, ctx: csCtx(p, q), intake: { place: w.place, cat: C.w.cats[w.cat] || w.cat, q: w.q, partner: q ? q.name : '' } }).then(function (r) {
+      if (CS.oid !== oid) return; CS.busy = '';
+      if (r.ok) { var w2 = cwGet(oid); w2.sub = Date.now(); cwSet(oid, w2); CS.st = r; if (r.started) csMark(); } else CS.err = r.error || 'server';
+      render();
+    });
+  }
+  function cwImg(file) {   // 사진은 긴 변 1600px JPEG로 줄여서 보냅니다
+    return new Promise(function (ok) {
+      var fr = new FileReader(); fr.onload = function () {
+        var im = new Image(); im.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+        }; im.onerror = function () { ok({ mime: file.type, data: String(fr.result).split(',')[1] || '' }); }; im.src = fr.result;
+      }; fr.readAsDataURL(file);
+    });
+  }
+  function cwRead(file) { return /^image\//.test(file.type) && !/gif/.test(file.type) ? cwImg(file) : new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok({ mime: file.type, data: String(fr.result).split(',')[1] || '' }); }; fr.onerror = function () { ok({ mime: file.type, data: '' }); }; fr.readAsDataURL(file); }); }
+  function cwFiles(list) {
+    var oid = CS.oid, room = 3 - (CS.st.docs || []).length - (CS.up || []).filter(function (u) { return !u.err; }).length;
+    var files = Array.prototype.slice.call(list || [], 0, Math.max(0, room)); if (!files.length) return;
+    CS.up = (CS.up || []).filter(function (u) { return !u.err; });
+    files.forEach(function (f) { CS.up.push({ name: f.name, f: f, err: f.size > 10 * 1024 * 1024 ? 'doc_big' : /\.hwpx?$/i.test(f.name) ? 'doc_hwp' : '' }); });
+    render();
+    var next = function () {
+      var u = (CS.up || []).filter(function (x) { return !x.err && !x.go; })[0]; if (!u || CS.oid !== oid) return; u.go = 1;
+      cwRead(u.f).then(function (d) { return csApi('file', { name: u.name, mime: d.mime, data: d.data }); }).then(function (r) {
+        if (CS.oid !== oid) return;
+        if (r.ok) { CS.up = CS.up.filter(function (x) { return x !== u; }); CS.st.docs = r.docs || CS.st.docs; } else u.err = r.error || 'server';
+        render(); next();
+      });
+    };
+    next();
+  }
+  var CW_TICK = null;
+  function cwAfter() {
+    clearInterval(CW_TICK); CW_TICK = null;
+    if (!document.getElementById('cwleft') || !CS.st || CS.st.started) return;
+    CW_TICK = setInterval(function () {
+      var el = document.getElementById('cwleft'); if (!el || !CS.st || CS.st.started) { clearInterval(CW_TICK); return; }
+      var C = CSX(), w = cwGet(CS.oid), left = cwLeft(CS.st, w), tot = Math.max(1, (cwEnd(CS.st, w) - (Date.parse(CS.st.ticket_at) || Date.now())) / 1000);
+      el.textContent = left > 0 ? fill(C.w.left, { t: cwClock(left) }) : CS.st.ready ? C.w.yourTurn : C.w.timeUp;
+      var bar = document.getElementById('cwbar'); if (bar) bar.style.width = Math.round(100 * (1 - left / tot)) + '%';
+      var en = document.getElementById('cwenter'); if (en && left > 0 && !CS.busy) en.textContent = fill(C.w.enterIn, { t: cwClock(left) });
+      if (left === 0 || left === 60) { var y = window.scrollY; render(); window.scrollTo(0, y); }
+    }, 1000);
+  }
+  document.addEventListener('input', function (e) {
+    var id = e.target && e.target.id; if (id !== 'cwplace' && id !== 'cwq' || !CS.oid) return;
+    var w = cwGet(CS.oid); if (id === 'cwplace') w.place = e.target.value; else { w.q = e.target.value; var n = document.getElementById('cwqn'); if (n) n.textContent = w.q.length + ' / 2000'; } cwSet(CS.oid, w);
+  });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'cwfile') { cwFiles(e.target.files); e.target.value = ''; } });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cwcat],[data-cwsub],[data-cwmore]'); if (!b || !CS.oid) return;
+    var w = cwGet(CS.oid), y = window.scrollY;
+    if (b.dataset.cwcat) { w.cat = b.dataset.cwcat; cwSet(CS.oid, w); if (CS.err === 'w_cat') CS.err = ''; render(); window.scrollTo(0, y); return; }
+    if (b.dataset.cwmore) { if ((w.add || 0) < CW_ADDMAX) { w.add = (w.add || 0) + 1; cwSet(CS.oid, w); } render(); window.scrollTo(0, y); return; }
+    if (b.dataset.cwsub) return cwSubmit();
+  });
   function csLeftSec(s) { return Math.max(0, Math.round((new Date(s.ends_at).getTime() - Date.now()) / 1000)); }
   function csClock(s) { var n = csLeftSec(s); return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2); }
   var CS_TICK = null;
