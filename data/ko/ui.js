@@ -54,3 +54,4 @@ Object.assign(window.KF_TXT["ko"].ui, {"tojPick": "다른 해의 토정비결 �
 
 Object.assign(window.KF_TXT["ko"].ui, { getApp: "앱으로 받기" });
 Object.assign(window.KF_TXT["ko"].ui, {"pdfSave": "PDF로 저장", "pdfSaveApp": "이 화면을 PDF 파일로 만들어 휴대폰에 바로 저장합니다 (안드로이드: 다운로드 폴더 · 아이폰: 「파일에 저장」).", "pdfSaveWeb": "이 화면을 PDF 파일로 만들어 바로 내려받습니다.", "printNow": "인쇄하기", "printNowS": "기기의 인쇄 화면이 열립니다. 프린터를 고르거나 「PDF로 저장」을 고를 수도 있어요.", "pdfMaking": "PDF를 만드는 중입니다… 잠시만 기다려 주세요.", "pdfSaved": "다운로드 폴더에 PDF를 저장했어요: {f}", "pdfDone": "PDF를 내려받았어요.", "pdfFail": "PDF를 만들지 못했어요. 잠시 후 다시 해 주세요.", "pdfViaPrint": "인쇄 화면에서 프린터 대신 「PDF로 저장」을 고르면 파일로 저장됩니다. 앱을 최신 버전으로 업데이트하면 바로 저장돼요.", "appOld": "앱을 최신 버전으로 업데이트하면 바로 인쇄 · 저장할 수 있어요.", "shareMaking": "공유 링크를 만드는 중…", "shareView": "공유받은 운세 · 보기 전용", "shareLinkL": "👉 화면 보기:"});
+Object.assign(window.KF_TXT["ko"].ui, {"shopAll": "이용권 구매", "payMore": "더 많은 유료 운세", "payFrom": "{p}부터"});

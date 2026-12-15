@@ -195,7 +195,7 @@
     var pp = S.profiles.length ? prof() : null;
     return '<div class="acts">' + (pp ? (compact ? '<button class="ib" data-whosheet="1" aria-haspopup="dialog" aria-label="' + esc(X('whoBtn')) + '" title="' + esc(X('whoBtn')) + '">' + '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3"/></svg>' + '</button>' : '<button class="pill" data-whosheet="1" aria-haspopup="dialog" style="display:flex;align-items:center;gap:6px">' + '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3"/></svg>' + esc(X('whoBtn')) + '</button>') : '') + '<button class="ib" data-theme-toggle="1" aria-label="' + esc(U('themeL')) + '" title="' + esc(U('themeL') + ' · ' + U('themeN')[['auto', 'light', 'dark'].indexOf(S.theme || 'auto')]) + '">' + themeIcon() + '</button>' +
       '<button class="ib" data-langsheet="1" aria-haspopup="dialog" aria-label="' + esc(U('langTitle')) + '" title="' + esc(U('lang')) + '">' + GLOBE + '</button>' +
-      (isSub() || h === 'pay' ? '' : '<a class="buy" href="#pay">' + esc(U('shop')) + '</a>') + '</div>';
+      (h === 'pay' || h === 'paid' ? '' : '<a class="buy" href="#pay">' + esc(U('shopAll')) + '</a>') + '</div>';   // 이용권 구매 — 어느 화면에서나 (2026-12-15)
   }
   function applyTheme() {
     var t = S.theme || 'auto', r = document.documentElement;
@@ -443,9 +443,21 @@
       '<div class="small" style="text-align:center">' + esc(U('payOne')) + '</div><section class="two">' +
       '<button class="tile" data-buy="saju" style="border-color:var(--line2)"><span class="h">四柱</span><b>' + esc(U('paySaju')) + '</b><small>' + esc(U('paySajuS')) + '</small><b data-price="saju">—</b></button>' +
       '<button class="tile" data-buy="toj" style="border-color:var(--line2)"><span class="h">土亭</span><b>' + esc(U('payToj', { y: y })) + '</b><small>' + esc(U('payTojS')) + '</small><b data-price="toj">—</b></button></section>' +
+      payMore() +
       '<section class="item" style="font-size:12.5px;line-height:1.7">' + esc(IN_APP ? '' : U('payNote')) + '</section>' +
       '<div style="display:flex;justify-content:center;gap:18px;font-size:12.5px"><a href="#restore">' + esc(U('restore')) + '</a><a href="terms.html">' + esc(U('terms')) + '</a><a href="privacy.html">' + esc(U('privacyL')) + '</a></div>' +
       '<p class="note">' + esc(U('autoRenew')) + '</p></div>';
+  }
+
+  // 이용권 화면 아래: 날짜 · 사안 · 역술가 등을 골라야 하는 유료 운세 — 그 화면으로 바로 (2026-12-15)
+  function payMore() {
+    var from = function (k) { return esc(U('payFrom')).replace('{p}', '<span data-price="' + k + '">—</span>'); };
+    var row = function (href, h, t, sub, k) { return '<a class="item row" href="' + href + '" style="gap:12px;align-items:center;color:var(--ink)"><span class="serif" style="font-weight:900;font-size:24px;color:var(--red);min-width:34px;text-align:center">' + h + '</span><span style="flex:1;min-width:0"><b style="font-size:15px">' + esc(t) + '</b><br><span class="small">' + esc(sub) + '</span></span><b style="font-size:13px;white-space:nowrap">' + from(k) + ' ›</b></a>'; };
+    return '<h2 style="font-size:16px;margin:6px 4px 0">' + esc(U('payMore')) + '</h2><section class="list">' +
+      row('#consult', '相', CSX().title, CSX().homeSub, 'ctt1') +
+      row('#judge', '判', JG().title, JG().sub, 'jdg') +
+      (IN_APP ? '' : row('#move', '移', X('tMove'), X('tMoveS'), 'move')) +
+      (IN_APP || !lottoOn() ? '' : row('#lotto', '福', X('tLotto'), X('tLottoS'), 'lot50')) + '</section>';
   }
 
   function vAbout() {
