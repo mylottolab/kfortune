@@ -8,7 +8,7 @@
 <meta name="description" content="도사님께 물어봐에서 공유한 상담 화면 (보기 전용) · A shared Ask Dosa reading (view only)">
 <meta property="og:title" content="공유받은 상담 · 도사님께 물어봐">
 <meta property="og:description" content="보기 전용 상담 화면 · Shared Ask Dosa reading (view only)">
-<meta property="og:image" content="https://askdosa.com/img/adv/cheongun.svg">
+<meta property="og:image" content="https://askdosa.com/img/og-dosa.png">
 <meta name="theme-color" content="#F4EEE3">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +57,7 @@ footer{padding:6px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
     var rtl = /^ar/.test(lang);
     var doc = '<!doctype html><html lang="' + lang + '"' + (rtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">' +
-      '<link rel="stylesheet" href="' + css + '"><style>html,body{margin:0;background:var(--paper)}.app{padding-bottom:24px!important;min-height:0!important}.pfoot{text-align:center;font-size:11px;color:var(--mute);margin:18px 0 8px}</style></head>' +
+      '<link rel="stylesheet" href="' + css + '"><link rel="stylesheet" href="' + new URL('css/dosa.css', location.href).href + '"><style>html,body{margin:0;background:var(--paper)}.app{padding-bottom:24px!important;min-height:0!important}.pfoot{text-align:center;font-size:11px;color:var(--mute);margin:18px 0 8px}</style></head>' +
       '<body><div class="' + cls + '">' + j.html + '</div></body></html>';
     var f = document.createElement('iframe');
     f.setAttribute('sandbox', '');            // 스크립트 · 양식 · 링크 이동 모두 꺼짐
