@@ -176,7 +176,7 @@
   /* ── 화면 ── */
   var app = document.getElementById('app');
   function tab(on) {
-    var t = [['home', '今', 'tabToday'], ['saju', '命', 'tabSaju'], ['tojeong', '卦', 'tabTojeong'], ['me', '我', 'tabMe']];
+    var t = [['home', '今', 'tabToday'], ['saju', '命', 'tabSaju'], ['tojeong', '卦', 'tabTojeong'], ['menu', '全', 'tabMenu'], ['me', '我', 'tabMe']];
     return '<div class="tab"><nav aria-label="menu">' + t.map(function (x) { return '<a href="#' + x[0] + '" class="' + (on === x[0] ? 'on' : '') + '"><i>' + x[1] + '</i>' + esc(U(x[2])) + '</a>'; }).join('') + '</nav></div>';
   }
   function bar(title, sub, back) {
@@ -226,27 +226,66 @@
     var g5 = ['money', 'work', 'people', 'love', 'health'].map(function (k) { return '<div><small>' + esc(d.areaName[k]) + '</small><b>' + r.scores[k] + '</b></div>'; }).join('');
     return '<div class="top"><div class="brand"><div class="seal">運</div><b>' + esc(U('app')) + '</b></div>' + acts(false) + '</div>' +
       '<div class="wrap"><div style="padding-top:8px"><div class="small">' + dateLine(t) + ' · <span class="serif" style="color:var(--ink)">' + r.pillar.txt + '</span>' + esc(U('dayOf')) + '</div>' +
-      '<h1>' + esc(U('hello', { name: p.name })) + '<br>' + esc(tx.head) + '</h1></div>' +
+      '<h1>' + esc(U('hello', { name: p.name })) + '<br>' + esc(tx.head) + '</h1></div>' + quickRow() +
       '<section class="dark" style="display:flex;flex-direction:column;gap:14px"><div class="row" style="gap:16px">' + ring(r.scores.total) +
       '<div style="flex:1"><div class="mut" style="font-size:12px">' + esc(U('oneLine')) + '</div><div class="lead" style="font-size:16px">' + esc(cap(d.tenImg[r.tenS])) + '</div></div></div>' +
       '<div class="grid5">' + g5 + '</div><a class="btn gold" href="#today">' + esc(U('todayMore')) + '</a></section>' +
       '<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:16px">' + esc(A6().ui.allTitle) + '</h2><span class="small">' + esc(A6().ui.allMore) + '</span></div>' + a6grid(r, t, null) + '</section>' +
       '<section class="card row" style="padding:12px 14px"><div style="min-width:64px"><div class="small">' + esc(U('mySaju')) + '</div><b style="font-size:13px">' + esc(U('dm')) + ' ' + KF.STEMS[c.dayMaster] + ' ' + d.elName[c.dayMasterEl] + '</b></div><div style="flex:1;display:flex;justify-content:flex-end">' + miniChars(c) + '</div></section>' +
+      gHead(U('gBasic')) +
       '<section class="tiles">' +
       tile('#saju', '四柱', U('mSaju'), U('mSajuS')) + tile('#tojeong', '土亭', U('mToj', { y: ty }), U('mTojS', { gz: KF.pillar(ty - 4).ko })) +
       tile('#week', '七日', U('mWeek'), '', 1) + tile('#year', '歲運', U('mYear'), U('mYearS'), 1) +
       tile('#gung', '宮合', U('mGung'), U('mGungS2')) + tile('#about', '文', U('mAbout'), U('mAboutS'), 2) +
       '</section>' +
-      '<div class="two">' + xcard('#dir', '方', DI().title, DI().sub) + xcard('#move', '移', X('tMove'), X('tMoveS')) + '</div>' +
-      '<a class="card row csc hl" href="#consult" style="gap:14px;color:var(--ink);border:2px solid var(--gold)"><span class="csav big" aria-hidden="true">相</span><span style="flex:1;min-width:0"><b style="font-size:15.5px">' + esc(CSX().title) + '</b> <span class="csbadge">' + esc(CSX().aiBadge) + '</span><br><span class="small">' + esc(CSX().homeSub) + '</span></span></a>' +
-      '<div class="two" style="grid-template-columns:1fr">' + xcard('#judge', '判', JG().title, JG().sub) + '</div>' +
-      '<div class="two">' + xcard('#star', '星', ST().title, ST().sub) + xcard('#tarot', '牌', TR().title, TR().sub) + '</div>' +
+      gHead(U('gPaid')) +
+      '<a class="card row csc hl" href="#consult" style="gap:14px;color:var(--ink);border:2px solid var(--gold)"><span class="csav big" aria-hidden="true">相</span><span style="flex:1;min-width:0"><b style="font-size:15.5px">' + esc(CSX().title) + '</b>' + newB('consult') + ' <span class="csbadge">' + esc(CSX().aiBadge) + '</span><br><span class="small">' + esc(CSX().homeSub) + '</span></span></a>' +
+      '<div class="two" style="grid-template-columns:1fr">' + xcard('#judge', '判', JG().title, JG().sub, 'judge') + '</div>' +
+      gHead(U('gLife')) +
+      '<div class="two">' + xcard('#dir', '方', DI().title, DI().sub, 'dir') + xcard('#move', '移', X('tMove'), X('tMoveS')) + '</div>' +
+      '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub, 'ddi') + xcard('#dream', '夢', DR().title, DR().sub, 'dream') + '</div>' +
+      '<div class="two">' + xcard('#pick', '擇', PK().title, PK().sub, 'pick') + xcard('#name', '名', NM().title, NM().sub, 'name') + '</div>' +
       (lottoOn() ? '<div class="two" style="grid-template-columns:1fr">' + xcard('#lotto', '福', X('tLotto'), X('tLottoS')) + '</div>' : '') +
-      '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub) + xcard('#dream', '夢', DR().title, DR().sub) + '</div>' +
-      '<div class="two">' + xcard('#pick', '擇', PK().title, PK().sub) + xcard('#name', '名', NM().title, NM().sub) + '</div>' +
-      '<a class="card row" href="#ask" style="gap:14px;color:var(--ink);border:2px solid var(--red)"><span class="serif" style="font-weight:900;font-size:30px;color:var(--red)">問</span><span style="flex:1"><b style="font-size:15px">' + esc(U('mAsk')) + '</b><br><span class="small">' + esc(U('mAskS')) + '</span></span><span style="color:var(--red);font-weight:700">›</span></a>' + storeRow() + '<p class="note">' + esc(d.note) + '</p></div>' + tab('home');
+      '<a class="card row" href="#ask" style="gap:14px;color:var(--ink);border:2px solid var(--red)"><span class="serif" style="font-weight:900;font-size:30px;color:var(--red)">問</span><span style="flex:1"><b style="font-size:15px">' + esc(U('mAsk')) + '</b><br><span class="small">' + esc(U('mAskS')) + '</span></span><span style="color:var(--red);font-weight:700">›</span></a>' +
+      gHead(U('gWest')) +
+      '<div class="two">' + xcard('#star', '星', ST().title, ST().sub, 'star') + xcard('#tarot', '牌', TR().title, TR().sub, 'tarot') + '</div>' +
+      storeRow() + '<p class="note">' + esc(d.note) + '</p></div>' + tab('home');
   }
-  function xcard(h, han, b, s) { return '<a class="card row" href="' + h + '" style="gap:10px;color:var(--ink);padding:12px"><span class="serif" style="font-weight:900;font-size:26px;color:var(--wood)">' + han + '</span><span style="flex:1;min-width:0"><b style="font-size:14px">' + esc(b) + '</b><br><span class="small">' + esc(s) + '</span></span></a>'; }
+
+  /* ── 메뉴 묶음 · 바로가기 · 전체 메뉴 ── */
+  var NEW_UNTIL = window.KF_NEW_UNTIL || '2027-02-28';   // 이 날까지 새 메뉴에 「새로」 표시 (올린 날 + 30일로 맞춤)
+  var NEW_SET = { area: 1, dir: 1, ddi: 1, dream: 1, pick: 1, name: 1, star: 1, tarot: 1, judge: 1, consult: 1 };
+  function isNew(k) { return !!NEW_SET[k] && todayStr() <= NEW_UNTIL; }
+  function newB(k) { return isNew(k) ? ' <span class="newb">' + esc(U('newB')) + '</span>' : ''; }
+  function menuGroups() {
+    var ty = tojYear();
+    return [
+      { t: U('gBasic'), m: [['today', '#today', '今', U('todayTitle'), U('todayMore')], ['area', a6href('love', 'day'), '分', A6().title, A6().ui.allMore], ['saju', '#saju', '四柱', U('mSaju'), U('mSajuS')],
+        ['tojeong', '#tojeong', '土亭', U('mToj', { y: ty }), U('mTojS', { gz: KF.pillar(ty - 4).ko })], ['week', '#week', '七日', U('mWeek'), ''], ['year', '#year', '歲運', U('mYear'), U('mYearS')],
+        ['gung', '#gung', '宮合', U('mGung'), U('mGungS2')], ['about', '#about', '文', U('mAbout'), U('mAboutS')]] },
+      { t: U('gPaid'), m: [['consult', '#consult', '相', CSX().title, CSX().cardSub || ''], ['judge', '#judge', '判', JG().title, JG().sub], ['pay', '#pay', '券', U('shopAll'), U('payMore')]] },
+      { t: U('gLife'), m: [['dir', '#dir', '方', DI().title, DI().sub], ['move', '#move', '移', X('tMove'), X('tMoveS')], ['ddi', '#ddi', '支', DD().title, DD().sub], ['dream', '#dream', '夢', DR().title, DR().sub],
+        ['pick', '#pick', '擇', PK().title, PK().sub], ['name', '#name', '名', NM().title, NM().sub], ['ask', '#ask', '問', U('mAsk'), '']].concat(lottoOn() ? [['lotto', '#lotto', '福', X('tLotto'), X('tLottoS')]] : []) },
+      { t: U('gWest'), m: [['star', '#star', '星', ST().title, ST().sub], ['tarot', '#tarot', '牌', TR().title, TR().sub]] }
+    ];
+  }
+  function quickRow() {
+    var q = [['today', '#today', '今', U('tabToday')], ['saju', '#saju', '命', U('tabSaju')], ['tojeong', '#tojeong', '卦', U('tabTojeong')], ['gung', '#gung', '宮', U('mGung')],
+      ['consult', '#consult', '相', U('qCs')], ['judge', '#judge', '判', U('qJg')], ['tarot', '#tarot', '牌', U('qTarot')], ['dream', '#dream', '夢', DR().title]];
+    return '<nav class="quick" aria-label="' + esc(U('quickL')) + '">' + q.map(function (x) {
+      return '<a href="' + x[1] + '"><span class="qi' + (x[0] === 'consult' || x[0] === 'judge' ? ' pd' : '') + '">' + x[2] + (isNew(x[0]) ? '<i class="qdot" aria-hidden="true"></i>' : '') + '</span><span class="ql">' + esc(x[3]) + '</span></a>';
+    }).join('') + '</nav>';
+  }
+  function gHead(t) { return '<h2 class="ghead">' + esc(t) + '</h2>'; }
+  function vMenu() {
+    var p = prof(); if (!p) return vStart();
+    return bar(U('menuAll'), esc(p.name)) + '<div class="wrap" style="padding-top:8px">' + menuGroups().map(function (g) {
+      return '<section class="list">' + gHead(g.t) + g.m.map(function (x) {
+        return '<a class="item row mrow" href="' + x[1] + '"><span class="serif mh">' + x[2] + '</span><span style="flex:1;min-width:0"><b>' + esc(x[3]) + '</b>' + newB(x[0]) + (x[4] ? '<small>' + esc(x[4]) + '</small>' : '') + '</span><span aria-hidden="true" class="mut">›</span></a>';
+      }).join('') + '</section>';
+    }).join('') + '</div>' + tab('menu');
+  }
+  function xcard(h, han, b, s, k) { return '<a class="card row" href="' + h + '" style="gap:10px;color:var(--ink);padding:12px"><span class="serif" style="font-weight:900;font-size:26px;color:var(--wood)">' + han + '</span><span style="flex:1;min-width:0"><b style="font-size:14px">' + esc(b) + '</b><br><span class="small">' + esc(s) + '</span></span></a>'; }
   function tile(h, han, b, s, col) { return '<a class="tile" href="' + h + '"><span class="h"' + (col === 1 ? ' style="color:var(--indigoT)"' : col === 2 ? ' style="color:var(--mute)"' : '') + '>' + han + '</span><b>' + esc(b) + '</b><small>' + esc(s) + '</small></a>'; }
   function tojYear() { var t = todayYMD(); return t.m >= 11 ? t.y + 1 : t.y; }   // 11월부터 새해 것
 
@@ -1314,7 +1353,7 @@
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
-    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge, consult: vConsult }[h] || vHome;
+    var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge, consult: vConsult, menu: vMenu }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
     try { app.innerHTML = v(); } catch (x) { console.error(x); app.innerHTML = '<div class="wrap" style="padding-top:40px"><p>' + esc(x.message) + '</p><a class="btn" href="#me">' + esc(U('meTitle')) + '</a></div>'; }
