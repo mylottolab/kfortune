@@ -12,7 +12,7 @@ var A = {
   sodam: { bg: '#FBEFD0', bg2: '#F4E0AE', skin: '#F4D5B8', hair: 'bob', hc: '#3A2A20', robe: '#E3B23C', robe2: '#C99724', ribbon: '#FBF8F2', eyes: 'dot', age: 0, mouth: 'open', motif: 'sun', mc: '#E7C27A' },
   yeonbun: { bg: '#F8DDE3', bg2: '#F0C4CF', skin: '#F2D0B3', hair: 'bun', hc: '#2B1E1A', robe: '#C2413F', robe2: '#A1302F', ribbon: '#F2D27A', eyes: 'calm', age: 1, motif: 'thread', mc: '#C2413F', pin: '#F2D27A', top: 'bangs' },
   geumgang: { bg: '#F2E6C6', bg2: '#E6D29E', skin: '#EECCA9', hair: 'braid', hc: '#1E1915', robe: '#23406A', robe2: '#1A3155', ribbon: '#C2413F', eyes: 'dot', age: 0, brow: '#1E1915', motif: 'coin', mc: '#C9A040' },
-  munchang: { bg: '#E3E6F0', bg2: '#CDD3E6', skin: '#EECCA9', hair: 'bokgeon', hc: '#1E1A16', robe: '#3F4E7A', robe2: '#2F3C63', eyes: 'dot', glasses: 1, age: 1, brow: '#1E1A16', motif: 'star', mc: '#6A78A6' },
+  munchang: { bg: '#E3E6F0', bg2: '#CDD3E6', skin: '#EECCA9', hair: 'bokgeon', hc: '#1E1A16', robe: '#3F4E7A', robe2: '#2F3C63', eyes: 'dot', glasses: 'rect', age: 1, brow: '#1E1A16', motif: 'star', mc: '#6A78A6' },
   gilji: { bg: '#E6E0D4', bg2: '#D5CBB8', skin: '#E6BE97', hair: 'gat', hc: '#B9B2A6', robe: '#8A6A3F', robe2: '#715531', beard: 'mustache', bc: '#D8D2C6', brow: '#D8D2C6', eyes: 'sharp', age: 3, motif: 'compass', mc: '#8A6A3F' },
   junghwa: { bg: '#DCEDE8', bg2: '#C3E0D8', skin: '#F0CEAF', hair: 'bun', hc: '#3B302A', robe: '#5A9C8C', robe2: '#45806F', ribbon: '#E9D9F0', eyes: 'calm', age: 2, motif: 'lotus', mc: '#E39AB2', pin: '#7FB8A6', top: 'streak', beads: '#7A5A3A' }
 };
@@ -117,14 +117,16 @@ function beard(a) {
   if (a.beard === 'goatee') return '<path d="M94 122 Q100 134 106 122 Q100 126 94 122 Z" fill="' + c + '"/>';
   return '';
 }
-function glasses() { return '<g fill="none" stroke="#5A4A3A" stroke-width="2"><circle cx="86" cy="94" r="9"/><circle cx="114" cy="94" r="9"/><path d="M95 93 Q100 90 105 93 M77 92 L68 90 M123 92 L132 90"/></g>'; }
+function glasses(t) {
+  if (t === 'rect') return '<g fill="none" stroke="#1E1A16" stroke-width="2.6" stroke-linejoin="round"><rect x="74" y="88" width="23" height="13" rx="2.5"/><rect x="103" y="88" width="23" height="13" rx="2.5"/><path d="M97 92 H103 M74 91 L67 89 M126 91 L133 89"/></g><path d="M77 90 l5 0 M106 90 l5 0" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>';
+  return '<g fill="none" stroke="#5A4A3A" stroke-width="2"><circle cx="86" cy="94" r="9"/><circle cx="114" cy="94" r="9"/><path d="M95 93 Q100 90 105 93 M77 92 L68 90 M123 92 L132 90"/></g>'; }
 
 function draw(k) {
   var a = A[k], female = a.hair === 'bun' || a.hair === 'bob';
   var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img"><defs><clipPath id="c' + k + '"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#c' + k + ')">';
   s += '<rect width="200" height="200" fill="' + a.bg + '"/><circle cx="100" cy="230" r="120" fill="' + a.bg2 + '"/>' + motif(a.motif, a.mc) + '<g transform="translate(100 118) scale(1.17) translate(-100 -118)">';
   s += hairBack(a) + robe(a, female) + face(a) + hairFront(a);
-  s += eyes(a.eyes, a.age) + brows(a.eyes, a.brow || a.hc, a.age) + (a.glasses ? glasses() : '') + (a.beard === 'long' || a.beard === 'mustache' ? '' : mouth(a.mouth)) + beard(a);
+  s += eyes(a.eyes, a.age) + brows(a.eyes, a.brow || a.hc, a.age) + (a.glasses ? glasses(a.glasses) : '') + (a.beard === 'long' || a.beard === 'mustache' ? '' : mouth(a.mouth)) + beard(a);
   if (a.beard === 'mustache') s += '<path d="M93 118 Q100 122 107 118" fill="none" stroke="#8C3A31" stroke-width="2.2" stroke-linecap="round"/>';
   if (a.beads) s += '<path d="M80 150 Q100 182 120 150" fill="none" stroke="' + a.beads + '" stroke-width="1" />' + [0,1,2,3,4,5,6,7,8].map(function (i) { var t = i / 8, x = 80 + 40 * t, y = 150 + 32 * 4 * t * (1 - t) * .5; return '<circle cx="' + x.toFixed(1) + '" cy="' + (y + 4).toFixed(1) + '" r="2.6" fill="' + a.beads + '"/>'; }).join('');
   s += '</g></g></svg>';
