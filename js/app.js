@@ -1769,7 +1769,7 @@
     var s = CS.st, w = csWho(ent);
     if (!s.started) return head + csWait(a, x, ent, w) + tab('home');
     var vOut = s.mode === 'tv' || s.mode === 'vv', vIn = s.mode === 'vt' || s.mode === 'vv';
-    var msgs = (s.msgs && s.msgs[0] && s.msgs[0].o) ? '' : '<div class="csb a">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b><div>' + esc(fill(C.hello, { n: x.n, p: w ? w.name : '' })) + '</div></div></div>';
+    var msgs = (s.msgs && s.msgs[0] && s.msgs[0].r === 'a') ? '' : '<div class="csb a">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b><div>' + esc(fill(C.hello, { n: x.n, p: w ? w.name : '' })) + '</div></div></div>';
     (s.msgs || []).forEach(function (m, i) {
       if (m.r === 'u') { msgs += '<div class="csb u"><div class="csm" dir="auto">' + (m.v ? '<span class="small">🎤 ' + esc(C.heardL) + '</span><br>' : '') + esc(m.t) + '</div></div>'; return; }
       var show = !vOut || CS.txt[i];
