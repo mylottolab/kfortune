@@ -762,14 +762,9 @@
     var a = [+md[1], +md[2], +md[3]], hh = null, mm = null;
     if (!tu && bt) { var b = /(\d{1,2})\D+(\d{2})/.exec(bt); if (b) { hh = +b[1]; mm = +b[2]; } }
     var p = { id: 'p' + Date.now().toString(36), name: nm, y: a[0], m: a[1], d: a[2], hh: hh, mm: mm, cal: F.cal === 'solar' ? 'solar' : 'lunar', leap: F.leap, gender: F.gender, place: plv };
-<<<<<<< HEAD
-    try { chartOf(p); } catch (x) { err.hidden = false; return; }
+    try { chartOf(p); } catch (x) { err.textContent = U('errDate') + ' {' + String(x && x.message || x).slice(0, 80) + '}'; err.hidden = false; return; }
     S.profiles.push(p); if (R.q === 'gung' && S.active) { G.other = p.id; save(); location.hash = '#gung'; return; } S.active = p.id; save();
     var back = DOSA && ls('kf_dback'); if (back) { ls('kf_dback', ''); location.hash = back; return; } location.hash = '#home';
-=======
-    try { chartOf(p); } catch (x) { err.textContent = U('errDate') + ' {' + String(x && x.message || x).slice(0, 80) + '}'; err.hidden = false; return; }
-    S.profiles.push(p); if (R.q === 'gung' && S.active) { G.other = p.id; save(); location.hash = '#gung'; return; } S.active = p.id; save(); location.hash = '#home';
->>>>>>> new-features
   }
 
   /* ── 행운의 번호 · 이사 방향 · 삼재 ── */
