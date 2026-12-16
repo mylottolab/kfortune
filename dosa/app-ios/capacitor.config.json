@@ -1,0 +1,22 @@
+{
+  "appId": "com.weaveapp.askdosa",
+  "appName": "Ask Dosa",
+  "webDir": "www",
+  "server": {
+    "url": "https://askdosa.com/",
+    "cleartext": false,
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "askdosa.com",
+      "www.askdosa.com",
+      "my-lotto-lab-api.onrender.com"
+    ]
+  },
+  "backgroundColor": "#24180F",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true,
+    "backgroundColor": "#24180F"
+  }
+}

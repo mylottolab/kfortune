@@ -1,0 +1,30 @@
+{
+  "appId": "com.weaveapp.askdosa",
+  "appName": "Ask Dosa",
+  "webDir": "www",
+  "server": {
+    "url": "https://askdosa.com/",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "askdosa.com",
+      "*.askdosa.com",
+      "my-lotto-lab-api.onrender.com"
+    ],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "appendUserAgent": "AskDosaApp/1.0",
+    "adjustMarginsForEdgeToEdge": "force"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#24180F",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_INSIDE"
+    }
+  }
+}

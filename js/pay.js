@@ -123,6 +123,8 @@
   // ── 앱(구글 플레이) 안에서: 결제는 구글 플레이로만 ──
   var GP = { sub: 'kf_year', saju: 'kf_saju', toj: 'kf_toj', jdg: 'kf_jdg', jdgx: 'kf_jdgx',
     ctt1: 'kf_ctt1', ctt2: 'kf_ctt2', ctv1: 'kf_ctv1', ctv2: 'kf_ctv2', cvt1: 'kf_cvt1', cvt2: 'kf_cvt2', cvv1: 'kf_cvv1', cvv2: 'kf_cvv2' }, NPRICE = {}, SEEN = {};
+  // Ask Dosa 앱(com.weaveapp.askdosa)은 상담 상품만, 이름은 ad_ (2026-12-16)
+  if (window.KF_MODE === 'dosa') GP = { ctt1: 'ad_ctt1', ctt2: 'ad_ctt2', ctv1: 'ad_ctv1', ctv2: 'ad_ctv2', cvt1: 'ad_cvt1', cvt2: 'ad_cvt2', cvv1: 'ad_cvv1', cvv2: 'ad_cvv2' };
   var NATIVE = window.KFNative || null;
   // 앱 안인지: 결제 창구(KFNative)가 늦게 붙어도 Capacitor 로 알 수 있습니다 (맥에서 돌리는 아이폰 앱 포함)
   var CAPP = (function () { var C = window.Capacitor; try { return C && C.isNativePlatform && C.isNativePlatform() ? C.getPlatform() : ''; } catch (e) { return ''; } })();

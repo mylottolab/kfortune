@@ -8,5 +8,8 @@ find "$OUT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 (cd "$SRC" && git ls-files) | grep -Ev '^(node_modules|app-android|app-ios|intro|test|tools)/|^(index\.html|CNAME|codemagic\.yaml|package(-lock)?\.json)$|^icons/android_|^dosa/' | while read f; do mkdir -p "$OUT/$(dirname "$f")"; cp "$SRC/$f" "$OUT/$f"; done
 mv "$OUT/dosa.html" "$OUT/index.html"
 cp "$SRC/dosa/privacy.html" "$SRC/dosa/terms.html" "$SRC/dosa/s.html" "$OUT/"   # 도사님께 물어봐 이름의 개인정보처리방침 · 이용약관
+# 앱 껍데기(안드로이드 · 아이폰) + 아이폰 빌드 설정 — dosa/ 안의 것을 저장소 맨 위로 (2026-12-16)
+(cd "$SRC" && git ls-files dosa/app-android dosa/app-ios) | while read f; do g=${f#dosa/}; mkdir -p "$OUT/$(dirname "$g")"; cp "$SRC/$f" "$OUT/$g"; done
+cp "$SRC/dosa/codemagic.yaml" "$OUT/codemagic.yaml"
 echo askdosa.com > "$OUT/CNAME"
 du -sh "$OUT" | cut -f1
