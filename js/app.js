@@ -1824,7 +1824,7 @@
     var others = S.profiles.filter(function (q) { return !who || q.id !== who.id; });
     var bl = who ? who.y + '.' + who.m + '.' + who.d + ' (' + (who.cal === 'lunar' ? C.w.lunar : C.w.solar) + ') · ' + (who.hh == null ? C.w.timeUnknown : ('0' + who.hh).slice(-2) + ':' + ('0' + (who.mm || 0)).slice(-2)) + ' · ' + (who.gender === 'M' ? C.w.male : C.w.female) : '';
     var lock = sub ? ' disabled' : '';
-    var ticket = '<section class="cwtk" role="status"><div class="cwtkl">' + esc(C.w.ticketL) + '</div><div class="cwtkn serif">' + esc(fill(C.w.ticketN, { n: st.ticket })) + '</div>' +
+    var ticket = '<section class="cwtk"><div class="cwtkl">' + esc(C.w.ticketL) + '</div><div class="cwtkn serif">' + esc(fill(C.w.ticketN, { n: st.ticket })) + '</div>' +
       '<div class="cwtka">' + csAv(a) + '<span>' + esc(fill(ready ? C.w.prepDone : C.w.prep, { n: x.n })) + (ready ? '' : '<span class="csdots"><i></i><i></i><i></i></span>') + '</span></div>' +
       '<div class="cwbar"><i id="cwbar" style="width:' + Math.round(100 * (1 - left / Math.max(1, (cwEnd(st, w) - (Date.parse(st.ticket_at) || Date.now())) / 1000))) + '%"></i></div>' +
       '<div class="cwleft" id="cwleft">' + esc(left > 0 ? fill(C.w.left, { t: cwClock(left) }) : ready ? C.w.yourTurn : C.w.timeUp) + '</div></section>';
@@ -1891,17 +1891,21 @@
     };
     next();
   }
-  var CW_TICK = null;
+  var CW_TICK = null, CW_LAST = null;
   function cwAfter() {
-    clearInterval(CW_TICK); CW_TICK = null;
+    clearInterval(CW_TICK); CW_TICK = null; CW_LAST = null;
     if (!document.getElementById('cwleft') || !CS.st || CS.st.started) return;
     CW_TICK = setInterval(function () {
       var el = document.getElementById('cwleft'); if (!el || !CS.st || CS.st.started) { clearInterval(CW_TICK); return; }
+      // 아이폰: 글을 쓰는 동안 화면 글자를 바꾸면 자판이 내려가 버립니다 → 입력 칸에 있는 동안은 시계를 멈춰 둡니다 (2026-12-17)
+      var ae = document.activeElement; if (ae && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName) && ae.closest && ae.closest('.cwform')) return;
       var C = CSX(), w = cwGet(CS.oid), left = cwLeft(CS.st, w), tot = Math.max(1, (cwEnd(CS.st, w) - (Date.parse(CS.st.ticket_at) || Date.now())) / 1000);
       el.textContent = left > 0 ? fill(C.w.left, { t: cwClock(left) }) : CS.st.ready ? C.w.yourTurn : C.w.timeUp;
       var bar = document.getElementById('cwbar'); if (bar) bar.style.width = Math.round(100 * (1 - left / tot)) + '%';
       var en = document.getElementById('cwenter'); if (en && left > 0 && !CS.busy) en.textContent = fill(C.w.enterIn, { t: cwClock(left) });
-      if (left === 0 || left === 60) { var y = window.scrollY; render(); window.scrollTo(0, y); }
+      // 0초 · 1분이 「되는 순간」에만 한 번 다시 그립니다 (예전에는 0초가 된 뒤 매초 다시 그려 입력 중 자판이 내려갔음)
+      var was = CW_LAST; CW_LAST = left;
+      if (was != null && was !== left && (left === 0 || left === 60)) { var y = window.scrollY; render(); window.scrollTo(0, y); }
     }, 1000);
   }
   document.addEventListener('input', function (e) {
