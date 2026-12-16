@@ -1670,16 +1670,23 @@
   var CSX_D = {};
   function CSX() { var c = TX().consult || (window.KF_TXT.en || {}).consult || window.KF_TXT.ko.consult; if (!DOSA) return c;
     var k = S.lang + '|' + (TX().dosa ? 1 : 0); if (CSX_D[k] && CSX_D[k].src === c) return CSX_D[k].v;   // 도사님께 물어봐: 앱 이름을 바꿔 보임
-    var v = JSON.parse(JSON.stringify(c).replace(/한국전통운세|韓国伝統運勢|韩国传统运势|韓國傳統運勢|KoreanFortune/g, (S.lang === 'ko' ? '이곳' : 'Ask Dosa'))); CSX_D[k] = { src: c, v: v }; return v; }
+    var v = JSON.parse(JSON.stringify(c).replace(/한국전통운세|韓国伝統運勢|韩国传统运势|韓國傳統運勢|KoreanFortune/g, (S.lang === 'ko' ? '이곳' : 'Ask Dosa')));
+    var nm = DS_NM[S.lang] || DS_NM.ro; CS_GEN.concat(CS_SPEC).forEach(function (a, i) { if (v.adv && v.adv[a]) v.adv[a].n = nm[i]; });   // Ask Dosa 역술가 이름 (한국전통운세와 다름)
+    CSX_D[k] = { src: c, v: v }; return v; }
+  // Ask Dosa 역술가 이름. 상담 서버 kf-consult 의 ADV · CJK 와 같게. (한국전통운세 이름은 data/<언어>/consult.js)
+  var DS_NM = { ko: ['청운 도사', '매화 보살', '백록 선생', '달래 할매', '소담 선생', '연분 보살', '금강 도령', '문창 선생', '길지 영감', '정화 보살'],
+    ja: ['青雲道士', '梅花菩薩', '白鹿先生', 'ダレおばあさん', '素談先生', '縁分菩薩', '金剛トリョン', '文昌先生', '吉地ヨンガム', '浄和菩薩'],
+    'zh-Hans': ['青云道士', '梅花菩萨', '白鹿先生', '达莱奶奶', '素谈先生', '缘分菩萨', '金刚道令', '文昌先生', '吉地令监', '净和菩萨'],
+    'zh-Hant': ['青雲道士', '梅花菩薩', '白鹿先生', '達萊奶奶', '素談先生', '緣分菩薩', '金剛道令', '文昌先生', '吉地令監', '淨和菩薩'],
+    ro: ['Cheong-un Dosa', 'Maehwa Bosal', 'Baengnok Seonsaeng', 'Dallae Halmae', 'Sodam Seonsaeng', 'Yeonbun Bosal', 'Geumgang Doryeong', 'Munchang Seonsaeng', 'Gilji Yeonggam', 'Junghwa Bosal'] };
   var CS_URL = window.KF_CS_URL || 'https://lgwzueyhtxiywoqwshxy.supabase.co/functions/v1/kf-consult';
   var CS_GEN = ['cheongun', 'maehwa', 'baekrok', 'dallae', 'sodam'], CS_SPEC = ['yeonbun', 'geumgang', 'munchang', 'gilji', 'junghwa'];
-  var CS_HAN = { cheongun: '雲', maehwa: '梅', baekrok: '鹿', dallae: '福', sodam: '談', yeonbun: '緣', geumgang: '金', munchang: '文', gilji: '吉', junghwa: '和' };
-  var CS_F = { maehwa: 1, dallae: 1, sodam: 1, yeonbun: 1, junghwa: 1 };
+  var CS_HAN = { cheongun: '松', maehwa: '蘭', baekrok: '玄', dallae: '艾', sodam: '海', yeonbun: '月', geumgang: '福', munchang: '奎', gilji: '龍', junghwa: '蓮' };
+  if (DOSA) CS_HAN = { cheongun: '雲', maehwa: '梅', baekrok: '鹿', dallae: '福', sodam: '談', yeonbun: '緣', geumgang: '金', munchang: '文', gilji: '吉', junghwa: '和' };
   var CS_MODES = ['tt', 'tv', 'vt', 'vv'];
   var CS = { oid: null, st: null, err: '', busy: '', draft: '', agree: false, typing: false, partner: '', pick: { m: 'tt', t: 1 }, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: null, endAsk: false };
   function csIsKind(k) { return /^c(tt|tv|vt|vv)[12]$/.test(k || ''); }
-  function csAv(k, big) { if (DOSA) return '<span class="csav pic' + (big ? ' big' : '') + '" aria-hidden="true"><img src="img/adv/' + k + '.svg" alt=""></span>';
-    return '<span class="csav' + (CS_F[k] ? ' f' : '') + (big ? ' big' : '') + '" aria-hidden="true">' + CS_HAN[k] + '</span>'; }
+  function csAv(k, big) { return '<span class="csav pic' + (big ? ' big' : '') + '" aria-hidden="true"><img src="img/' + (DOSA ? 'adv' : 'kf') + '/' + k + '.svg" alt="" width="64" height="64"></span>'; }   // 얼굴 그림: 한국전통운세 tools/kf_faces.js · Ask Dosa tools/dosa_faces.js
   function csKindTxt(kind) { var C = CSX(); return C.modes[kind.slice(1, 3)] + ' · ' + C.tiers[kind.slice(3)]; }
   function csSt(oid, v) { var m = ls('kf_csst') || {}; if (v === undefined) return m[oid] || 'ready'; m[oid] = v; ls('kf_csst', m); }
   function csMine(a) { return ((S.ent || {}).cs || []).filter(function (x) { return !a || x.a === a; }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); }); }
