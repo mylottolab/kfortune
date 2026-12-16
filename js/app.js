@@ -1670,7 +1670,7 @@
   var CSX_D = {};
   function CSX() { var c = TX().consult || (window.KF_TXT.en || {}).consult || window.KF_TXT.ko.consult; if (!DOSA) return c;
     var k = S.lang + '|' + (TX().dosa ? 1 : 0); if (CSX_D[k] && CSX_D[k].src === c) return CSX_D[k].v;   // 도사님께 물어봐: 앱 이름을 바꿔 보임
-    var v = JSON.parse(JSON.stringify(c).replace(/한국전통운세|韓国伝統運勢|韩国传统运势|韓國傳統運勢|KoreanFortune/g, (S.lang === 'ko' ? '이곳' : 'Ask Dosa')));
+    var v = JSON.parse(JSON.stringify(c).replace(/한국전통운세가/g, '저희가').replace(/한국전통운세/g, '저희').replace(/韓国伝統運勢|韩国传统运势|韓國傳統運勢|KoreanFortune/g, 'Ask Dosa'));
     var nm = DS_NM[S.lang] || DS_NM.ro; CS_GEN.concat(CS_SPEC).forEach(function (a, i) { if (v.adv && v.adv[a]) v.adv[a].n = nm[i]; });   // Ask Dosa 역술가 이름 (한국전통운세와 다름)
     CSX_D[k] = { src: c, v: v }; return v; }
   // Ask Dosa 역술가 이름. 상담 서버 kf-consult 의 ADV · CJK 와 같게. (한국전통운세 이름은 data/<언어>/consult.js)
