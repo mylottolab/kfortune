@@ -752,11 +752,14 @@
     if (plv == null) { var btn = e.target.querySelector('[type=submit]'); if (btn) btn.disabled = true; plCheck().then(function (v) { if (btn) btn.disabled = false; if (v != null) submitStart(e); else { var pe = document.getElementById('pl'); if (pe) pe.focus(); } }); return; }
     var nm = document.getElementById('nm').value.trim(), bd = document.getElementById('bd').value, bt = document.getElementById('bt').value, tu = document.getElementById('tu').checked;
     var err = document.getElementById('err'); err.textContent = U('errDate');
-    if (!nm || !/^\d{4}-\d{2}-\d{2}$/.test(bd)) { err.hidden = false; return; }
-    var a = bd.split('-').map(Number), hh = null, mm = null;
-    if (!tu && bt) { var b = bt.split(':').map(Number); hh = b[0]; mm = b[1]; }
+    // 2026-12-17 아이폰에서 막힘 → 날짜 · 시간을 너그럽게 읽고, 그래도 안 되면 무엇이 문제인지 작게 보여 줍니다
+    var md = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(bd || '');
+    if (!nm) { err.textContent = U('errDate') + ' (' + U('name') + ')'; err.hidden = false; return; }
+    if (!md) { err.textContent = U('errDate') + (bd ? ' [' + bd + ']' : ''); err.hidden = false; return; }
+    var a = [+md[1], +md[2], +md[3]], hh = null, mm = null;
+    if (!tu && bt) { var b = /(\d{1,2})\D+(\d{2})/.exec(bt); if (b) { hh = +b[1]; mm = +b[2]; } }
     var p = { id: 'p' + Date.now().toString(36), name: nm, y: a[0], m: a[1], d: a[2], hh: hh, mm: mm, cal: F.cal === 'solar' ? 'solar' : 'lunar', leap: F.leap, gender: F.gender, place: plv };
-    try { chartOf(p); } catch (x) { err.hidden = false; return; }
+    try { chartOf(p); } catch (x) { err.textContent = U('errDate') + ' {' + String(x && x.message || x).slice(0, 80) + '}'; err.hidden = false; return; }
     S.profiles.push(p); if (R.q === 'gung' && S.active) { G.other = p.id; save(); location.hash = '#gung'; return; } S.active = p.id; save(); location.hash = '#home';
   }
 

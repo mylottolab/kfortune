@@ -340,3 +340,6 @@ body{min-height:0!important}
 .cwpick{cursor:pointer;justify-content:center}
 .cwnote summary{cursor:pointer;list-style:none}.cwnote summary::-webkit-details-marker{display:none}
 .cwform input:disabled,.cwform textarea:disabled,.cwform select:disabled,.cwcats .pill:disabled{opacity:.7}
+
+/* 아이폰 날짜 · 시간 칸이 화면 밖으로 넘치지 않게 (2026-12-17) */
+input.in[type=date],input.in[type=time]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:start}
