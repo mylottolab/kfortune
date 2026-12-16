@@ -1665,12 +1665,11 @@
   function CSX() { return TX().consult || (window.KF_TXT.en || {}).consult || window.KF_TXT.ko.consult; }
   var CS_URL = window.KF_CS_URL || 'https://lgwzueyhtxiywoqwshxy.supabase.co/functions/v1/kf-consult';
   var CS_GEN = ['cheongun', 'maehwa', 'baekrok', 'dallae', 'sodam'], CS_SPEC = ['yeonbun', 'geumgang', 'munchang', 'gilji', 'junghwa'];
-  var CS_HAN = { cheongun: '雲', maehwa: '梅', baekrok: '鹿', dallae: '福', sodam: '談', yeonbun: '緣', geumgang: '金', munchang: '文', gilji: '吉', junghwa: '和' };
-  var CS_F = { maehwa: 1, dallae: 1, sodam: 1, yeonbun: 1, junghwa: 1 };
+  var CS_HAN = { cheongun: '松', maehwa: '蘭', baekrok: '玄', dallae: '艾', sodam: '海', yeonbun: '月', geumgang: '福', munchang: '奎', gilji: '龍', junghwa: '蓮' };
   var CS_MODES = ['tt', 'tv', 'vt', 'vv'];
   var CS = { oid: null, st: null, err: '', busy: '', draft: '', agree: false, typing: false, partner: '', pick: { m: 'tt', t: 1 }, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: null, endAsk: false };
   function csIsKind(k) { return /^c(tt|tv|vt|vv)[12]$/.test(k || ''); }
-  function csAv(k, big) { return '<span class="csav' + (CS_F[k] ? ' f' : '') + (big ? ' big' : '') + '" aria-hidden="true">' + CS_HAN[k] + '</span>'; }
+  function csAv(k, big) { return '<span class="csav pic' + (big ? ' big' : '') + '" aria-hidden="true"><img src="img/kf/' + k + '.svg" alt="" width="64" height="64"></span>'; }   // 얼굴 그림: tools/kf_faces.js
   function csKindTxt(kind) { var C = CSX(); return C.modes[kind.slice(1, 3)] + ' · ' + C.tiers[kind.slice(3)]; }
   function csSt(oid, v) { var m = ls('kf_csst') || {}; if (v === undefined) return m[oid] || 'ready'; m[oid] = v; ls('kf_csst', m); }
   function csMine(a) { return ((S.ent || {}).cs || []).filter(function (x) { return !a || x.a === a; }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); }); }
