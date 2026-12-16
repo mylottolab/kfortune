@@ -262,6 +262,7 @@ body{min-height:0!important}
 .csbadge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.5px;padding:2px 7px;border-radius:9px;border:1px solid var(--line2);color:var(--mute);vertical-align:2px}
 .cst{font-size:13px;font-weight:700;color:var(--red)}
 .csst{font-size:12.5px;white-space:nowrap}.csst.live{color:var(--red)}.csst.over{color:var(--mute)}.csst.ready{color:var(--wood)}
+.cspaid{display:flex;flex-direction:column;gap:8px;border:2px solid var(--gold)}
 .csopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .csopt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:14px var(--sans);min-width:0}
 .csopt b{font-size:13.5px}.csopt small{font-size:11.5px;color:var(--mute);font-weight:400;line-height:1.5}

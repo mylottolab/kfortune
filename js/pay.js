@@ -254,7 +254,7 @@
   function vPaid(q) {
     var P = {}; String(q || '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) P[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     var ok = P.ok === '1', last = ls('kf_last') || {};
-    var go = /^jdg/.test(last.kind || '') ? (ls('kf_jgo') || '#judge') : isCs(last.kind) ? (ls('kf_cso') || '#consult') : last.kind === 'saju' ? '#saju' : last.kind === 'toj' ? '#tojeong' : last.kind === 'move' ? '#move' : /^lot/.test(last.kind || '') ? '#lotto' : '#home';
+    var go = /^jdg/.test(last.kind || '') ? (ls('kf_jgo') || '#judge') : isCs(last.kind) ? (P.oid ? '#consult?o=' + encodeURIComponent(P.oid) : ls('kf_cso') || '#consult') : last.kind === 'saju' ? '#saju' : last.kind === 'toj' ? '#tojeong' : last.kind === 'move' ? '#move' : /^lot/.test(last.kind || '') ? '#lotto' : '#home';
     if (ok) sync();
     return '<div class="wrap" style="padding-top:48px;display:flex;flex-direction:column;gap:14px;text-align:center">' +
       '<div class="serif" style="font-size:44px;font-weight:900;color:' + (ok ? 'var(--indigo)' : 'var(--red)') + '">' + (ok ? '○' : '✕') + '</div>' +

@@ -1804,12 +1804,15 @@
     var tiers = [1, 2].map(function (tt) { return '<button class="csopt' + (tt === t ? ' on' : '') + '" data-cst="' + tt + '" aria-pressed="' + (tt === t) + '"><b>' + esc(C.tiers[tt]) + ' · <span data-price="c' + m + tt + '">—</span></b><small>' + esc(C.tierS[tt]) + '</small></button>'; }).join('');
     return bar(x.n, esc(x.t), 'consult') + '<div class="wrap" style="padding-top:8px">' + (DOSA ? '<div class="dosabig">' + csAv(k, 1) + '</div>' : '') +
       '<section class="card" style="display:flex;gap:14px;align-items:center">' + (DOSA ? '' : csAv(k, 1)) + '<div style="flex:1;min-width:0"><b style="font-size:19px" class="serif">' + esc(x.n) + '</b> <span class="csbadge">' + esc(C.aiBadge) + '</span><div class="cst" style="margin-top:4px">' + esc(x.t) + '</div><div style="font-size:14px;line-height:1.7;margin-top:6px">' + esc(x.s) + '</div></div></section>' +
-      (own.length ? '<section class="list"><div class="small" style="padding:0 4px">✓ ' + esc(C.owned) + '</div>' + own.map(function (o) { var w = csWho(o); return '<a class="btn" href="#consult?o=' + encodeURIComponent(o.oid) + '">' + esc(C.st[csSt(o.oid)]) + ' · ' + esc(csKindTxt(o.p)) + (w ? ' · ' + esc(w.name) : '') + ' ›</a>'; }).join('') + '</section>' : '') +
-      '<section class="card" style="display:flex;flex-direction:column;gap:12px"><label class="jgf"><span>' + esc(C.who) + '</span><span class="row" style="justify-content:space-between;gap:8px">' + (p ? '<b>' + esc(p.name) + '</b>' : '<span class="small">' + esc(DT().noWho) + '</span>') + (S.profiles.length > 1 ? '<button class="pill" data-whosheet="1">' + esc(X('whoBtn')) + '</button>' : '') + '</span></label>' +
+      (own.length ? own.map(function (o) { var w = csWho(o), pt = (DOSA && S.lang === 'ko' ? '복채 {p}을 내셨습니다.' : C.paidT || C.owned).split('{p}');   // 결제한 상담: 다시 결제 버튼 대신 들어가기 (2026-12-16)
+        return '<section class="card cspaid"><b class="serif" style="font-size:17px">✓ ' + esc(pt[0]) + (pt.length > 1 ? '<span data-price="' + esc(o.p) + '">—</span>' + esc(pt[1]) : '') + '</b><div class="small">' + esc(csKindTxt(o.p)) + (w ? ' · ' + esc(w.name) : '') + ' · ' + esc(C.st[csSt(o.oid)]) + '</div>' +
+          '<a class="btn" href="#consult?o=' + encodeURIComponent(o.oid) + '">' + esc(C.enterBtn || C.st[csSt(o.oid)]) + ' ›</a></section>'; }).join('') +
+        (CS.more !== k ? '<button class="btn ghost" data-csmore="' + k + '">' + esc(C.moreBtn || '+') + '</button>' : '') : '') +
+      (own.length && CS.more !== k ? '' : '<section class="card" style="display:flex;flex-direction:column;gap:12px"><label class="jgf"><span>' + esc(C.who) + '</span><span class="row" style="justify-content:space-between;gap:8px">' + (p ? '<b>' + esc(p.name) + '</b>' : '<span class="small">' + esc(DT().noWho) + '</span>') + (S.profiles.length > 1 ? '<button class="pill" data-whosheet="1">' + esc(X('whoBtn')) + '</button>' : '') + '</span></label>' +
       '<div class="jgf"><span>' + esc(C.modeT) + '</span><div class="csopts">' + modes + '</div></div>' +
       '<div class="jgf"><span>' + esc(C.tierT) + '</span><div class="csopts two1">' + tiers + '</div></div>' +
       '<div class="small">' + esc(C.limit) + '<br>' + esc(C.prep) + '</div>' +
-      '<button class="btn" data-csbuy="' + kind + '"><span>' + esc(DOSA ? DT().buy : C.buy) + ' · <span data-price="' + kind + '">—</span></span></button></section>' +
+      '<button class="btn" data-csbuy="' + kind + '"><span>' + esc(DOSA ? DT().buy : C.buy) + ' · <span data-price="' + kind + '">—</span></span></button></section>') +
       '<section class="card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">' + esc(C.examples) + '</b>' + x.q.map(function (s) { return '<div class="item" style="font-size:14px">“' + esc(s) + '”</div>'; }).join('') + '</section>' +
       csNotice(false) + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
   }
@@ -2043,10 +2046,11 @@
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'csq') CS.draft = e.target.value; });
   document.addEventListener('change', function (e) { var id = e.target && e.target.id; if (id === 'csagree') { CS.agree = e.target.checked; if (CS.agree && CS.err === 'agree') { CS.err = ''; render(); } } else if (id === 'cspart') CS.partner = e.target.value; });
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-csm],[data-cst],[data-csbuy],[data-csstart],[data-cssend],[data-csrec],[data-csplay],[data-cstxt],[data-cstype],[data-csex],[data-csend],[data-csendyes],[data-csendno],[data-csreload]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-csm],[data-cst],[data-csbuy],[data-csmore],[data-csstart],[data-cssend],[data-csrec],[data-csplay],[data-cstxt],[data-cstype],[data-csex],[data-csend],[data-csendyes],[data-csendno],[data-csreload]'); if (!b) return;
     var d = b.dataset;
     if (d.csm) { CS.pick.m = d.csm; return render(); }
     if (d.cst) { CS.pick.t = +d.cst; return render(); }
+    if (d.csmore) { CS.more = d.csmore; return render(); }
     if (d.csbuy) { var p = prof(), a = qv('a'); if (!p) { if (DOSA) ls('kf_dback', '#consult?a=' + a); location.hash = '#start'; return; } ls('kf_cso', '#consult?a=' + a); if (window.KF_PAY) window.KF_PAY.buy(d.csbuy, p, null, null, a); return; }
     if (d.csstart) return csStart();
     if (d.csreload) { CS.oid = null; return render(); }
