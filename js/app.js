@@ -70,6 +70,9 @@
   function prof() { return S.profiles.filter(function (p) { return p.id === S.active; })[0] || S.profiles[0]; }
   // 스토어 앱 안에서는 복권(로또) 링크를 보이지 않음 — 연령 제한 활동 홍보로 볼 수 있어서
   var IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || !!window.KFNative;
+  // 🔒 2026-12-16 새 유료 메뉴(종합판단운세 · AI 역술가 상담)는 웹에서만. 앱 안에서는 스토어 상품 등록 + 새 앱 승인 뒤
+  //   index.html 의 window.KF_APP_NEWPAY = true 로 켭니다. (애플 3.1.1: 앱 안 디지털 상품은 인앱 결제로만)
+  var NEWPAY = !IN_APP || window.KF_APP_NEWPAY === true;
   function isSub() { return S.ent.sub && S.ent.sub >= todayStr(); }
   // 산 것은 "누구의 사주인지"(생년월일시 요약)로 기억합니다 — 다른 기기에서 같은 사람을 다시 입력해도 열림
   function bkey(p) { var z = function (n) { return ('0' + n).slice(-2); };
@@ -239,8 +242,8 @@
       tile('#gung', '宮合', U('mGung'), U('mGungS2')) + tile('#about', '文', U('mAbout'), U('mAboutS'), 2) +
       '</section>' +
       gHead(U('gPaid')) +
-      '<a class="card row csc hl" href="#consult" style="gap:14px;color:var(--ink);border:2px solid var(--gold)"><span class="csav big" aria-hidden="true">相</span><span style="flex:1;min-width:0"><b style="font-size:15.5px">' + esc(CSX().title) + '</b>' + newB('consult') + ' <span class="csbadge">' + esc(CSX().aiBadge) + '</span><br><span class="small">' + esc(CSX().homeSub) + '</span></span></a>' +
-      '<div class="two" style="grid-template-columns:1fr">' + xcard('#judge', '判', JG().title, JG().sub, 'judge') + '</div>' +
+      (NEWPAY ? '<a class="card row csc hl" href="#consult" style="gap:14px;color:var(--ink);border:2px solid var(--gold)"><span class="csav big" aria-hidden="true">相</span><span style="flex:1;min-width:0"><b style="font-size:15.5px">' + esc(CSX().title) + '</b>' + newB('consult') + ' <span class="csbadge">' + esc(CSX().aiBadge) + '</span><br><span class="small">' + esc(CSX().homeSub) + '</span></span></a>' +
+      '<div class="two" style="grid-template-columns:1fr">' + xcard('#judge', '判', JG().title, JG().sub, 'judge') + '</div>' : '') +
       gHead(U('gLife')) +
       '<div class="two">' + xcard('#dir', '方', DI().title, DI().sub, 'dir') + xcard('#move', '移', X('tMove'), X('tMoveS')) + '</div>' +
       '<div class="two">' + xcard('#ddi', '支', DD().title, DD().sub, 'ddi') + xcard('#dream', '夢', DR().title, DR().sub, 'dream') + '</div>' +
@@ -253,7 +256,7 @@
   }
 
   /* ── 메뉴 묶음 · 바로가기 · 전체 메뉴 ── */
-  var NEW_UNTIL = window.KF_NEW_UNTIL || '2027-02-28';   // 이 날까지 새 메뉴에 「새로」 표시 (올린 날 + 30일로 맞춤)
+  var NEW_UNTIL = window.KF_NEW_UNTIL || '2027-01-15';   // 이 날까지 새 메뉴에 「새로」 표시 (올린 날 + 30일로 맞춤)
   var NEW_SET = { area: 1, dir: 1, ddi: 1, dream: 1, pick: 1, name: 1, star: 1, tarot: 1, judge: 1, consult: 1 };
   function isNew(k) { return !!NEW_SET[k] && todayStr() <= NEW_UNTIL; }
   function newB(k) { return isNew(k) ? ' <span class="newb">' + esc(U('newB')) + '</span>' : ''; }
@@ -263,7 +266,7 @@
       { t: U('gBasic'), m: [['today', '#today', '今', U('todayTitle'), U('todayMore')], ['area', a6href('love', 'day'), '分', A6().title, A6().ui.allMore], ['saju', '#saju', '四柱', U('mSaju'), U('mSajuS')],
         ['tojeong', '#tojeong', '土亭', U('mToj', { y: ty }), U('mTojS', { gz: KF.pillar(ty - 4).ko })], ['week', '#week', '七日', U('mWeek'), ''], ['year', '#year', '歲運', U('mYear'), U('mYearS')],
         ['gung', '#gung', '宮合', U('mGung'), U('mGungS2')], ['about', '#about', '文', U('mAbout'), U('mAboutS')]] },
-      { t: U('gPaid'), m: [['consult', '#consult', '相', CSX().title, CSX().cardSub || ''], ['judge', '#judge', '判', JG().title, JG().sub], ['pay', '#pay', '券', U('shopAll'), U('payMore')]] },
+      { t: U('gPaid'), m: (NEWPAY ? [['consult', '#consult', '相', CSX().title, CSX().cardSub || ''], ['judge', '#judge', '判', JG().title, JG().sub]] : []).concat([['pay', '#pay', '券', U('shopAll'), U('payMore')]]) },
       { t: U('gLife'), m: [['dir', '#dir', '方', DI().title, DI().sub], ['move', '#move', '移', X('tMove'), X('tMoveS')], ['ddi', '#ddi', '支', DD().title, DD().sub], ['dream', '#dream', '夢', DR().title, DR().sub],
         ['pick', '#pick', '擇', PK().title, PK().sub], ['name', '#name', '名', NM().title, NM().sub], ['ask', '#ask', '問', U('mAsk'), '']].concat(lottoOn() ? [['lotto', '#lotto', '福', X('tLotto'), X('tLottoS')]] : []) },
       { t: U('gWest'), m: [['star', '#star', '星', ST().title, ST().sub], ['tarot', '#tarot', '牌', TR().title, TR().sub]] }
@@ -272,6 +275,7 @@
   function quickRow() {
     var q = [['today', '#today', '今', U('tabToday')], ['saju', '#saju', '命', U('tabSaju')], ['tojeong', '#tojeong', '卦', U('tabTojeong')], ['gung', '#gung', '宮', U('mGung')],
       ['consult', '#consult', '相', U('qCs')], ['judge', '#judge', '判', U('qJg')], ['tarot', '#tarot', '牌', U('qTarot')], ['dream', '#dream', '夢', DR().title]];
+    if (!NEWPAY) q = q.filter(function (x) { return x[0] !== 'consult' && x[0] !== 'judge'; }).concat([['star', '#star', '星', ST().title], ['name', '#name', '名', NM().title]]);
     return '<nav class="quick" aria-label="' + esc(U('quickL')) + '">' + q.map(function (x) {
       return '<a href="' + x[1] + '"><span class="qi' + (x[0] === 'consult' || x[0] === 'judge' ? ' pd' : '') + '">' + x[2] + (isNew(x[0]) ? '<i class="qdot" aria-hidden="true"></i>' : '') + '</span><span class="ql">' + esc(x[3]) + '</span></a>';
     }).join('') + '</nav>';
@@ -493,8 +497,7 @@
     var from = function (k) { return esc(U('payFrom')).replace('{p}', '<span data-price="' + k + '">—</span>'); };
     var row = function (href, h, t, sub, k) { return '<a class="item row" href="' + href + '" style="gap:12px;align-items:center;color:var(--ink)"><span class="serif" style="font-weight:900;font-size:24px;color:var(--red);min-width:34px;text-align:center">' + h + '</span><span style="flex:1;min-width:0"><b style="font-size:15px">' + esc(t) + '</b><br><span class="small">' + esc(sub) + '</span></span><b style="font-size:13px;white-space:nowrap">' + from(k) + ' ›</b></a>'; };
     return '<h2 style="font-size:16px;margin:6px 4px 0">' + esc(U('payMore')) + '</h2><section class="list">' +
-      row('#consult', '相', CSX().title, CSX().homeSub, 'ctt1') +
-      row('#judge', '判', JG().title, JG().sub, 'jdg') +
+      (NEWPAY ? row('#consult', '相', CSX().title, CSX().homeSub, 'ctt1') + row('#judge', '判', JG().title, JG().sub, 'jdg') : '') +
       (IN_APP ? '' : row('#move', '移', X('tMove'), X('tMoveS'), 'move')) +
       (IN_APP || !lottoOn() ? '' : row('#lotto', '福', X('tLotto'), X('tLottoS'), 'lot50')) + '</section>';
   }
@@ -1353,6 +1356,7 @@
     var h = (location.hash || '#home').slice(1), hq = h.split('?'); h = hq[0]; R.q = hq[1] || '';
     if (h !== 'ask') { Q.kind = null; Q.shown = false; }
     if (!S.profiles.length && h !== 'about') h = (h === 'start' || ls('kf_seen')) ? 'start' : 'welcome';
+    if (!NEWPAY && (h === 'consult' || h === 'judge')) h = 'home';   // 앱 안에서는 아직 (위 NEWPAY 참고)
     var v = { home: vHome, today: vToday, week: vWeek, saju: vSaju, year: vYear, tojeong: function () { return vTojeong(); }, 'tojeong-last': function () { return vTojeong(true); }, welcome: vWelcome, pay: vPay, paid: function () { return window.KF_PAY ? KF_PAY.vPaid(R.q) : vHome(); }, restore: function () { return window.KF_PAY ? KF_PAY.vRestore() : vPay(); }, about: vAbout, gung: vGung, ask: vAsk, me: vMe, start: vStart, lotto: vLotto, move: vMove, area: vArea, ddi: vDdi, dream: vDream, pick: vPick, name: vName, dir: vDir, star: vStar, tarot: vTarot, judge: vJudge, consult: vConsult, menu: vMenu }[h] || vHome;
     document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     applyTheme();
