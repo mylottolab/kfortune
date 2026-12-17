@@ -8,8 +8,7 @@
     "errorPath": "index.html",
     "allowNavigation": [
       "askdosa.com",
-      "www.askdosa.com",
-      "my-lotto-lab-api.onrender.com"
+      "www.askdosa.com"
     ]
   },
   "backgroundColor": "#24180F",
