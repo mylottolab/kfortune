@@ -1849,12 +1849,14 @@
     if (CS.pending) msgs += '<div class="csb u"><div class="csm">' + esc(CS.pending) + '</div></div>';
     if (CS.busy === 'ask' || CS.busy === 'listen') msgs += '<div class="csb a">' + csAv(a) + '<div class="csm"><b class="csn">' + esc(x.n) + '</b><div class="csdots" role="status">' + esc(CS.busy === 'listen' ? C.listening : C.thinking) + '<i></i><i></i><i></i></div></div></div>';
     var left = s.q_max - s.q_used, over = s.over;
-    var stat = '<div class="csstat" role="status"><span>' + esc(fill(C.qLeft, { n: Math.max(0, left) })) + '</span><span id="cstime">' + esc(fill(C.tLeft, { t: csClock(s) })) + '</span></div>';
+    var Z = C.pz || {}, canPz = !over && !s.paused && Z.btn && s.pause_left > 0, dis = CS.busy || CS.rec ? ' disabled' : '';
+    // 위 띠(화면을 내려도 따라옴)에도 멈춤 · 끝내기 단추 (2026-12-17 대표님: 끝내기가 눈에 잘 띄게)
+    var stat = '<div class="csstat"><div class="csst1" role="status"><span>' + esc(fill(C.qLeft, { n: Math.max(0, left) })) + '</span><span id="cstime">' + esc(fill(C.tLeft, { t: csClock(s) })) + '</span></div>' +
+      (over ? '' : '<div class="csst2">' + (canPz ? '<button data-cspause="1"' + dis + '>⏸ ' + esc(Z.btn) + '</button>' : '') + '<button class="end" data-csend="1">■ ' + esc(C.endBtn) + '</button></div>') + '</div>';
     var input = '';
-    var Z = C.pz || {};
     if (!over && s.paused) input = '<section class="card cspz" style="display:flex;flex-direction:column;gap:8px;text-align:center"><b>⏸ ' + esc(Z.t) + '</b><span class="small">' + esc(fill(Z.note || '', { d: csWhen(s.resume_by || s.ends_at) })) + '</span>' +
       (CS.err ? '<div class="small" role="alert" style="color:var(--red)">' + esc(csErr(CS.err)) + '</div>' : '') +
-      '<button class="btn" data-csresume="1"' + (CS.busy ? ' disabled' : '') + '>▶ ' + esc(Z.resume) + '</button></section>';
+      '<button class="btn" data-csresume="1"' + (CS.busy ? ' disabled' : '') + '>▶ ' + esc(Z.resume) + '</button><button class="btn line" data-csend="1">■ ' + esc(C.endBtn) + '</button></section>';
     else if (over) input = '<section class="card" style="display:flex;flex-direction:column;gap:6px;text-align:center"><b>' + esc(left <= 0 ? C.qUp : csLeftSec(s) <= 0 ? C.timeUp : C.ended) + '</b><span class="small">' + esc(C.ended) + '</span>' + (s.purged ? '<span class="small">' + esc(C.purged) + '</span>' : '') + '<a class="btn ghost" href="#consult">' + esc(C.title) + '</a></section>';
     else {
       var typing = !vIn || CS.typing;
@@ -1863,11 +1865,11 @@
       if (vIn) input += '<button class="pill" style="align-self:center" data-cstype="1">' + esc(typing ? C.voiceInstead : C.typeInstead) + '</button>';
       if (!(s.msgs || []).length && typing) input += '<div class="csex"><span class="small">' + esc(C.examples) + '</span>' + x.q.map(function (q, i) { return '<button class="pill" data-csex="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>';
       if (CS.err) input += '<div class="small" role="alert" style="color:var(--red);text-align:center">' + esc(csErr(CS.err)) + '</div>';
-      input += CS.endAsk ? '<section class="card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:14.5px">' + esc(C.endAsk) + '</b><div class="two"><button class="btn ghost" data-csendno="1">' + esc(C.endNo) + '</button><button class="btn line" data-csendyes="1">' + esc(C.endYes) + '</button></div></section>'
-        : '<div class="row" style="justify-content:center;gap:18px;flex-wrap:wrap">' + (Z.btn && s.pause_left > 0 ? '<button class="small csend" data-cspause="1"' + (CS.busy || CS.rec ? ' disabled' : '') + '>⏸ ' + esc(Z.btn) + '</button>' : '') + '<button class="small csend" data-csend="1">' + esc(C.endBtn) + '</button></div>' +
-          (Z.hint && s.pause_left > 0 ? '<p class="small" style="margin:0;text-align:center">' + esc(fill(Z.hint, { n: s.pause_left })) + '</p>' : '');
+      input += '<div class="' + (canPz ? 'two' : '') + ' csctl">' + (canPz ? '<button class="btn ghost" data-cspause="1"' + dis + '>⏸ ' + esc(Z.btn) + '</button>' : '') + '<button class="btn line" data-csend="1">■ ' + esc(C.endBtn) + '</button></div>' +
+        (canPz && Z.hint ? '<p class="small" style="margin:0;text-align:center">' + esc(fill(Z.hint, { n: s.pause_left })) + '</p>' : '');
     }
-    return head + '<div class="wrap csroom" style="padding-top:8px">' + stat + '<div class="cschat" id="cschat">' + msgs + '</div>' + input + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
+    var ask = CS.endAsk && !over ? '<div class="csask" data-csendno="1"><section class="card" role="dialog" aria-modal="true" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:15px">' + esc(C.endAsk) + '</b><div class="two"><button class="btn ghost" data-csendno="1">' + esc(C.endNo) + '</button><button class="btn line" data-csendyes="1">' + esc(C.endYes) + '</button></div></section></div>' : '';
+    return head + '<div class="wrap csroom" style="padding-top:8px">' + stat + '<div class="cschat" id="cschat">' + msgs + '</div>' + input + '<p class="note">' + esc(C.note) + '</p></div>' + ask + tab('home');
   }
 
   /* ── 대기실: 번호표 · 접수지 · 문서 올리기 ── */
@@ -2077,10 +2079,10 @@
     if (d.cstxt) { CS.txt[+d.cstxt] = !CS.txt[+d.cstxt]; CS.keepY = window.scrollY; return render(); }
     if (d.cstype) { CS.typing = !CS.typing; return render(); }
     if (d.csex) { var x = CSX().adv[CS.st && CS.st.advisor]; CS.draft = x ? x.q[+d.csex] : ''; render(); var el = document.getElementById('csq'); if (el) el.focus(); return; }
-    if (d.csend) { CS.endAsk = true; return render(); }
+    if (d.csend) { CS.endAsk = true; CS.keepY = window.scrollY; return render(); }
     if (d.cspause || d.csresume) { var po = CS.oid, act = d.cspause ? 'pause' : 'resume'; csRecStop(true); CS.busy = act; CS.err = ''; render();
       csApi(act, {}).then(function (r) { if (CS.oid !== po) return; CS.busy = ''; if (r.ok) { CS.st = r; csMark(); } else { CS.err = r.error || 'server'; if (r.started) CS.st = r; } render(); }); return; }
-    if (d.csendno) { CS.endAsk = false; return render(); }
+    if (d.csendno) { if (b.classList.contains("csask") && e.target !== b) return; CS.endAsk = false; CS.keepY = window.scrollY; return render(); }
     if (d.csendyes) { CS.endAsk = false; var oid = CS.oid; csRecStop(true); csApi('end', {}).then(function (r) { if (CS.oid !== oid) return; if (r.ok) { CS.st = r; csMark(); } render(); }); return; }
   });
   window.KF_APP = { U: U, esc: esc, bkey: bkey, render: render, lang: function () { return S.lang; }, prof: prof,
