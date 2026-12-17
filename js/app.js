@@ -1767,7 +1767,7 @@
     CS = { oid: oid, up: [], tkErr: '', st: null, err: '', busy: 'load', draft: '', agree: false, typing: false, partner: '', pick: CS.pick, txt: {}, audio: {}, vbusy: -1, playing: -1, rec: null, au: CS.au, endAsk: false };
     csApi('state', { oid: oid }).then(function (r) { if (CS.oid !== oid) return; CS.busy = ''; if (r.ok) { CS.st = r; csMark(); } else CS.err = r.error || 'server'; if (/^consult/.test((location.hash || '').slice(1))) render(); });
   }
-  function csMark() { var s = CS.st; if (s) csSt(CS.oid, !s.started ? 'ready' : s.over ? 'over' : 'live'); }
+  function csMark() { var s = CS.st; if (s) csSt(CS.oid, !s.started ? 'ready' : s.over ? 'over' : s.paused ? 'paused' : 'live'); }
   function csRoom(oid) {
     var C = CSX(), ent = csMine().filter(function (x) { return x.oid === oid; })[0];
     if (CS.oid !== oid) csLoad(oid);
@@ -1791,7 +1791,11 @@
     var left = s.q_max - s.q_used, over = s.over;
     var stat = '<div class="csstat" role="status"><span>' + esc(fill(C.qLeft, { n: Math.max(0, left) })) + '</span><span id="cstime">' + esc(fill(C.tLeft, { t: csClock(s) })) + '</span></div>';
     var input = '';
-    if (over) input = '<section class="card" style="display:flex;flex-direction:column;gap:6px;text-align:center"><b>' + esc(left <= 0 ? C.qUp : csLeftSec(s) <= 0 ? C.timeUp : C.ended) + '</b><span class="small">' + esc(C.ended) + '</span>' + (s.purged ? '<span class="small">' + esc(C.purged) + '</span>' : '') + '<a class="btn ghost" href="#consult">' + esc(C.title) + '</a></section>';
+    var Z = C.pz || {};
+    if (!over && s.paused) input = '<section class="card cspz" style="display:flex;flex-direction:column;gap:8px;text-align:center"><b>⏸ ' + esc(Z.t) + '</b><span class="small">' + esc(fill(Z.note || '', { d: csWhen(s.resume_by || s.ends_at) })) + '</span>' +
+      (CS.err ? '<div class="small" role="alert" style="color:var(--red)">' + esc(csErr(CS.err)) + '</div>' : '') +
+      '<button class="btn" data-csresume="1"' + (CS.busy ? ' disabled' : '') + '>▶ ' + esc(Z.resume) + '</button></section>';
+    else if (over) input = '<section class="card" style="display:flex;flex-direction:column;gap:6px;text-align:center"><b>' + esc(left <= 0 ? C.qUp : csLeftSec(s) <= 0 ? C.timeUp : C.ended) + '</b><span class="small">' + esc(C.ended) + '</span>' + (s.purged ? '<span class="small">' + esc(C.purged) + '</span>' : '') + '<a class="btn ghost" href="#consult">' + esc(C.title) + '</a></section>';
     else {
       var typing = !vIn || CS.typing;
       if (typing) input = '<div class="csin"><textarea id="csq" maxlength="500" rows="2" placeholder="' + esc(C.ph) + '"' + (CS.busy ? ' disabled' : '') + '>' + esc(CS.draft) + '</textarea><button class="btn" data-cssend="1"' + (CS.busy ? ' disabled' : '') + '>' + esc(C.send) + '</button></div>';
@@ -1800,7 +1804,8 @@
       if (!(s.msgs || []).length && typing) input += '<div class="csex"><span class="small">' + esc(C.examples) + '</span>' + x.q.map(function (q, i) { return '<button class="pill" data-csex="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>';
       if (CS.err) input += '<div class="small" role="alert" style="color:var(--red);text-align:center">' + esc(csErr(CS.err)) + '</div>';
       input += CS.endAsk ? '<section class="card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:14.5px">' + esc(C.endAsk) + '</b><div class="two"><button class="btn ghost" data-csendno="1">' + esc(C.endNo) + '</button><button class="btn line" data-csendyes="1">' + esc(C.endYes) + '</button></div></section>'
-        : '<button class="small csend" data-csend="1">' + esc(C.endBtn) + '</button>';
+        : '<div class="row" style="justify-content:center;gap:18px;flex-wrap:wrap">' + (Z.btn && s.pause_left > 0 ? '<button class="small csend" data-cspause="1"' + (CS.busy || CS.rec ? ' disabled' : '') + '>⏸ ' + esc(Z.btn) + '</button>' : '') + '<button class="small csend" data-csend="1">' + esc(C.endBtn) + '</button></div>' +
+          (Z.hint && s.pause_left > 0 ? '<p class="small" style="margin:0;text-align:center">' + esc(fill(Z.hint, { n: s.pause_left })) + '</p>' : '');
     }
     return head + '<div class="wrap csroom" style="padding-top:8px">' + stat + '<div class="cschat" id="cschat">' + msgs + '</div>' + input + '<p class="note">' + esc(C.note) + '</p></div>' + tab('home');
   }
@@ -1923,7 +1928,8 @@
     if (b.dataset.cwmore) { if ((w.add || 0) < CW_ADDMAX) { w.add = (w.add || 0) + 1; cwSet(CS.oid, w); } render(); window.scrollTo(0, y); return; }
     if (b.dataset.cwsub) return cwSubmit();
   });
-  function csLeftSec(s) { return Math.max(0, Math.round((new Date(s.ends_at).getTime() - Date.now()) / 1000)); }
+  function csWhen(iso) { var d = new Date(iso); try { return d.toLocaleString(document.documentElement.lang || undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d.toLocaleString(); } }
+  function csLeftSec(s) { if (s.paused) return Math.max(0, s.left_sec | 0); return Math.max(0, Math.round((new Date(s.ends_at).getTime() - Date.now()) / 1000)); }
   function csClock(s) { var n = csLeftSec(s); return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2); }
   var CS_TICK = null;
   function csAfter() {
@@ -1931,7 +1937,7 @@
     var ch = document.getElementById('cschat');
     var ky = CS.keepY; CS.keepY = null;
     if (ky != null) window.scrollTo(0, ky); else if (ch && ch.lastElementChild) setTimeout(function () { ch.lastElementChild.scrollIntoView({ block: 'end' }); }, 30);
-    var s = CS.st; if (!s || !s.started || s.over || !document.getElementById('cstime')) return;
+    var s = CS.st; if (!s || !s.started || s.over || s.paused || !document.getElementById('cstime')) return;
     CS_TICK = setInterval(function () {
       var el = document.getElementById('cstime'); if (!el || !CS.st) { clearInterval(CS_TICK); return; }
       el.textContent = fill(CSX().tLeft, { t: csClock(CS.st) });
@@ -1997,7 +2003,7 @@
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'csq') CS.draft = e.target.value; });
   document.addEventListener('change', function (e) { var id = e.target && e.target.id; if (id === 'csagree') { CS.agree = e.target.checked; if (CS.agree && CS.err === 'agree') { CS.err = ''; render(); } } else if (id === 'cspart') CS.partner = e.target.value; });
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-csm],[data-cst],[data-csbuy],[data-csmore],[data-csstart],[data-cssend],[data-csrec],[data-csplay],[data-cstxt],[data-cstype],[data-csex],[data-csend],[data-csendyes],[data-csendno],[data-csreload]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-csm],[data-cst],[data-csbuy],[data-csmore],[data-csstart],[data-cssend],[data-csrec],[data-csplay],[data-cstxt],[data-cstype],[data-csex],[data-csend],[data-csendyes],[data-csendno],[data-csreload],[data-cspause],[data-csresume]'); if (!b) return;
     var d = b.dataset;
     if (d.csm) { CS.pick.m = d.csm; return render(); }
     if (d.cst) { CS.pick.t = +d.cst; return render(); }
@@ -2012,6 +2018,8 @@
     if (d.cstype) { CS.typing = !CS.typing; return render(); }
     if (d.csex) { var x = CSX().adv[CS.st && CS.st.advisor]; CS.draft = x ? x.q[+d.csex] : ''; render(); var el = document.getElementById('csq'); if (el) el.focus(); return; }
     if (d.csend) { CS.endAsk = true; return render(); }
+    if (d.cspause || d.csresume) { var po = CS.oid, act = d.cspause ? 'pause' : 'resume'; csRecStop(true); CS.busy = act; CS.err = ''; render();
+      csApi(act, {}).then(function (r) { if (CS.oid !== po) return; CS.busy = ''; if (r.ok) { CS.st = r; csMark(); } else { CS.err = r.error || 'server'; if (r.started) CS.st = r; } render(); }); return; }
     if (d.csendno) { CS.endAsk = false; return render(); }
     if (d.csendyes) { CS.endAsk = false; var oid = CS.oid; csRecStop(true); csApi('end', {}).then(function (r) { if (CS.oid !== oid) return; if (r.ok) { CS.st = r; csMark(); } render(); }); return; }
   });
