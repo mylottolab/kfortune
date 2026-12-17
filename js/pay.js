@@ -178,7 +178,7 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); var m = document.getElementById('rm'), em = document.getElementById('re').value.trim(), oid = document.getElementById('ro').value.trim();
         m.hidden = false; m.style.color = 'var(--mute)'; m.textContent = t('wait');
-        api('/restore', { uid: uid, email: em, oid: oid }).then(function () { if (em && !/^GPA\./i.test(oid)) ls('kf_email', em); m.style.color = 'var(--indigo)'; m.textContent = t('rOk'); return sync(); })
+        api('/restore', { uid: uid, email: em, oid: oid, bkey: (A.prof && A.prof()) ? A.bkey(A.prof()) : null }).then(function () { if (em && !/^GPA\./i.test(oid)) ls('kf_email', em); m.style.color = 'var(--indigo)'; m.textContent = t('rOk'); return sync(); })
           .catch(function () { m.style.color = 'var(--red)'; m.textContent = t('rNo'); });
       });
     }
